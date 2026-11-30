@@ -20,6 +20,9 @@ const USER_COOKIE_FIELDS = [
   'position',
   'jobPosition',
   'hasPassword',
+  // Ứng dụng/quyền được cấp, dùng để hiện ô trên trang Home và chặn route phía giao diện.
+  'apps',
+  'permissions',
 ];
 
 export function createUserCookieSnapshot(user) {

@@ -161,7 +161,7 @@ export function HrWorkforceSnapshotImport({ onImported }) {
                   inputMode="numeric"
                   value={confirmCount}
                   onChange={(event) => setConfirmCount(event.target.value.replace(/\D/g, ''))}
-                  className="mt-1.5 block w-40 rounded-lg border border-blue-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="mt-1.5 block w-40 rounded-lg border border-blue-200 bg-white px-3 py-2.5 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                   placeholder="339"
                 />
               </label>

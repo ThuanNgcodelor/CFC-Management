@@ -16,15 +16,15 @@ const CustomEvent = ({ event }) => {
     <div className={`relative h-full w-full overflow-hidden rounded-md border shadow-sm transition-all hover:brightness-[0.98] ${visual.containerClass}`}>
       <div className={`flex h-full min-h-0 flex-col ${isShortEvent ? 'justify-center px-2 py-0.5' : 'p-2'}`}>
         <div className="flex min-w-0 items-center justify-between gap-1">
-          <span className="truncate text-[9px] font-semibold leading-tight opacity-80 sm:text-[10px]">
+          <span className="truncate text-2xs font-semibold leading-tight opacity-80 sm:text-2xs">
             {timeString}
           </span>
           <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${visual.dotClass}`} />
         </div>
         {!isShortEvent && (
           <>
-            <div className="mt-1 truncate text-[10px] font-bold leading-tight sm:text-[11px]">{event.title}</div>
-            <div className="mt-1 truncate text-[9px] leading-tight opacity-75 sm:text-[10px]">{event.user}</div>
+            <div className="mt-1 truncate text-2xs font-bold leading-tight sm:text-2xs">{event.title}</div>
+            <div className="mt-1 truncate text-2xs leading-tight opacity-75 sm:text-2xs">{event.user}</div>
           </>
         )}
       </div>

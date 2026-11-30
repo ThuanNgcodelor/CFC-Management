@@ -21,11 +21,6 @@ public class OtpMailService {
     @Value("${spring.mail.username:admin@cfcbooking.io.vn}")
     private String fromEmail;
 
-    public void sendRegisterOtp(String email, String otp) {
-        sendOtp(email, "Mã OTP đăng ký CFC Base", "Xác minh email đăng ký",
-                "Dùng mã bên dưới để xác minh email và tiếp tục đăng ký tài khoản.", otp);
-    }
-
     public void sendForgotPasswordOtp(String email, String otp) {
         sendOtp(email, "Mã OTP đặt lại mật khẩu CFC Base", "Đặt lại mật khẩu",
                 "Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn.", otp);

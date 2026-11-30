@@ -3,7 +3,7 @@ package com.booking.system.booking.dto;
 import com.booking.system.booking.entity.ApprovalStep;
 import com.booking.system.booking.entity.BookingCar;
 import com.booking.system.booking.entity.BookingRoom;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import lombok.Builder;
 import lombok.Data;
 

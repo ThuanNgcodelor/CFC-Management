@@ -3,7 +3,7 @@ package com.booking.system.notification.controller;
 import com.booking.system.dto.ApiResponse;
 import com.booking.system.notification.dto.PushSubscriptionRequest;
 import com.booking.system.notification.dto.PushSubscriptionResponse;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.notification.service.PushService;
 import com.booking.system.notification.service.PushSubscriptionService;
 import jakarta.validation.Valid;

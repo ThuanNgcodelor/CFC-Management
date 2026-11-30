@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Building2, Car, ClipboardCheck, Eye, Search } from 'lucide-react';
 import { bookingApi } from '../api/bookingApi';
+import { authApi } from '../api/authApi';
+import { canAdministerCars, canAdministerRooms } from '../utils/appAccess';
 import { formatViDate, formatViTime, parseApiDateTime } from '../utils/dateTime';
 import { BookingEmptyState } from '../components/booking/BookingEmptyState';
 import { BookingPageHeader } from '../components/booking/BookingPageHeader';
@@ -40,9 +42,11 @@ export default function AdminApprovals() {
       setLoading(true);
       setError('');
       try {
+        // Chỉ hiện loại yêu cầu mà tài khoản được quyền duyệt (quản trị phòng / quản trị xe).
+        const user = authApi.getUser();
         const [rooms, cars] = await Promise.all([
-          bookingApi.getRoomBookings(),
-          bookingApi.getCarBookings(),
+          canAdministerRooms(user) ? bookingApi.getRoomBookings() : Promise.resolve([]),
+          canAdministerCars(user) ? bookingApi.getCarBookings() : Promise.resolve([]),
         ]);
         if (!active) return;
 
@@ -115,9 +119,9 @@ export default function AdminApprovals() {
   const closePreview = useCallback(() => setSelectedRequest(null), []);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1380px] flex-1 flex-col">
+    <div className="flex w-full flex-1 flex-col">
       <BookingPageHeader
-        eyebrow="Quản trị hệ thống"
+        eyebrow="Quản trị Booking"
         title="Duyệt đặt chỗ"
         description="Kiểm tra yêu cầu phòng họp và xe công tác đang chờ xử lý."
         className="mb-5"
@@ -125,7 +129,7 @@ export default function AdminApprovals() {
 
       <div className="mb-4 flex border-b border-[var(--cfc-border)]">
         <TabButton active={activeTab === 'PENDING'} onClick={() => setActiveTab('PENDING')}>
-          Chờ duyệt {!loading && <span className="ml-1 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white">{pendingRequests.length}</span>}
+          Chờ duyệt {!loading && <span className="ml-1 rounded-full bg-amber-500 px-2 py-0.5 text-2xs font-bold text-white">{pendingRequests.length}</span>}
         </TabButton>
         <TabButton active={activeTab === 'HISTORY'} onClick={() => setActiveTab('HISTORY')}>
           Lịch sử xử lý
@@ -144,17 +148,17 @@ export default function AdminApprovals() {
                   value={keyword}
                   onChange={(event) => setKeyword(event.target.value)}
                   placeholder="Tìm tiêu đề, tài nguyên hoặc người đặt..."
-                  className="h-11 w-full rounded-lg border border-[var(--cfc-border)] bg-white pl-10 pr-3 text-sm outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+                  className="h-11 w-full rounded-lg border border-[var(--cfc-border)] bg-white pl-10 pr-3 text-sm outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
                 />
               </label>
               <select
                 value={typeFilter}
                 onChange={(event) => setTypeFilter(event.target.value)}
-                className="h-11 rounded-lg border border-[var(--cfc-border)] bg-white px-3 text-sm text-[var(--cfc-ink)] outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+                className="h-11 rounded-lg border border-[var(--cfc-border)] bg-white px-3 text-sm text-[var(--cfc-ink)] outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
               >
                 <option value="ALL">Tất cả loại</option>
-                <option value="ROOM">Phòng họp</option>
-                <option value="CAR">Xe công tác</option>
+                {canAdministerRooms(authApi.getUser()) && <option value="ROOM">Phòng họp</option>}
+                {canAdministerCars(authApi.getUser()) && <option value="CAR">Xe công tác</option>}
               </select>
               <Button
                 type="button"
@@ -332,7 +336,7 @@ function PendingMobile({ loading, requests, onPreview }) {
                 <Avatar src={request.booker.avatar} name={request.booker.fullName} size="sm" />
                 <div className="min-w-0">
                   <p className="truncate text-xs font-medium text-[var(--cfc-ink)]">{request.booker.fullName}</p>
-                  <p className="truncate text-[11px] text-[var(--cfc-muted)]">{request.booker.department}</p>
+                  <p className="truncate text-2xs text-[var(--cfc-muted)]">{request.booker.department}</p>
                 </div>
               </div>
               <p className="mt-3 text-xs font-medium text-[var(--cfc-ink)]">

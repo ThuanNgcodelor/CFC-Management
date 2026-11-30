@@ -8,7 +8,7 @@ import com.booking.system.hr.repository.HrEmployeeMovementRepository;
 import com.booking.system.hr.repository.HrExcelImportBatchRepository;
 import com.booking.system.hr.service.HrLeaveEntitlementService;
 import com.booking.system.hr.service.HrRosterProjectionService;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

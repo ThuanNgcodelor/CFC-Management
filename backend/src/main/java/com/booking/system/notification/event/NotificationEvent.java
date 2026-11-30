@@ -46,6 +46,7 @@ public record NotificationEvent(
     ) {}
 
     public enum EmailType {
+        OFFICE_DOCUMENT,
         BOOKING_CREATED_TO_ADMIN,
         BOOKING_APPROVED,
         BOOKING_REJECTED,

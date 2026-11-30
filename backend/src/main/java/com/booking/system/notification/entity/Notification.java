@@ -8,7 +8,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 
 @Getter
 @Setter
@@ -63,7 +63,8 @@ public class Notification {
     private NotificationPriority priority = NotificationPriority.NORMAL;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 64)
+    // Explicit VARCHAR: Hibernate would otherwise create a MySQL ENUM that rejects later types.
+    @Column(nullable = false, length = 64, columnDefinition = "varchar(64)")
     private NotificationType type;
 
     @JsonProperty("isRead")

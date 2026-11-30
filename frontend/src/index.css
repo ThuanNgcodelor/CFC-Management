@@ -1,19 +1,55 @@
 @import "tailwindcss";
+@import "./styles/cfc-fonts.css";
 @import "./styles/cfc-design-system.css";
 @import "./styles/hr-responsive.css";
 
 @theme {
-  --color-primary: #2563eb; /* blue-600 */
-  --color-primary-hover: #1d4ed8; /* blue-700 */
+  --color-primary: #2b7a4b;
+  --color-primary-hover: #1f5f39;
   --font-sans: var(--cfc-font-sans);
+  --font-mono: var(--cfc-font-sans);
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  /* Một bảng xám duy nhất: gray và slate cùng giá trị, ngả xanh theo thương hiệu. */
+  --color-gray-50: #f6f8f4;
+  --color-gray-100: #edf1ea;
+  --color-gray-200: #dbe3d9;
+  --color-gray-300: #c3cfc3;
+  --color-gray-400: #8b998e;
+  --color-gray-500: #627067;
+  --color-gray-600: #4c5a51;
+  --color-gray-700: #37443b;
+  --color-gray-800: #233028;
+  --color-gray-900: #14211a;
+  --color-gray-950: #0b150f;
+  --color-slate-50: #f6f8f4;
+  --color-slate-100: #edf1ea;
+  --color-slate-200: #dbe3d9;
+  --color-slate-300: #c3cfc3;
+  --color-slate-400: #8b998e;
+  --color-slate-500: #627067;
+  --color-slate-600: #4c5a51;
+  --color-slate-700: #37443b;
+  --color-slate-800: #233028;
+  --color-slate-900: #14211a;
+  --color-slate-950: #0b150f;
 }
 
 /* Base styles */
 @layer base {
+  /* Lớp `border` không kèm màu dùng màu viền chung thay vì màu chữ. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--cfc-border);
+  }
+
   body {
     font-family: var(--cfc-font-sans);
     background-color: var(--cfc-canvas);
     color: var(--cfc-ink);
+    accent-color: var(--cfc-cobalt);
   }
 }
 

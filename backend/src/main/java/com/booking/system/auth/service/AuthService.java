@@ -1,10 +1,10 @@
 package com.booking.system.auth.service;
 
 import com.booking.system.auth.dto.AuthResponse;
-import com.booking.system.entity.User;
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.UserStatus;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.service.AppAccessService;
 import com.booking.system.auth.security.JwtUtils;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
@@ -15,11 +15,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.context.ApplicationEventPublisher;
-import com.booking.system.notification.event.NotificationEvent;
-import com.booking.system.notification.enums.NotificationPriority;
-import com.booking.system.notification.enums.NotificationType;
 
 import java.util.Collections;
 import java.util.Set;
@@ -37,7 +32,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final OtpService otpService;
     private final OtpMailService otpMailService;
-    private final ApplicationEventPublisher eventPublisher;
+    private final AppAccessService appAccessService;
 
     @Value("${spring.security.oauth2.client.registration.google.client-id:YOUR_GOOGLE_CLIENT_ID}")
     private String googleClientId;
@@ -57,67 +52,6 @@ public class AuthService {
         requireLoginRole(user);
 
         return generateTokensForUser(user);
-    }
-
-    // Gửi OTP đăng ký cho email chưa tồn tại trong hệ thống.
-    public void requestRegisterOtp(String email) {
-        String normalizedEmail = normalizeEmail(email);
-        if (userRepository.existsByEmail(normalizedEmail)) {
-            throw new RuntimeException("Email đã tồn tại trong hệ thống");
-        }
-
-        String otp = otpService.generateAndStoreOtp(otpService.registerKey(normalizedEmail));
-        otpMailService.sendRegisterOtp(normalizedEmail, otp);
-    }
-
-    // Xác thực OTP và tạo tài khoản quản lý đang chờ Admin phê duyệt.
-    @Transactional
-    public void verifyRegisterOtp(String email, String otp, String fullName, String password) {
-        String normalizedEmail = normalizeEmail(email);
-        if (userRepository.existsByEmail(normalizedEmail)) {
-            otpService.deleteOtp(otpService.registerKey(normalizedEmail));
-            throw new RuntimeException("Email đã tồn tại trong hệ thống");
-        }
-
-        otpService.verifyOtp(otpService.registerKey(normalizedEmail), otp);
-
-        User user = new User();
-        user.setEmail(normalizedEmail);
-        user.setFullName(fullName.trim());
-        user.setPassword(passwordEncoder.encode(password));
-        user.setRole(RoleEnum.MANAGER);
-        user.setStatus(UserStatus.PENDING_APPROVAL);
-        User saved = userRepository.save(user);
-
-        eventPublisher.publishEvent(new NotificationEvent(
-                saved.getId(),
-                null,
-                NotificationType.ACCOUNT_REGISTRATION_PENDING,
-                "Tài khoản đang chờ phê duyệt",
-                "Email của bạn đã được xác minh. Tài khoản đang chờ quản trị viên phê duyệt.",
-                "/login",
-                "ACCOUNT_REGISTRATION",
-                saved.getId(),
-                NotificationPriority.NORMAL,
-                new NotificationEvent.EmailInstruction(
-                        NotificationEvent.EmailType.ACCOUNT_REGISTRATION_PENDING,
-                        "tài khoản", saved.getFullName(), "Đang chờ phê duyệt", null)
-        ));
-
-        for (User admin : userRepository.findByRole(RoleEnum.ADMIN)) {
-            eventPublisher.publishEvent(new NotificationEvent(
-                    admin.getId(),
-                    saved.getId(),
-                    NotificationType.ACCOUNT_REGISTRATION_REQUESTED,
-                    "Tài khoản mới chờ phê duyệt",
-                    saved.getFullName() + " (" + saved.getEmail() + ") đã xác minh email và đăng ký tài khoản.",
-                    "/admin/users?tab=pending",
-                    "ACCOUNT_REGISTRATION",
-                    saved.getId(),
-                    NotificationPriority.HIGH,
-                    null
-            ));
-        }
     }
 
     // Gửi OTP đặt lại mật khẩu cho email đang tồn tại.
@@ -204,17 +138,7 @@ public class AuthService {
                 TimeUnit.MILLISECONDS
         );
 
-        AuthResponse.UserDto userDto = new AuthResponse.UserDto(
-                user.getId(),
-                user.getEmail(),
-                user.getFullName(),
-                user.getRole().name(),
-                user.getAvatarUrl(),
-                user.getDepartment() == null ? null : user.getDepartment().getId(),
-                user.getDepartment() == null ? null : user.getDepartment().getName(),
-                user.getJobPosition(),
-                user.getPassword() != null
-        );
+        AuthResponse.UserDto userDto = AuthResponse.UserDto.from(user, appAccessService.snapshot(user));
 
         return new AuthResponse(accessToken, refreshToken, userDto);
     }
@@ -254,17 +178,7 @@ public class AuthService {
             redisTemplate.delete(currentTokenKey);
         }
 
-        AuthResponse.UserDto userDto = new AuthResponse.UserDto(
-                user.getId(),
-                user.getEmail(),
-                user.getFullName(),
-                user.getRole().name(),
-                user.getAvatarUrl(),
-                user.getDepartment() == null ? null : user.getDepartment().getId(),
-                user.getDepartment() == null ? null : user.getDepartment().getName(),
-                user.getJobPosition(),
-                user.getPassword() != null
-        );
+        AuthResponse.UserDto userDto = AuthResponse.UserDto.from(user, appAccessService.snapshot(user));
 
         return new AuthResponse(newAccessToken, newRefreshToken, userDto);
     }
@@ -312,8 +226,8 @@ public class AuthService {
     }
 
     private void requireLoginRole(User user) {
-        if (user.getRole() == null || !user.getRole().canLogin()) {
-            throw new RuntimeException("Tài khoản nhân viên không được phép đăng nhập hệ thống quản lý nhân sự");
+        if (!appAccessService.hasAnyApp(user)) {
+            throw new RuntimeException("Tài khoản chưa được cấp quyền sử dụng ứng dụng nào. Vui lòng liên hệ quản trị viên");
         }
     }
 

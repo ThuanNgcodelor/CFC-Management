@@ -12,6 +12,8 @@ Baseline lịch sử: **2026-09-01** (Production Baseline: 35 Bảng Master CSDL
 - Giữ đúng 24 bản gần nhất trong `backups/database/`; thư mục này bị Git ignore.
 - Backup chứa dữ liệu thật, quyền file là `600`, quyền thư mục là `700`.
 
+> **Office (từ bản 30/11/2026):** tệp công văn nằm ở `CFC_FILES_ROOT`, **không** nằm trong bản dump MySQL và script hiện tại chưa sao lưu. Phải bổ sung sao lưu thư mục này cùng thời điểm với DB trước khi dùng Office thật.
+
 ## 2. Lệnh vận hành
 
 ### 2.1 Backup thủ công:

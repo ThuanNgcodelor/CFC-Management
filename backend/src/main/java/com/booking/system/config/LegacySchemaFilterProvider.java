@@ -64,6 +64,8 @@ public final class LegacySchemaFilterProvider implements SchemaFilterProvider {
                 .replace("`", "")
                 .replace("\"", "")
                 .toLowerCase(Locale.ROOT);
-        return normalized.startsWith("hr_");
+        // plt_* (platform, from V41) and ofc_* (Office, from V42) are Flyway-owned as well.
+        return normalized.startsWith("hr_") || normalized.startsWith("plt_")
+                || normalized.startsWith("ofc_");
     }
 }

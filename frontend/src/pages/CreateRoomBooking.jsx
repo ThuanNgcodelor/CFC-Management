@@ -22,7 +22,7 @@ import {
   toDateTimeLocalValue,
 } from '../utils/dateTime';
 
-const INPUT_CLASS = 'min-h-11 w-full rounded-lg border border-[var(--cfc-border)] bg-white px-3 py-2 text-sm text-[var(--cfc-ink)] shadow-sm outline-none transition-[border-color,box-shadow] placeholder:text-slate-400 focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100';
+const INPUT_CLASS = 'min-h-11 w-full rounded-lg border border-[var(--cfc-border)] bg-white px-3 py-2 text-sm text-[var(--cfc-ink)] shadow-sm outline-none transition-[border-color,box-shadow] placeholder:text-slate-400 focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100';
 const ICON_INPUT_CLASS = `${INPUT_CLASS} pl-10`;
 
 export default function CreateRoomBooking() {

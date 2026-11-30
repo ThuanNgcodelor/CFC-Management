@@ -1,13 +1,13 @@
-package com.booking.system.service;
+package com.booking.system.account.service;
 
-import com.booking.system.dto.ProfileUpdateRequestCreateRequest;
-import com.booking.system.entity.Department;
-import com.booking.system.entity.ProfileUpdateRequest;
-import com.booking.system.entity.User;
-import com.booking.system.enums.ProfileUpdateRequestStatus;
-import com.booking.system.repository.DepartmentRepository;
-import com.booking.system.repository.ProfileUpdateRequestRepository;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.dto.ProfileUpdateRequestCreateRequest;
+import com.booking.system.account.entity.Department;
+import com.booking.system.account.entity.ProfileUpdateRequest;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.ProfileUpdateRequestStatus;
+import com.booking.system.account.repository.DepartmentRepository;
+import com.booking.system.account.repository.ProfileUpdateRequestRepository;
+import com.booking.system.account.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

@@ -1,7 +1,7 @@
 package com.booking.system.hr.api;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.hr.api.dto.HrImportBatchResponse;
 import com.booking.system.hr.api.dto.HrImportConfirmRequest;
 import com.booking.system.hr.api.dto.HrPageResponse;

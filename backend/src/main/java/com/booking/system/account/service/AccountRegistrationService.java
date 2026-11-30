@@ -1,13 +1,13 @@
-package com.booking.system.service;
+package com.booking.system.account.service;
 
-import com.booking.system.dto.AccountRegistrationResponse;
-import com.booking.system.entity.User;
+import com.booking.system.account.dto.AccountRegistrationResponse;
+import com.booking.system.account.entity.User;
 import com.booking.system.notification.enums.NotificationPriority;
 import com.booking.system.notification.enums.NotificationType;
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 import com.booking.system.notification.event.NotificationEvent;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -41,7 +41,9 @@ public class AccountRegistrationService {
     public AccountRegistrationResponse approve(User principal, String userId) {
         User admin = requireAdmin(principal);
         User account = requirePending(userId);
-        account.setRole(RoleEnum.MANAGER);
+        // Tự đăng ký đã bỏ; hồ sơ chờ duyệt cũ được kích hoạt nhưng chưa có quyền ứng dụng nào,
+        // Admin cấp quyền HR/Booking riêng trong trang Tài khoản.
+        account.setRole(RoleEnum.EMPLOYEE);
         account.setStatus(UserStatus.ACTIVE);
         account.setRegistrationReviewedBy(admin);
         account.setRegistrationReviewedAt(LocalDateTime.now());
@@ -74,7 +76,7 @@ public class AccountRegistrationService {
                 : NotificationEvent.EmailType.ACCOUNT_REGISTRATION_REJECTED;
         String title = approved ? "Tài khoản đã được phê duyệt" : "Đăng ký tài khoản bị từ chối";
         String message = approved
-                ? "Tài khoản quản lý nhân sự của bạn đã được kích hoạt. Bạn có thể đăng nhập vào CFC Base."
+                ? "Tài khoản của bạn đã được kích hoạt. Quản trị viên sẽ cấp quyền sử dụng các ứng dụng trên CFC Base."
                 : "Yêu cầu đăng ký tài khoản của bạn không được chấp thuận."
                         + (reason == null ? "" : " Lý do: " + reason);
 

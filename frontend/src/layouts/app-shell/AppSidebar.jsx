@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, House } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
 import { isNavigationItemActive } from './navigation';
@@ -24,7 +24,7 @@ function NavigationItem({ item, pathname, expanded }) {
       <Icon className={`h-5 w-5 shrink-0 ${active ? 'text-white' : 'text-white/55 group-hover:text-white'}`} />
       {expanded && <span className="min-w-0 flex-1 truncate">{item.name}</span>}
       {item.badge > 0 && (
-        <span className={`${expanded ? '' : 'absolute -right-1 -top-1'} inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--cfc-danger)] px-1.5 text-[10px] font-bold leading-5 text-white ring-2 ring-[var(--cfc-navy)]`}>
+        <span className={`${expanded ? '' : 'absolute -right-1 -top-1'} inline-flex min-w-5 items-center justify-center rounded-full bg-[var(--cfc-danger)] px-1.5 text-2xs font-bold leading-5 text-white ring-2 ring-[var(--cfc-navy)]`}>
           {item.badge > 99 ? '99+' : item.badge}
         </span>
       )}
@@ -40,14 +40,24 @@ export function AppSidebar({ expanded, onToggle, sections, pathname }) {
       `}
     >
       <div className={`flex h-[var(--cfc-topbar-height)] shrink-0 items-center border-b border-white/10 ${expanded ? 'px-5' : 'justify-center px-3'}`}>
-        <BrandMark compact={!expanded} dark />
+        <Link to="/" aria-label="Về trang chủ ứng dụng" className="min-w-0 rounded-lg">
+          <BrandMark compact={!expanded} dark />
+        </Link>
       </div>
 
       <nav className="cfc-scrollbar relative z-10 flex-1 space-y-4 overflow-y-auto px-3 py-5" aria-label="Điều hướng chính">
+        <Link
+          to="/"
+          title={expanded ? undefined : 'Trang chủ'}
+          className={`flex min-h-11 items-center rounded-lg border border-white/15 text-sm font-semibold text-white transition-colors hover:bg-white/10 ${expanded ? 'gap-3 px-3' : 'justify-center px-2'}`}
+        >
+          <House className="h-5 w-5 shrink-0" />
+          {expanded ? <span className="min-w-0 flex-1 truncate">Trang chủ</span> : <span className="sr-only">Trang chủ</span>}
+        </Link>
         {sections.map((section, index) => (
           <section key={section.label} className={index > 0 ? 'border-t border-white/10 pt-5' : ''}>
             {expanded && (
-              <h2 className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.16em] text-white/38">
+              <h2 className="mb-2 px-3 text-2xs font-bold uppercase tracking-[0.16em] text-white/38">
                 {section.label}
               </h2>
             )}

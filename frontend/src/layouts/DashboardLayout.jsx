@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { authApi } from '../api/authApi';
 import { userApi } from '../api/userApi';
@@ -14,12 +14,27 @@ import {
   isNavigationItemActive,
   shouldHideMobileBottomNavigation,
 } from './app-shell/navigation';
+import { APP_BOOKING, APP_OFFICE, AREA_TITLES, rememberAppArea, resolveAppArea } from '../utils/appAccess';
+
+const NotificationShell = lazy(() => import('./NotificationShell'));
 
 export default function DashboardLayout() {
-  return <DashboardLayoutContent />;
+  const location = useLocation();
+  // Thông báo realtime (WebSocket) chỉ cần cho Booking và Office: người duyệt nhận yêu cầu mới.
+  // HR giữ nguyên như trước, không mở thêm kết nối.
+  const area = resolveAppArea(location.pathname);
+  useEffect(() => rememberAppArea(location.pathname), [location.pathname]);
+  const withNotifications = area === APP_BOOKING || area === APP_OFFICE || location.pathname === '/notifications';
+  const content = <DashboardLayoutContent area={area} showNotifications={withNotifications} />;
+  if (!withNotifications) return content;
+  return (
+    <Suspense fallback={<div className="flex h-[100dvh] items-center justify-center text-sm text-gray-500">Đang tải...</div>}>
+      <NotificationShell>{content}</NotificationShell>
+    </Suspense>
+  );
 }
 
-function DashboardLayoutContent() {
+function DashboardLayoutContent({ area, showNotifications }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarExpanded, setSidebarExpanded] = useState(
@@ -61,21 +76,11 @@ function DashboardLayoutContent() {
   }, [location.pathname]);
 
   const navigation = useMemo(
-    () => buildNavigation({
-      isAdmin,
-      role: user.role,
-      isHrUser: true,
-      pendingRegistrationCount,
-    }),
-    [isAdmin, user.role, pendingRegistrationCount],
+    () => buildNavigation({ user, area, pendingRegistrationCount }),
+    [user, area, pendingRegistrationCount],
   );
   const mobileNavigation = useMemo(
-    () => buildMobileNavigation({
-      isHrUser: true,
-      primaryItems: navigation.primaryItems,
-      adminItems: navigation.adminItems,
-      hrItems: navigation.hrItems,
-    }),
+    () => buildMobileNavigation({ sections: navigation.sections }),
     [navigation],
   );
 
@@ -115,6 +120,8 @@ function DashboardLayoutContent() {
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppTopBar
+          appTitle={AREA_TITLES[area] || 'CFC Base'}
+          showNotifications={showNotifications}
           pageTitle={pageTitle}
           user={user}
           navigate={navigate}
@@ -128,7 +135,7 @@ function DashboardLayoutContent() {
             bg-[var(--cfc-canvas)]
           `}
         >
-          <div className={`flex flex-1 flex-col ${contentPadding} ${hideMobileNavigation ? '' : 'pb-[calc(var(--cfc-mobile-nav-height)+env(safe-area-inset-bottom,0px)+1rem)] md:pb-7'}`}>
+          <div className={`mx-auto flex w-full max-w-[1664px] flex-1 flex-col ${contentPadding} ${hideMobileNavigation ? '' : 'pb-[calc(var(--cfc-mobile-nav-height)+env(safe-area-inset-bottom,0px)+1rem)] md:pb-7'}`}>
             <Outlet />
           </div>
           <AppFooter />

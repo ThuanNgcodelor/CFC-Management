@@ -66,6 +66,8 @@ public class SecurityConfig {
                                                                 "/forgot-password",
                                                                 "/rooms/**",
                                                                 "/cars/**",
+                                                                "/booking/**",
+                                                                "/office/**",
                                                                 "/notifications/**",
                                                                 "/profile/**",
                                                                 "/admin/**",
@@ -101,6 +103,16 @@ public class SecurityConfig {
                                                 .hasAnyRole("ADMIN", "MANAGER", "HR_STAFF")
                                                 .requestMatchers("/api/v1/hr/**").hasAnyRole("ADMIN", "MANAGER")
                                                 .requestMatchers("/api/v1/dashboard/admin").hasRole("ADMIN")
+                                                // Booking: only accounts granted Booking access (ADMIN implicitly).
+                                                // Room/car approval and resource management are checked per
+                                                // permission inside the booking services.
+                                                .requestMatchers("/api/v1/bookings/**", "/api/v1/resources/**",
+                                                                "/api/v1/approvals/**", "/api/v1/dashboard/client",
+                                                                "/api/v1/dashboard/client/**")
+                                                .hasAuthority("APP_BOOKING")
+                                                .requestMatchers("/api/v1/office/**").hasAuthority("APP_OFFICE")
+                                                // Department names feed the profile page of every account.
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/departments").authenticated()
                                                 .requestMatchers("/api/v1/users/me", "/api/v1/users/me/**",
                                                                 "/api/v1/notifications/**", "/api/v1/push/**",
                                                                 "/api/v1/profile-requests/**").authenticated()
@@ -108,12 +120,14 @@ public class SecurityConfig {
                                                 .anyRequest().authenticated())
                                 .exceptionHandling(exceptions -> exceptions
                                                 .authenticationEntryPoint((request, response, exception) -> {
-                                                        if (!HealthSecurityResponse.writeIfHealth(request, response, HttpServletResponse.SC_UNAUTHORIZED)) {
+                                                        if (!HealthSecurityResponse.writeIfHealth(request, response, HttpServletResponse.SC_UNAUTHORIZED)
+                                                                        && !ApiSecurityResponse.writeIfApi(request, response, HttpServletResponse.SC_UNAUTHORIZED)) {
                                                                 response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
                                                         }
                                                 })
                                                 .accessDeniedHandler((request, response, exception) -> {
-                                                        if (!HealthSecurityResponse.writeIfHealth(request, response, HttpServletResponse.SC_FORBIDDEN)) {
+                                                        if (!HealthSecurityResponse.writeIfHealth(request, response, HttpServletResponse.SC_FORBIDDEN)
+                                                                        && !ApiSecurityResponse.writeIfApi(request, response, HttpServletResponse.SC_FORBIDDEN)) {
                                                                 response.sendError(HttpServletResponse.SC_FORBIDDEN);
                                                         }
                                                 }));

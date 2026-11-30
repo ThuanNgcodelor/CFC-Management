@@ -3,7 +3,7 @@ package com.booking.system.booking.controller;
 import com.booking.system.dto.ApiResponse;
 import com.booking.system.booking.dto.BookingCarRequest;
 import com.booking.system.booking.entity.BookingCar;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.booking.service.BookingCarService;
 import com.booking.system.booking.enums.BookingStatus;
 import jakarta.validation.Valid;

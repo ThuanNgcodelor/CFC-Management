@@ -3,16 +3,17 @@ package com.booking.system.booking.service;
 import com.booking.system.booking.dto.BookingRoomRequest;
 import com.booking.system.booking.entity.BookingRoom;
 import com.booking.system.booking.entity.Room;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.booking.enums.BookingStatus;
 import com.booking.system.notification.enums.NotificationPriority;
 import com.booking.system.booking.enums.RoomStatus;
 import com.booking.system.notification.event.NotificationEvent;
 import com.booking.system.booking.repository.BookingRoomRepository;
 import com.booking.system.booking.repository.RoomRepository;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.enums.AppPermission;
+import com.booking.system.account.service.AppAccessService;
 import com.booking.system.notification.enums.NotificationType;
-import com.booking.system.enums.RoleEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -28,6 +29,7 @@ public class BookingRoomService {
 
     private final RoomRepository roomRepository;
     private final UserRepository userRepository;
+    private final AppAccessService appAccessService;
     private final BookingRoomRepository bookingRoomRepository;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -89,8 +91,8 @@ public class BookingRoomService {
                 null
         ));
             
-        // Thông báo cho Admin
-        java.util.List<User> admins = userRepository.findByRole(com.booking.system.enums.RoleEnum.ADMIN);
+        // Thông báo cho ADMIN và người được cấp quyền quản trị phòng họp.
+        java.util.List<User> admins = appAccessService.activeHolders(AppPermission.BOOKING_ROOM_ADMIN);
         for (User admin : admins) {
             if (admin.getId().equals(requester.getId())) {
                 continue;
@@ -187,7 +189,8 @@ public class BookingRoomService {
     }
 
     private void requireCancellationPermission(User canceller, User requester) {
-        if (canceller.getRole() != RoleEnum.ADMIN && !canceller.getId().equals(requester.getId())) {
+        if (!canceller.getId().equals(requester.getId())
+                && !appAccessService.has(canceller, AppPermission.BOOKING_ROOM_ADMIN)) {
             throw new AccessDeniedException("Bạn không có quyền hủy booking này");
         }
     }

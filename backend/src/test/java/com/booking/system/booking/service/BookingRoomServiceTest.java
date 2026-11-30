@@ -4,19 +4,25 @@ import com.booking.system.booking.dto.BookingRoomRequest;
 import com.booking.system.booking.dto.CancelRequest;
 import com.booking.system.booking.entity.BookingRoom;
 import com.booking.system.booking.entity.Room;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.notification.enums.NotificationType;
-import com.booking.system.enums.RoleEnum;
+import com.booking.system.account.enums.RoleEnum;
 import com.booking.system.booking.enums.BookingStatus;
 import com.booking.system.booking.enums.RoomStatus;
 import com.booking.system.notification.event.NotificationEvent;
 import com.booking.system.booking.repository.BookingRoomRepository;
 import com.booking.system.booking.repository.RoomRepository;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.entity.UserAppPermission;
+import com.booking.system.account.enums.AppPermission;
+import com.booking.system.account.enums.UserStatus;
+import com.booking.system.account.repository.PermissionAuditEventRepository;
+import com.booking.system.account.repository.UserAppPermissionRepository;
+import com.booking.system.account.service.AppAccessService;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
@@ -30,6 +36,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
@@ -47,8 +54,18 @@ class BookingRoomServiceTest {
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
-    @InjectMocks
+    @Mock
+    private UserAppPermissionRepository permissionRepository;
+
     private BookingRoomService bookingRoomService;
+
+    @BeforeEach
+    void setUp() {
+        AppAccessService access = new AppAccessService(
+                permissionRepository, mock(PermissionAuditEventRepository.class), userRepository);
+        bookingRoomService = new BookingRoomService(
+                roomRepository, userRepository, access, bookingRoomRepository, eventPublisher);
+    }
 
     @Test
     void createBookingPublishesPendingApprovalNotificationForApprover() {
@@ -166,12 +183,67 @@ class BookingRoomServiceTest {
         verify(bookingRoomRepository, never()).save(any());
     }
 
+    @Test
+    void createBookingNotifiesRoomAdminGrantedByAdmin() {
+        User requester = user("user-1", "Nhân viên", RoleEnum.EMPLOYEE);
+        User roomAdmin = user("room-admin-1", "Trưởng phòng hành chính", RoleEnum.EMPLOYEE);
+        Room room = new Room();
+        room.setId("room-1");
+        room.setName("Phòng họp A");
+        room.setStatus(RoomStatus.ACTIVE);
+        BookingRoomRequest request = new BookingRoomRequest();
+        request.setRoomId(room.getId());
+        request.setTitle("Họp giao ban");
+        request.setStartTime(LocalDateTime.now().plusHours(1));
+        request.setEndTime(LocalDateTime.now().plusHours(2));
+
+        when(roomRepository.findByIdWithLock(room.getId())).thenReturn(Optional.of(room));
+        when(userRepository.findById(requester.getId())).thenReturn(Optional.of(requester));
+        when(bookingRoomRepository.countOverlappingBookings(room.getId(), request.getStartTime(), request.getEndTime())).thenReturn(0L);
+        when(bookingRoomRepository.save(any(BookingRoom.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(userRepository.findByRole(RoleEnum.ADMIN)).thenReturn(List.of());
+        when(permissionRepository.findUserIdsByPermission(AppPermission.BOOKING_ROOM_ADMIN))
+                .thenReturn(List.of(roomAdmin.getId()));
+        when(userRepository.findAllById(List.of(roomAdmin.getId()))).thenReturn(List.of(roomAdmin));
+
+        bookingRoomService.createBooking(request, requester);
+
+        ArgumentCaptor<NotificationEvent> captor = ArgumentCaptor.forClass(NotificationEvent.class);
+        verify(eventPublisher, org.mockito.Mockito.times(2)).publishEvent(captor.capture());
+        assertThat(captor.getAllValues())
+                .anySatisfy(event -> {
+                    assertThat(event.recipientId()).isEqualTo(roomAdmin.getId());
+                    assertThat(event.type()).isEqualTo(NotificationType.BOOKING_PENDING_APPROVAL);
+                });
+    }
+
+    @Test
+    void roomAdminCanCancelAnotherUsersRoomBooking() {
+        User requester = user("user-1", "Người đặt", RoleEnum.EMPLOYEE);
+        User roomAdmin = user("room-admin-1", "Quản trị phòng", RoleEnum.EMPLOYEE);
+        BookingRoom booking = new BookingRoom();
+        booking.setId("booking-room-1");
+        booking.setTitle("Họp");
+        booking.setRequester(requester);
+        booking.setStatus(BookingStatus.PENDING);
+        when(userRepository.findById(roomAdmin.getId())).thenReturn(Optional.of(roomAdmin));
+        when(bookingRoomRepository.findById(booking.getId())).thenReturn(Optional.of(booking));
+        when(permissionRepository.findByUserId(roomAdmin.getId())).thenReturn(List.of(
+                new UserAppPermission(roomAdmin.getId(), AppPermission.BOOKING_ROOM_ADMIN, "admin-1", LocalDateTime.now())));
+
+        bookingRoomService.cancelBooking(booking.getId(), new CancelRequest(), roomAdmin);
+
+        assertThat(booking.getStatus()).isEqualTo(BookingStatus.CANCELLED);
+        assertThat(booking.getCancelledBy()).isSameAs(roomAdmin);
+    }
+
     private User user(String id, String fullName, RoleEnum role) {
         User user = new User();
         user.setId(id);
         user.setEmail(id + "@example.com");
         user.setFullName(fullName);
         user.setRole(role);
+        user.setStatus(UserStatus.ACTIVE);
         return user;
     }
 }

@@ -1,7 +1,7 @@
-package com.booking.system.dto;
+package com.booking.system.account.dto;
 
-import com.booking.system.entity.ProfileUpdateRequest;
-import com.booking.system.enums.ProfileUpdateRequestStatus;
+import com.booking.system.account.entity.ProfileUpdateRequest;
+import com.booking.system.account.enums.ProfileUpdateRequestStatus;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -59,7 +59,7 @@ public class ProfileUpdateRequestResponse {
         private String departmentName;
         private String position;
 
-        public static Snapshot from(com.booking.system.entity.User user) {
+        public static Snapshot from(com.booking.system.account.entity.User user) {
             return Snapshot.builder()
                     .id(user.getId())
                     .fullName(user.getFullName())

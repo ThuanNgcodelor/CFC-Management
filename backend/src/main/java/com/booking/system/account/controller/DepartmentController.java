@@ -1,8 +1,8 @@
-package com.booking.system.controller;
+package com.booking.system.account.controller;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.dto.DepartmentResponse;
-import com.booking.system.repository.DepartmentRepository;
+import com.booking.system.account.dto.DepartmentResponse;
+import com.booking.system.account.repository.DepartmentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

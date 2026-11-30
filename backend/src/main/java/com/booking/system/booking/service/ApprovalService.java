@@ -6,17 +6,18 @@ import com.booking.system.booking.dto.ApprovalHistoryResponse;
 import com.booking.system.booking.entity.ApprovalStep;
 import com.booking.system.booking.entity.BookingCar;
 import com.booking.system.booking.entity.BookingRoom;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.booking.enums.ApprovalStatus;
 import com.booking.system.booking.enums.BookingStatus;
 import com.booking.system.notification.enums.NotificationPriority;
 import com.booking.system.notification.enums.NotificationType;
-import com.booking.system.enums.RoleEnum;
+import com.booking.system.account.enums.AppPermission;
+import com.booking.system.account.service.AppAccessService;
 import com.booking.system.notification.event.NotificationEvent;
 import com.booking.system.booking.repository.ApprovalStepRepository;
 import com.booking.system.booking.repository.BookingCarRepository;
 import com.booking.system.booking.repository.BookingRoomRepository;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
@@ -36,6 +37,7 @@ public class ApprovalService {
     private final BookingCarRepository bookingCarRepository;
     private final UserRepository userRepository;
     private final ApprovalStepRepository approvalStepRepository;
+    private final AppAccessService appAccessService;
     private final ApplicationEventPublisher eventPublisher;
 
     @Transactional(readOnly = true)
@@ -48,8 +50,7 @@ public class ApprovalService {
             LocalDateTime toTime,
             boolean ascending,
             Pageable pageable) {
-        requireApproverId(principal);
-        String normalizedType = normalizeType(type);
+        String normalizedType = resolveHistoryType(principal, normalizeType(type));
         String normalizedKeyword = keyword == null || keyword.isBlank() ? null : keyword.trim();
         return approvalStepRepository.findHistory(
                         normalizedType, status, normalizedKeyword, fromTime, toTime, ascending, pageable)
@@ -74,9 +75,11 @@ public class ApprovalService {
 
     @Transactional
     public void approveRoom(String bookingId, ApprovalRequest request, User approverPrincipal) {
+        String approverId = requireBookingAdmin(approverPrincipal, AppPermission.BOOKING_ROOM_ADMIN);
         BookingRoom booking = bookingRoomRepository.findById(bookingId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch đặt phòng"));
-        User approver = userRepository.findById(requireApproverId(approverPrincipal))
+        requirePending(booking.getStatus());
+        User approver = userRepository.findById(approverId)
                 .orElseThrow(() -> new RuntimeException("Người duyệt không tồn tại"));
 
         booking.setStatus(BookingStatus.APPROVED);
@@ -109,9 +112,10 @@ public class ApprovalService {
 
     @Transactional
     public void rejectRoom(String bookingId, ApprovalRequest request, User approverPrincipal) {
-        String approverId = requireAdminId(approverPrincipal);
+        String approverId = requireBookingAdmin(approverPrincipal, AppPermission.BOOKING_ROOM_ADMIN);
         BookingRoom booking = bookingRoomRepository.findById(bookingId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch đặt phòng"));
+        requirePending(booking.getStatus());
         User approver = userRepository.findById(approverId)
                 .orElseThrow(() -> new RuntimeException("Người duyệt không tồn tại"));
         String reason = normalizeReason(request.getEffectiveReason());
@@ -146,9 +150,11 @@ public class ApprovalService {
 
     @Transactional
     public void approveCar(String bookingId, ApprovalRequest request, User approverPrincipal) {
+        String approverId = requireBookingAdmin(approverPrincipal, AppPermission.BOOKING_CAR_ADMIN);
         BookingCar booking = bookingCarRepository.findById(bookingId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch đặt xe"));
-        User approver = userRepository.findById(requireApproverId(approverPrincipal))
+        requirePending(booking.getStatus());
+        User approver = userRepository.findById(approverId)
                 .orElseThrow(() -> new RuntimeException("Người duyệt không tồn tại"));
 
         booking.setStatus(BookingStatus.APPROVED);
@@ -181,9 +187,10 @@ public class ApprovalService {
 
     @Transactional
     public void rejectCar(String bookingId, ApprovalRequest request, User approverPrincipal) {
-        String approverId = requireAdminId(approverPrincipal);
+        String approverId = requireBookingAdmin(approverPrincipal, AppPermission.BOOKING_CAR_ADMIN);
         BookingCar booking = bookingCarRepository.findById(bookingId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch đặt xe"));
+        requirePending(booking.getStatus());
         User approver = userRepository.findById(approverId)
                 .orElseThrow(() -> new RuntimeException("Người duyệt không tồn tại"));
         String reason = normalizeReason(request.getEffectiveReason());
@@ -216,24 +223,42 @@ public class ApprovalService {
         }
     }
 
-    private String requireApproverId(User principal) {
+    private String requireBookingAdmin(User principal, AppPermission permission) {
         if (principal == null || principal.getId() == null || principal.getId().isBlank()) {
-            throw new AccessDeniedException("Unauthenticated");
+            throw new AccessDeniedException("Chưa đăng nhập");
         }
-        if (principal.getRole() != RoleEnum.ADMIN && principal.getRole() != RoleEnum.MANAGER) {
-            throw new AccessDeniedException("Only ADMIN or MANAGER can approve requests");
+        if (!appAccessService.has(principal, permission)) {
+            throw new AccessDeniedException(permission == AppPermission.BOOKING_ROOM_ADMIN
+                    ? "Bạn chưa được cấp quyền quản trị phòng họp"
+                    : "Bạn chưa được cấp quyền quản trị xe");
         }
         return principal.getId();
     }
 
-    private String requireAdminId(User principal) {
-        if (principal == null || principal.getId() == null || principal.getId().isBlank()) {
-            throw new AccessDeniedException("Unauthenticated");
+    // Không duyệt/từ chối lại yêu cầu đã hủy hoặc đã xử lý: tránh "hồi sinh" lịch đã hủy gây trùng lịch.
+    private static void requirePending(BookingStatus status) {
+        if (status != BookingStatus.PENDING) {
+            throw new RuntimeException("Yêu cầu này đã được xử lý hoặc đã hủy");
         }
-        if (principal.getRole() != RoleEnum.ADMIN) {
-            throw new AccessDeniedException("Only ADMIN can reject requests");
+    }
+
+    private String resolveHistoryType(User principal, String requestedType) {
+        if (principal == null || principal.getId() == null) {
+            throw new AccessDeniedException("Chưa đăng nhập");
         }
-        return principal.getId();
+        AppAccessService.AccessSnapshot access = appAccessService.snapshot(principal);
+        boolean rooms = access.has(AppPermission.BOOKING_ROOM_ADMIN);
+        boolean cars = access.has(AppPermission.BOOKING_CAR_ADMIN);
+        if (!rooms && !cars) {
+            throw new AccessDeniedException("Bạn chưa được cấp quyền duyệt Booking");
+        }
+        if (requestedType == null) {
+            return rooms && cars ? null : (rooms ? "ROOM" : "CAR");
+        }
+        if (("ROOM".equals(requestedType) && !rooms) || ("CAR".equals(requestedType) && !cars)) {
+            throw new AccessDeniedException("Bạn chưa được cấp quyền xem loại yêu cầu này");
+        }
+        return requestedType;
     }
 
     private String normalizeType(String type) {

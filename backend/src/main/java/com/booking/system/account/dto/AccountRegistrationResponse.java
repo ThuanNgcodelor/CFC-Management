@@ -1,7 +1,7 @@
-package com.booking.system.dto;
+package com.booking.system.account.dto;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.UserStatus;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.UserStatus;
 import lombok.Builder;
 import lombok.Data;
 

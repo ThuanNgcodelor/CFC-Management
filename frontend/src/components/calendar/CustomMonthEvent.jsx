@@ -14,10 +14,10 @@ const CustomMonthEvent = ({ event }) => {
       title={title}
       className={`flex h-[18px] w-full items-center gap-1 overflow-hidden rounded px-1 shadow-sm transition-all hover:brightness-95 sm:h-5 ${visual.monthClass}`}
     >
-      <span className="shrink-0 text-[9px] font-bold leading-none sm:text-[10px]">
+      <span className="shrink-0 text-2xs font-bold leading-none sm:text-2xs">
         {timeString}
       </span>
-      <span className="min-w-0 truncate text-[9px] font-semibold leading-none sm:text-[10px]">
+      <span className="min-w-0 truncate text-2xs font-semibold leading-none sm:text-2xs">
         {label}
       </span>
     </div>

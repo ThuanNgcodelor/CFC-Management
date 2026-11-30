@@ -1,9 +1,12 @@
-package com.booking.system.dto;
+package com.booking.system.account.dto;
 
-import com.booking.system.enums.RoleEnum;
+import com.booking.system.account.enums.AppPermission;
+import com.booking.system.account.enums.RoleEnum;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+
+import java.util.List;
 
 public record AdminCreateUserRequest(
         @Email(message = "Email không hợp lệ")
@@ -20,6 +23,9 @@ public record AdminCreateUserRequest(
 
         String fullName,
 
-        String jobPosition
+        String jobPosition,
+
+        // Quyền ứng dụng (Booking...). Null hoặc rỗng: không cấp quyền nào ngoài vai trò HR.
+        List<AppPermission> permissions
 ) {
 }

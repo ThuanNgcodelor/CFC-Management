@@ -44,6 +44,11 @@ export const userApi = {
     return response.data.data;
   },
 
+  getUser: async (id, { signal } = {}) => {
+    const response = await baseApi.get(`/users/${id}`, { signal });
+    return response.data.data;
+  },
+
   updateUser: async (id, payload) => {
     const response = await baseApi.patch(`/users/${id}`, payload);
     return response.data.data;
@@ -66,6 +71,15 @@ export const userApi = {
 
   approveRegistration: async (id) => {
     const response = await baseApi.patch(`/users/${id}/approve-registration`);
+    return response.data.data;
+  },
+
+  // Nhật ký phân quyền: ai cấp/thu quyền gì cho ai, lúc nào (chỉ ADMIN).
+  getPermissionAudit: async ({ page = 0, size = 20, userId } = {}, { signal } = {}) => {
+    const response = await baseApi.get('/users/permission-audit', {
+      params: { page, size, ...(userId ? { userId } : {}) },
+      signal,
+    });
     return response.data.data;
   },
 

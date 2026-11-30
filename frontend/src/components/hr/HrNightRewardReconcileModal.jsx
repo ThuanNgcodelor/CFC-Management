@@ -357,7 +357,7 @@ export function HrNightRewardReconcileModal({ isOpen, onClose, month, systemEmpl
                       type="button"
                       onClick={() => setTabFilter('onlySys')}
                       className={`rounded-md px-3 py-1.5 text-xs font-semibold transition ${
-                        tabFilter === 'onlySys' ? 'bg-blue-600 text-white' : 'text-blue-800 hover:bg-blue-50'
+                        tabFilter === 'onlySys' ? 'bg-[var(--cfc-cobalt)] text-white' : 'text-blue-800 hover:bg-blue-50'
                       }`}
                     >
                       Chỉ ở HT ({result.onlyInSystem.length})
@@ -385,18 +385,18 @@ export function HrNightRewardReconcileModal({ isOpen, onClose, month, systemEmpl
                   <table className="min-w-[960px] w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-gray-200">
-                        <th colSpan={5} className="bg-slate-100 px-4 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-slate-700 border-r border-gray-200">
+                        <th colSpan={5} className="bg-slate-100 px-4 py-2 text-center text-2xs font-bold uppercase tracking-wider text-slate-700 border-r border-gray-200">
                           Xí Nghiệp
                         </th>
                         <th className="w-2 bg-gray-100" />
-                        <th colSpan={5} className="bg-blue-50 px-4 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-blue-800 border-r border-gray-200">
+                        <th colSpan={5} className="bg-blue-50 px-4 py-2 text-center text-2xs font-bold uppercase tracking-wider text-blue-800 border-r border-gray-200">
                           Hệ Thống
                         </th>
-                        <th colSpan={2} className="bg-emerald-50 px-4 py-2 text-center text-[11px] font-bold uppercase tracking-wider text-emerald-800">
+                        <th colSpan={2} className="bg-emerald-50 px-4 py-2 text-center text-2xs font-bold uppercase tracking-wider text-emerald-800">
                           Đối Soát & Chênh Lệch
                         </th>
                       </tr>
-                      <tr className="border-b border-gray-200 bg-gray-50/90 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                      <tr className="border-b border-gray-200 bg-gray-50/90 text-2xs font-semibold uppercase tracking-wider text-gray-500">
                         <th className="px-3 py-2.5">Mã NV</th>
                         <th className="px-3 py-2.5">Họ và tên</th>
                         <th className="px-3 py-2.5 text-center">Ca đêm</th>
@@ -442,12 +442,12 @@ export function HrNightRewardReconcileModal({ isOpen, onClose, month, systemEmpl
                               {r.diffCaDem === null ? (
                                 <span className="text-gray-400">—</span>
                               ) : r.diffCaDem === 0 ? (
-                                <span className="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                                <span className="inline-flex items-center rounded-md border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-2xs font-medium text-emerald-700">
                                   Khớp
                                 </span>
                               ) : (
                                 <span
-                                  className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold border ${
+                                  className={`inline-flex items-center rounded-md px-2 py-0.5 text-2xs font-bold border ${
                                     r.diffCaDem > 0
                                       ? 'border-amber-300 bg-amber-100 text-amber-800'
                                       : 'border-red-300 bg-red-100 text-red-800'
@@ -483,7 +483,7 @@ export function HrNightRewardReconcileModal({ isOpen, onClose, month, systemEmpl
                     </p>
                   </div>
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-gray-200 bg-gray-50 text-[11px] font-semibold uppercase text-gray-500">
+                    <thead className="border-b border-gray-200 bg-gray-50 text-2xs font-semibold uppercase text-gray-500">
                       <tr>
                         <th className="px-4 py-2.5">STT</th>
                         <th className="px-4 py-2.5">Mã NV</th>
@@ -522,7 +522,7 @@ export function HrNightRewardReconcileModal({ isOpen, onClose, month, systemEmpl
                     </p>
                   </div>
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-gray-200 bg-gray-50 text-[11px] font-semibold uppercase text-gray-500">
+                    <thead className="border-b border-gray-200 bg-gray-50 text-2xs font-semibold uppercase text-gray-500">
                       <tr>
                         <th className="px-4 py-2.5">STT</th>
                         <th className="px-4 py-2.5">Mã NV</th>

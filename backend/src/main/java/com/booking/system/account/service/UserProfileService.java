@@ -1,7 +1,7 @@
-package com.booking.system.service;
+package com.booking.system.account.service;
 
-import com.booking.system.entity.User;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

@@ -1,14 +1,18 @@
 package com.booking.system.auth.service;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.entity.UserAppPermission;
+import com.booking.system.account.enums.AppPermission;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
+import com.booking.system.account.repository.PermissionAuditEventRepository;
+import com.booking.system.account.repository.UserAppPermissionRepository;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.service.AppAccessService;
 import com.booking.system.auth.security.JwtUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -16,6 +20,8 @@ import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
@@ -23,6 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -38,11 +45,17 @@ class AuthServiceTest {
     @Mock private PasswordEncoder passwordEncoder;
     @Mock private OtpService otpService;
     @Mock private OtpMailService otpMailService;
+    @Mock private UserAppPermissionRepository permissionRepository;
 
-    @InjectMocks private AuthService authService;
+    private AuthService authService;
 
     @BeforeEach
     void setUp() {
+        // Real access rules over a mocked permission table, so login decisions are the production ones.
+        AppAccessService access = new AppAccessService(
+                permissionRepository, mock(PermissionAuditEventRepository.class), userRepository);
+        authService = new AuthService(userRepository, jwtUtils, redisTemplate, passwordEncoder,
+                otpService, otpMailService, access);
         ReflectionTestUtils.setField(authService, "refreshExpirationMs", NINETY_DAYS_MS);
     }
 
@@ -125,7 +138,7 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.authenticate(user.getEmail(), "123456"))
                 .isInstanceOf(RuntimeException.class)
-                .hasMessageContaining("nhân viên không được phép đăng nhập");
+                .hasMessageContaining("chưa được cấp quyền sử dụng ứng dụng");
     }
 
     @Test
@@ -144,7 +157,43 @@ class AuthServiceTest {
 
         assertThatThrownBy(() -> authService.refreshToken(refreshToken))
                 .isInstanceOf(RuntimeException.class)
-                .hasMessageContaining("nhân viên không được phép đăng nhập");
+                .hasMessageContaining("chưa được cấp quyền sử dụng ứng dụng");
+    }
+
+    @Test
+    void employeeGrantedOnlyBookingCanLoginAndSeesOnlyBookingApp() {
+        User user = activeUser();
+        user.setRole(RoleEnum.EMPLOYEE);
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("123456", user.getPassword())).thenReturn(true);
+        when(permissionRepository.findByUserId(user.getId())).thenReturn(List.of(
+                new UserAppPermission(user.getId(), AppPermission.BOOKING_USER, "admin-id", LocalDateTime.now())));
+        when(jwtUtils.generateAccessToken(user.getEmail(), "EMPLOYEE")).thenReturn("access-token");
+        when(jwtUtils.generateRefreshToken(eq(user.getEmail()), anyString())).thenReturn("refresh-token");
+
+        var response = authService.authenticate(user.getEmail(), "123456");
+
+        assertThat(response.getUser().getApps()).containsExactly("BOOKING");
+        assertThat(response.getUser().getPermissions()).containsExactly("BOOKING_USER");
+    }
+
+    @Test
+    void adminSeesEveryApp() {
+        User user = activeUser();
+        user.setRole(RoleEnum.ADMIN);
+        when(redisTemplate.opsForValue()).thenReturn(valueOperations);
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        when(passwordEncoder.matches("123456", user.getPassword())).thenReturn(true);
+        when(jwtUtils.generateAccessToken(user.getEmail(), "ADMIN")).thenReturn("access-token");
+        when(jwtUtils.generateRefreshToken(eq(user.getEmail()), anyString())).thenReturn("refresh-token");
+
+        var response = authService.authenticate(user.getEmail(), "123456");
+
+        assertThat(response.getUser().getApps()).containsExactlyInAnyOrder("BOOKING", "HR", "OFFICE");
+        assertThat(response.getUser().getPermissions())
+                .containsExactlyInAnyOrder("BOOKING_USER", "BOOKING_ROOM_ADMIN", "BOOKING_CAR_ADMIN",
+                        "OFFICE_USER", "OFFICE_CLERK", "OFFICE_ADMIN");
     }
 
     private User activeUser() {

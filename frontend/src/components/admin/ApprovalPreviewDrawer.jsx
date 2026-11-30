@@ -50,7 +50,7 @@ export function ApprovalPreviewDrawer({ request, onClose, onOpenDetail }) {
       >
         <div className="flex items-start justify-between gap-4 border-b border-[var(--cfc-border)] px-5 py-4">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--cfc-emerald-dark)]">Xem nhanh yêu cầu</p>
+            <p className="text-2xs font-bold uppercase tracking-[0.14em] text-[var(--cfc-emerald-dark)]">Xem nhanh yêu cầu</p>
             <h2 className="mt-1 text-xl font-bold text-[var(--cfc-ink)]">{request.purpose}</h2>
           </div>
           <button

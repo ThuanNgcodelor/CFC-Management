@@ -1,10 +1,13 @@
-package com.booking.system.dto;
+package com.booking.system.account.dto;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.AppPermission;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Set;
 
 public record AdminUserResponse(
         String id,
@@ -16,9 +19,10 @@ public record AdminUserResponse(
         String departmentName,
         String jobPosition,
         boolean hasPassword,
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        List<AppPermission> permissions
 ) {
-    public static AdminUserResponse from(User user) {
+    public static AdminUserResponse from(User user, Set<AppPermission> permissions) {
         return new AdminUserResponse(
                 user.getId(),
                 user.getEmail(),
@@ -29,6 +33,7 @@ public record AdminUserResponse(
                 user.getDepartment() == null ? null : user.getDepartment().getName(),
                 user.getJobPosition(),
                 user.getPassword() != null,
-                user.getCreatedAt());
+                user.getCreatedAt(),
+                permissions == null ? List.of() : permissions.stream().sorted().toList());
     }
 }

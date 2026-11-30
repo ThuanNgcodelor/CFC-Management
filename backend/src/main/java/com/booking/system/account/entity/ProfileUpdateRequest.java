@@ -1,6 +1,6 @@
-package com.booking.system.entity;
+package com.booking.system.account.entity;
 
-import com.booking.system.enums.ProfileUpdateRequestStatus;
+import com.booking.system.account.enums.ProfileUpdateRequestStatus;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Getter;

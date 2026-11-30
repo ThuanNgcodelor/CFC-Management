@@ -1,6 +1,6 @@
-package com.booking.system.dto;
+package com.booking.system.account.dto;
 
-import com.booking.system.entity.Department;
+import com.booking.system.account.entity.Department;
 import lombok.Builder;
 import lombok.Getter;
 

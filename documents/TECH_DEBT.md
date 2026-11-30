@@ -45,7 +45,7 @@ Source: codebase audit on 2026-10-16. Documentation reconciliation23/11/2026: ol
 | --- | --- | --- |
 | 18 | Timezone: JDBC uses `serverTimezone=UTC` while the business runs in Vietnam (+07:00) | Wrong change can shift already-finalized shift dates; verify against real data first |
 | 19 | Hard-coded cycle months (12/24) and reward amounts (500k, 1M, 6M, 24M) at `HrNightRewardService.java:32-37` | Moving them into `HrNightRewardProgram` changes how money rules are configured |
-| 20 | `spring-boot-starter-data-redis` is declared but unused | Remove it and use Caffeine, or keep it if multiple instances are planned |
+| 20 | Redis is used for refresh-token sessions and OTP (`AuthService`, `OtpService`), not for caching; earlier notes calling it unused were wrong | Keep for sessions; decide separately whether any cache should ever use it |
 | 21 | Committed secret defaults and client-trusted identity (P0 in AGENTS.md) | Needs a dedicated security task |
 
 ## Not verified in the audit
@@ -60,6 +60,13 @@ Source: codebase audit on 2026-10-16. Documentation reconciliation23/11/2026: ol
 - Health Phase 7 trước rollout: nghiệm thu V37/backfill frozen year và locking/EXPLAIN trên MySQL; kiểm tra remoteAddr thực sau Cloudflare/reverse proxy vì limiter chỉ RAM một instance (20/IP và10/mã trong15phút), restart reset và cùng proxy có thể dùng chung hạn mức. Chốt backup/retention cho grant/session và giám sát an toàn không log request body/token; không tự bật cổng hoặc thêm Redis. Xem EMPLOYEE_HEALTH_PHASE7_DEV.md.
 
 - Health cập nhật18/11/2026: MySQL8.0.46 QA đã đạt38test, V33→V39 và restore79bảng; các mục nghiệm thu MySQL ở trên còn áp dụng cho cấu hình/dữ liệu production, không phải thiếu kiểm tra dialect trên dev. Còn retention, proxy/IPthật, khóa/tệp backup vận hành và pilot.
-- Security ngoài phạm vi health: cấu hình fallback vẫn dùng `sendError(401/403)`, chưa có regression HTTP thật cho từng phân hệ. Health đã sửa lỗi403 bị servlet error dispatch đổi401; cần kiểm chứng các API khác trước khi quyết định đổi fallback chung, không mở rộng thay đổi login/role trong task này.
+- 30/11/2026: đã sửa cho mọi `/api/**` (`ApiSecurityResponse`, regression HTTP thật). Trang không phải API vẫn dùng `sendError` như cũ.
+- Booking legacy (mở lại 30/11/2026): `BookingDetail` tải toàn bộ lịch phòng và xe rồi tìm theo id; `/api/v1/bookings/rooms|cars` trả cả danh sách khi không truyền khoảng ngày (vi phạm quy tắc phân trang). Cần endpoint chi tiết theo id và bắt buộc khoảng ngày trước khi dữ liệu lớn.
+- `/api/v1/users/approvers` còn trả ADMIN/MANAGER theo mô hình cũ, không trang nào dùng; gỡ hoặc chuyển sang người giữ quyền quản trị phòng/xe khi cần.
+- Migration V41–V43 chưa khai báo trong `deployserver/linux/auto-migrations.json`: timer tự deploy sẽ dừng; deploy lần đầu thủ công kèm backup. V41/V42 chỉ thêm bảng; V43 đổi kiểu cột `notifications.type` (khóa bảng ngắn).
+- Backup hiện chỉ có DB: phải thêm `CFC_FILES_ROOT` vào backup/restore trước khi dùng Office thật.
+- Tệp Office mồ côi (upload rồi transaction lỗi, hoặc gỡ tệp) chưa có job dọn.
+- Outbox DEAD chưa có màn hình theo dõi; xem bằng log/DB.
+- Office tìm kiếm dùng LIKE `%...%`: đo lại với vài nghìn văn bản trước khi thêm FULLTEXT.
 
 - Payroll25/11: đường upload đã tách parse/hash khỏi transaction và ghi saveAll; refresh cũng saveAll. Các save-loop/transaction ở campaign gửi và các service khác chưa được xử lý trong tính năng lãnh đạo. Luồng số/parserSTANDARD vẫn có quy tắc cũ; không suy rằng đã harden toàn bộ payroll.

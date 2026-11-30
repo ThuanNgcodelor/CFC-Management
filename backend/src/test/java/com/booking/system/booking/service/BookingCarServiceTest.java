@@ -3,16 +3,19 @@ package com.booking.system.booking.service;
 import com.booking.system.booking.dto.BookingCarRequest;
 import com.booking.system.booking.dto.CancelRequest;
 import com.booking.system.booking.entity.BookingCar;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.booking.entity.Vehicle;
-import com.booking.system.enums.RoleEnum;
+import com.booking.system.account.enums.RoleEnum;
 import com.booking.system.booking.enums.BookingStatus;
 import com.booking.system.booking.repository.BookingCarRepository;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.repository.PermissionAuditEventRepository;
+import com.booking.system.account.repository.UserAppPermissionRepository;
+import com.booking.system.account.service.AppAccessService;
+import org.junit.jupiter.api.BeforeEach;
 import com.booking.system.booking.repository.VehicleRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
@@ -22,8 +25,11 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,8 +47,18 @@ class BookingCarServiceTest {
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
-    @InjectMocks
+    @Mock
+    private UserAppPermissionRepository permissionRepository;
+
     private BookingCarService bookingCarService;
+
+    @BeforeEach
+    void setUp() {
+        AppAccessService access = new AppAccessService(
+                permissionRepository, mock(PermissionAuditEventRepository.class), userRepository);
+        bookingCarService = new BookingCarService(
+                vehicleRepository, userRepository, access, bookingCarRepository, eventPublisher);
+    }
 
     @Test
     void createBookingIgnoresRequesterIdFromRequestBody() {
@@ -72,6 +88,24 @@ class BookingCarServiceTest {
         BookingCar saved = bookingCarService.createBooking(request, requester);
 
         assertThat(saved.getRequester().getId()).isEqualTo(requester.getId());
+    }
+
+    @Test
+    void vehicleUnderMaintenanceCannotBeBooked() {
+        User requester = user("user-1", "Nhan vien", RoleEnum.EMPLOYEE);
+        Vehicle vehicle = new Vehicle();
+        vehicle.setId("vehicle-1");
+        vehicle.setStatus(com.booking.system.booking.enums.RoomStatus.MAINTENANCE);
+        BookingCarRequest request = new BookingCarRequest();
+        request.setVehicleId(vehicle.getId());
+        request.setStartTime(LocalDateTime.now().plusHours(1));
+        request.setEndTime(LocalDateTime.now().plusHours(2));
+        when(vehicleRepository.findByIdWithLock(vehicle.getId())).thenReturn(Optional.of(vehicle));
+
+        assertThatThrownBy(() -> bookingCarService.createBooking(request, requester))
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("không hoạt động");
+        verify(bookingCarRepository, never()).save(any());
     }
 
     @Test

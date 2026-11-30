@@ -24,7 +24,7 @@ export default defineConfig({
         name: 'CFC Base',
         short_name: 'CFC Book',
         description: 'Hệ thống nội bộ CFC',
-        theme_color: '#16a34a',
+        theme_color: '#0b2f1f',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait-primary',

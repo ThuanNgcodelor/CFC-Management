@@ -17,7 +17,9 @@ class HrDomainIsolationTest {
         assertThat(Arrays.stream(HrEmployee.class.getDeclaredFields())
                 .map(Field::getType)
                 .map(Class::getPackageName))
-                .doesNotContain("com.booking.system.entity");
+                .doesNotContain("com.booking.system.account.entity",
+                        "com.booking.system.booking.entity",
+                        "com.booking.system.notification.entity");
 
         assertThat(Arrays.stream(HrEmployee.class.getDeclaredFields())
                 .map(field -> field.getAnnotation(JoinColumn.class))

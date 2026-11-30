@@ -1,19 +1,19 @@
 package com.booking.system.config;
 
 import com.booking.system.booking.entity.BookingRoom;
-import com.booking.system.entity.Department;
+import com.booking.system.account.entity.Department;
 import com.booking.system.booking.entity.Room;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.booking.entity.Vehicle;
 import com.booking.system.booking.entity.VehicleType;
 import com.booking.system.booking.enums.BookingStatus;
-import com.booking.system.enums.RoleEnum;
+import com.booking.system.account.enums.RoleEnum;
 import com.booking.system.booking.enums.RoomStatus;
-import com.booking.system.enums.UserStatus;
+import com.booking.system.account.enums.UserStatus;
 import com.booking.system.booking.repository.BookingRoomRepository;
-import com.booking.system.repository.DepartmentRepository;
+import com.booking.system.account.repository.DepartmentRepository;
 import com.booking.system.booking.repository.RoomRepository;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
 import com.booking.system.booking.repository.VehicleRepository;
 import com.booking.system.booking.repository.VehicleTypeRepository;
 import lombok.RequiredArgsConstructor;

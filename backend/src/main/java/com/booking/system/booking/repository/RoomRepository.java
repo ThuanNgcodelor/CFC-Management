@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface RoomRepository extends JpaRepository<Room, String> {
@@ -20,4 +21,6 @@ public interface RoomRepository extends JpaRepository<Room, String> {
     Optional<Room> findByIdWithLock(@Param("roomId") String roomId);
 
     long countByStatus(com.booking.system.booking.enums.RoomStatus status);
+
+    List<Room> findAllByOrderByNameAsc();
 }

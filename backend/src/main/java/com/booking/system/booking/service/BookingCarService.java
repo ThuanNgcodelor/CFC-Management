@@ -3,15 +3,17 @@ package com.booking.system.booking.service;
 import com.booking.system.booking.dto.BookingCarRequest;
 import com.booking.system.booking.entity.BookingCar;
 import com.booking.system.booking.entity.Vehicle;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.booking.enums.BookingStatus;
+import com.booking.system.booking.enums.RoomStatus;
 import com.booking.system.notification.enums.NotificationPriority;
 import com.booking.system.notification.event.NotificationEvent;
 import com.booking.system.booking.repository.BookingCarRepository;
 import com.booking.system.booking.repository.VehicleRepository;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.enums.AppPermission;
+import com.booking.system.account.service.AppAccessService;
 import com.booking.system.notification.enums.NotificationType;
-import com.booking.system.enums.RoleEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -27,6 +29,7 @@ public class BookingCarService {
 
     private final VehicleRepository vehicleRepository;
     private final UserRepository userRepository;
+    private final AppAccessService appAccessService;
     private final BookingCarRepository bookingCarRepository;
     private final ApplicationEventPublisher eventPublisher;
 
@@ -38,6 +41,11 @@ public class BookingCarService {
 
         Vehicle vehicle = vehicleRepository.findByIdWithLock(request.getVehicleId())
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy xe"));
+
+        // Giống phòng họp: xe bảo trì/ngưng sử dụng (do quản trị xe đặt) không nhận lịch mới.
+        if (vehicle.getStatus() != RoomStatus.ACTIVE) {
+            throw new RuntimeException("Xe đang không hoạt động (Bảo trì hoặc Ngưng sử dụng)");
+        }
 
         User requester = userRepository.findById(requirePrincipalId(requesterPrincipal))
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy người đặt"));
@@ -75,8 +83,8 @@ public class BookingCarService {
                 null
         ));
             
-        // Thông báo cho Admin
-        java.util.List<User> admins = userRepository.findByRole(com.booking.system.enums.RoleEnum.ADMIN);
+        // Thông báo cho ADMIN và người được cấp quyền quản trị xe.
+        java.util.List<User> admins = appAccessService.activeHolders(AppPermission.BOOKING_CAR_ADMIN);
         for (User admin : admins) {
             if (admin.getId().equals(requester.getId())) {
                 continue;
@@ -174,7 +182,8 @@ public class BookingCarService {
     }
 
     private void requireCancellationPermission(User canceller, User requester) {
-        if (canceller.getRole() != RoleEnum.ADMIN && !canceller.getId().equals(requester.getId())) {
+        if (!canceller.getId().equals(requester.getId())
+                && !appAccessService.has(canceller, AppPermission.BOOKING_CAR_ADMIN)) {
             throw new AccessDeniedException("Bạn không có quyền hủy booking này");
         }
     }

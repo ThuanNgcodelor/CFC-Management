@@ -36,10 +36,6 @@ public class OtpService {
         redisTemplate.delete(key);
     }
 
-    public String registerKey(String email) {
-        return "otp:register:" + normalizeEmail(email);
-    }
-
     public String forgotPasswordKey(String email) {
         return "otp:forgot-password:" + normalizeEmail(email);
     }

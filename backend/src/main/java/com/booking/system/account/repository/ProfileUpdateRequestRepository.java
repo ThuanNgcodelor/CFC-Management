@@ -1,7 +1,7 @@
-package com.booking.system.repository;
+package com.booking.system.account.repository;
 
-import com.booking.system.entity.ProfileUpdateRequest;
-import com.booking.system.enums.ProfileUpdateRequestStatus;
+import com.booking.system.account.entity.ProfileUpdateRequest;
+import com.booking.system.account.enums.ProfileUpdateRequestStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;

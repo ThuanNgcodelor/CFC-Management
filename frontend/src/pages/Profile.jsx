@@ -6,6 +6,7 @@ import { userApi } from '../api/userApi';
 import { profileRequestApi } from '../api/profileRequestApi';
 import PushNotificationSettings from '../components/PushNotificationSettings';
 import { formatViDateTime } from '../utils/dateTime';
+import { PageHeader } from '../components/ui/PageHeader';
 
 const POSITION_OPTIONS = [
   'Nhân viên',
@@ -214,11 +215,8 @@ export default function Profile() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-3 py-4 sm:px-6 sm:py-8 lg:px-8">
-      <div className="mb-5 sm:mb-8">
-        <h1 className="text-xl font-semibold tracking-tight text-gray-900 sm:text-2xl">Thiết lập tài khoản</h1>
-        <p className="mt-1 text-sm text-gray-500 sm:text-base">Quản lý thông tin cá nhân và trạng thái yêu cầu cập nhật của bạn.</p>
-      </div>
+    <div className="w-full">
+      <PageHeader eyebrow="Cá nhân" title="Thiết lập tài khoản" description="Quản lý thông tin cá nhân và trạng thái yêu cầu cập nhật của bạn." className="mb-6" />
 
       {latestRequest && (
         <div
@@ -243,7 +241,7 @@ export default function Profile() {
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start">
         <div className="w-full lg:w-1/3">
           <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-            <div className="h-20 bg-gradient-to-r from-blue-600 to-sky-500 sm:h-28" />
+            <div className="h-20 bg-[var(--cfc-navy)] sm:h-28" />
             <div className="px-4 pb-5 text-center -mt-10 sm:px-6 sm:pb-6 sm:-mt-12">
               <button
                 type="button"
@@ -263,7 +261,7 @@ export default function Profile() {
                     {(form.fullName || user.fullName || 'U').charAt(0).toUpperCase()}
                   </div>
                 )}
-                <span className="absolute inset-x-0 bottom-0 bg-black/45 px-2 py-1 text-[10px] font-medium text-white">
+                <span className="absolute inset-x-0 bottom-0 bg-black/45 px-2 py-1 text-2xs font-medium text-white">
                   Nhấn để đổi ảnh
                 </span>
               </button>
@@ -305,7 +303,7 @@ export default function Profile() {
                   type="text"
                   value={form.fullName}
                   onChange={(e) => setForm((prev) => ({ ...prev, fullName: e.target.value }))}
-                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
 
@@ -324,7 +322,7 @@ export default function Profile() {
                 <select
                   value={form.departmentId}
                   onChange={(e) => setForm((prev) => ({ ...prev, departmentId: e.target.value }))}
-                  className="w-full rounded-md border border-gray-300 bg-white px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 bg-white px-4 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 >
                   <option value="">Chọn phòng ban</option>
                   {departments.map((department) => (
@@ -340,7 +338,7 @@ export default function Profile() {
                 <select
                   value={form.position}
                   onChange={(e) => setForm((prev) => ({ ...prev, position: e.target.value }))}
-                  className="w-full rounded-md border border-gray-300 bg-white px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 bg-white px-4 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 >
                   <option value="">Chọn chức vụ</option>
                   {POSITION_OPTIONS.map((position) => (
@@ -379,7 +377,7 @@ export default function Profile() {
                   autoComplete="current-password"
                   value={passwordForm.currentPassword}
                   onChange={(event) => setPasswordForm((prev) => ({ ...prev, currentPassword: event.target.value }))}
-                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
 
@@ -392,7 +390,7 @@ export default function Profile() {
                   autoComplete="new-password"
                   value={passwordForm.newPassword}
                   onChange={(event) => setPasswordForm((prev) => ({ ...prev, newPassword: event.target.value }))}
-                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
 
@@ -405,7 +403,7 @@ export default function Profile() {
                   autoComplete="new-password"
                   value={passwordForm.confirmPassword}
                   onChange={(event) => setPasswordForm((prev) => ({ ...prev, confirmPassword: event.target.value }))}
-                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
             </div>

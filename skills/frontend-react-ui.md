@@ -15,9 +15,9 @@ Tài liệu này đóng vai trò như một bộ não bổ sung cho AI, giúp du
 - **Icons:** Sử dụng thư viện `lucide-react` cho toàn bộ biểu tượng.
 
 ## 2. Triết lý Thiết kế (Design Principles - Dựa trên `desige.md`)
-- **Tối giản & Sang trọng:** KHÔNG dùng các kiểu màu mè, đổ bóng gắt hay background cam/kem phong cách "AI default". Sử dụng tông nền xám nhạt (`bg-[#F9FAFB]`) và các thẻ trắng tinh tế có viền mỏng (`border-gray-200`, `shadow-sm`).
+- **Một khuôn giao diện:** theo [UI_GUIDE](../documents/UI_GUIDE.md): font Inter nhúng sẵn, `PageHeader`, token màu `--cfc-*`.
 - **Nói KHÔNG với Modal/Popup:** Tuyệt đối tránh sử dụng Modal cho các Form tạo mới hoặc màn hình Chi tiết phức tạp (do trải nghiệm kém trên Mobile). Hãy sử dụng **Dedicated Sub-pages** (Trang riêng rẽ) với Layout rộng rãi.
-- **Màu chủ đạo (Primary Color):** Blue/Navy (như `bg-blue-600`, `text-blue-700`).
+- **Màu chủ đạo:** xanh lá thương hiệu qua token; không viết cứng xanh dương cho nút chính.
 - **UI Components:** Chỉ sử dụng và mở rộng các component trong thư mục `src/components/ui/` (như `Button`, `Input`). KHÔNG viết lại style thô trong từng trang.
 - **Ngôn ngữ Text (UX Copywriting):** Viết Tiếng Việt chủ động, rõ ràng. Thay vì "Submit", hãy viết "Gửi yêu cầu". Thay vì "Error", hãy mô tả rõ "Không tìm thấy phòng họp".
 
@@ -32,8 +32,8 @@ Tài liệu này đóng vai trò như một bộ não bổ sung cho AI, giúp du
 ## 4. Xử lý API & Xác thực (Auth Flow)
 - Mọi API call cần Auth token phải gọi thông qua `baseApi.js`.
 - Interceptors sẽ tự động gắn Access Token và tự động ngầm xin lại Token mới (Refresh) nếu gặp lỗi 401. Không được can thiệp vào logic này nếu không cần thiết.
-- Phân quyền Giao diện (Role-based): Luôn kiểm tra `user.role === 'ADMIN'` trước khi render ra các nút/menu nhạy cảm.
+- Phân quyền giao diện: dùng `utils/appAccess.js` (`hasApp`, `hasPermission`); backend luôn kiểm tra lại.
 
 ## 5. Lưu ý cho AI Agent
-- Trước khi thêm một trang mới, hãy xem cấu trúc của trang `Dashboard.jsx` để học hỏi cách sử dụng Layout, margin, padding, typography của dự án.
+- Trước khi thêm một trang mới, hãy xem `PageHeader` và một trang cùng ứng dụng để học hỏi cách sử dụng Layout, margin, padding, typography của dự án.
 - **KHÔNG ĐƯỢC** thêm các package UI ngoài như Material UI hay Ant Design. Phải xây dựng từ đầu bằng Tailwind CSS để giữ đúng tính chất riêng biệt của UI.

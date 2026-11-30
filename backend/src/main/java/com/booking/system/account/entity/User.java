@@ -1,7 +1,7 @@
-package com.booking.system.entity;
+package com.booking.system.account.entity;
 
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

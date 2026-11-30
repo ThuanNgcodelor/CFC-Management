@@ -2,15 +2,16 @@ package com.booking.system.health;
 
 import com.booking.system.health.api.HealthPersonalAccessDtos.*;
 import com.booking.system.health.service.HealthPersonalAccessService;
-import com.booking.system.entity.User;
-import com.booking.system.enums.*;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.repository.UserRepository;
 import com.booking.system.auth.security.JwtUtils;
 import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;
 import org.springframework.boot.SpringApplication;
 import static org.mockito.Mockito.*;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 
 /** Test classpath only: synthetic 2024–2026 pilot with real health APIs and memory storage. */
 public final class Health2026Preview {

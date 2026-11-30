@@ -2,11 +2,11 @@ package com.booking.system.notification.service;
 
 import com.booking.system.notification.dto.NotificationResponse;
 import com.booking.system.notification.entity.Notification;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.notification.enums.NotificationPriority;
 import com.booking.system.notification.enums.NotificationType;
 import com.booking.system.notification.repository.NotificationRepository;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

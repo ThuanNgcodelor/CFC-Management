@@ -1,10 +1,15 @@
 package com.booking.system.booking.controller;
 
 import com.booking.system.config.SecurityConfig;
-import com.booking.system.entity.User;
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.entity.UserAppPermission;
+import com.booking.system.account.enums.AppPermission;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.repository.PermissionAuditEventRepository;
+import com.booking.system.account.repository.UserAppPermissionRepository;
+import com.booking.system.account.service.AppAccessService;
 import com.booking.system.auth.security.JwtAuthFilter;
 import com.booking.system.auth.security.JwtUtils;
 import jakarta.servlet.Filter;
@@ -22,6 +27,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.support.AnnotationConfigWebApplicationContext;
 import org.springframework.web.servlet.config.annotation.EnableWebMvc;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.Mockito.mock;
@@ -95,6 +102,76 @@ public class DashboardSecurityContractTest {
                 .andExpect(status().isOk());
     }
 
+    @Test
+    void bookingOnlyAccountUsesBookingApisButIsForbiddenEverywhereElse() throws Exception {
+        User user = user("booking-user-id", RoleEnum.EMPLOYEE);
+        stubToken("booking-token", user);
+        grant(user, AppPermission.BOOKING_USER);
+
+        mockMvc.perform(get("/api/v1/bookings/rooms").header("Authorization", "Bearer booking-token"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/dashboard/client").header("Authorization", "Bearer booking-token"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/departments").header("Authorization", "Bearer booking-token"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/hr/overview").header("Authorization", "Bearer booking-token"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/dashboard/admin").header("Authorization", "Bearer booking-token"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/users").header("Authorization", "Bearer booking-token"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void hrManagerWithoutBookingPermissionIsForbiddenOnBookingApis() throws Exception {
+        stubToken("manager-token", user("manager-id", RoleEnum.MANAGER));
+
+        mockMvc.perform(get("/api/v1/bookings/rooms").header("Authorization", "Bearer manager-token"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/dashboard/client").header("Authorization", "Bearer manager-token"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void officeApisNeedAnOfficeGrantAndGiveNothingElse() throws Exception {
+        mockMvc.perform(get("/api/v1/office/config")).andExpect(status().isUnauthorized());
+        stubToken("manager-office-token", user("manager-office-id", RoleEnum.MANAGER));
+        mockMvc.perform(get("/api/v1/office/config").header("Authorization", "Bearer manager-office-token"))
+                .andExpect(status().isForbidden());
+
+        User user = user("office-user-id", RoleEnum.EMPLOYEE);
+        stubToken("office-token", user);
+        grant(user, AppPermission.OFFICE_USER);
+        mockMvc.perform(get("/api/v1/office/config").header("Authorization", "Bearer office-token"))
+                .andExpect(status().isOk());
+        mockMvc.perform(get("/api/v1/bookings/rooms").header("Authorization", "Bearer office-token"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/v1/hr/overview").header("Authorization", "Bearer office-token"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void appPagesCanBeRefreshedWithoutAToken() throws Exception {
+        // Không có controller SPA trong context này: 404 nghĩa là lớp bảo mật đã cho qua.
+        for (String path : List.of("/booking", "/booking/resources", "/office", "/office/documents/some-id")) {
+            mockMvc.perform(get(path)).andExpect(status().isNotFound());
+        }
+    }
+
+    @Test
+    void adminReachesBookingApisWithoutExplicitGrant() throws Exception {
+        stubToken("admin-booking-token", user("admin-booking-id", RoleEnum.ADMIN));
+
+        mockMvc.perform(get("/api/v1/bookings/rooms").header("Authorization", "Bearer admin-booking-token"))
+                .andExpect(status().isOk());
+    }
+
+    private void grant(User user, AppPermission permission) {
+        when(context.getBean(com.booking.system.account.repository.UserAppPermissionRepository.class)
+                .findByUserId(user.getId()))
+                .thenReturn(List.of(new UserAppPermission(user.getId(), permission, "admin-id", LocalDateTime.now())));
+    }
+
     private void stubToken(String token, User user) {
         when(jwtUtils.validateJwtToken(token)).thenReturn(true);
         when(jwtUtils.getEmailFromJwtToken(token)).thenReturn(user.getEmail());
@@ -127,8 +204,18 @@ public class DashboardSecurityContractTest {
         }
 
         @Bean
-        JwtAuthFilter jwtAuthFilter(JwtUtils jwtUtils, UserRepository userRepository) {
-            return new JwtAuthFilter(jwtUtils, userRepository);
+        UserAppPermissionRepository userAppPermissionRepository() {
+            return mock(UserAppPermissionRepository.class);
+        }
+
+        @Bean
+        AppAccessService appAccessService(UserAppPermissionRepository permissions, UserRepository userRepository) {
+            return new AppAccessService(permissions, mock(PermissionAuditEventRepository.class), userRepository);
+        }
+
+        @Bean
+        JwtAuthFilter jwtAuthFilter(JwtUtils jwtUtils, UserRepository userRepository, AppAccessService access) {
+            return new JwtAuthFilter(jwtUtils, userRepository, access);
         }
 
         @Bean
@@ -152,5 +239,14 @@ public class DashboardSecurityContractTest {
 
         @GetMapping("/api/v1/infrastructure/security-contract")
         String infrastructure() { return "ok"; }
+
+        @GetMapping("/api/v1/bookings/rooms")
+        String bookings() { return "ok"; }
+
+        @GetMapping("/api/v1/office/config")
+        String office() { return "ok"; }
+
+        @GetMapping("/api/v1/departments")
+        String departments() { return "ok"; }
     }
 }

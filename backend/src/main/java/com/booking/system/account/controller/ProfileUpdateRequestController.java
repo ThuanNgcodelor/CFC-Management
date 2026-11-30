@@ -1,13 +1,13 @@
-package com.booking.system.controller;
+package com.booking.system.account.controller;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.dto.ProfileUpdateRequestCreateRequest;
-import com.booking.system.dto.ProfileUpdateRequestResponse;
-import com.booking.system.dto.ProfileUpdateReviewRequest;
-import com.booking.system.entity.User;
-import com.booking.system.enums.ProfileUpdateRequestStatus;
-import com.booking.system.repository.ProfileUpdateRequestRepository;
-import com.booking.system.service.ProfileUpdateRequestService;
+import com.booking.system.account.dto.ProfileUpdateRequestCreateRequest;
+import com.booking.system.account.dto.ProfileUpdateRequestResponse;
+import com.booking.system.account.dto.ProfileUpdateReviewRequest;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.ProfileUpdateRequestStatus;
+import com.booking.system.account.repository.ProfileUpdateRequestRepository;
+import com.booking.system.account.service.ProfileUpdateRequestService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;

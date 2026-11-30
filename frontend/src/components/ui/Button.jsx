@@ -15,9 +15,9 @@ export function Button({
   ].join(' ');
 
   const variants = {
-    primary: 'border border-[var(--cfc-cobalt)] bg-[var(--cfc-cobalt)] text-white shadow-sm hover:border-[var(--cfc-cobalt-dark)] hover:bg-[var(--cfc-cobalt-dark)]',
+    primary: 'border border-[var(--cfc-cobalt)] bg-[image:var(--cfc-brand-gradient)] text-white shadow-sm hover:brightness-95',
     secondary: 'border border-[var(--cfc-border)] bg-white text-[var(--cfc-ink)] shadow-sm hover:border-[var(--cfc-border-strong)] hover:bg-[var(--cfc-surface-muted)]',
-    outline: 'border border-[var(--cfc-cobalt)] bg-white text-[var(--cfc-cobalt)] hover:bg-blue-50',
+    outline: 'border border-[var(--cfc-cobalt)] bg-white text-[var(--cfc-cobalt)] hover:bg-[var(--cfc-mist)]',
     success: 'border border-[var(--cfc-emerald)] bg-[var(--cfc-emerald)] text-white shadow-sm hover:border-[var(--cfc-emerald-dark)] hover:bg-[var(--cfc-emerald-dark)]',
     danger: 'border border-[var(--cfc-danger)] bg-[var(--cfc-danger)] text-white shadow-sm hover:border-[var(--cfc-danger-dark)] hover:bg-[var(--cfc-danger-dark)]',
     ghost: 'border border-transparent text-[var(--cfc-muted)] hover:bg-slate-100 hover:text-[var(--cfc-ink)]',

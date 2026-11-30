@@ -1,5 +1,8 @@
 # Kế hoạch CI/CD cho server Fedora
 
+
+> **Bản 30/11/2026:** V41–V43 chưa khai báo trong `auto-migrations.json` nên lần đầu phải deploy thủ công kèm backup. Đặt `CFC_FILES_ROOT` ngoài thư mục release. Danh sách đầy đủ: mục 6 của [Tổng hợp dự án](PROJECT_SUMMARY.md).
+
 ## Vận hành đã xác nhận23/11/2026
 
 Người dùng cung cấp log: backup18MB đạt, release `04a663be4bd8e4a670a2a3da0fb7653c9fb5e52a` deploy thành công; status `success`, timer nhận cùng SHA và bỏ qua build/restart. Backend/tunnel active, MySQL/Redis đang chạy. Đây là trạng thái ở lần kiểm tra, không phải kiểm tra HEAD hoặc Settings GitHub trực tiếp trong lần tài liệu này.

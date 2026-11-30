@@ -1,6 +1,6 @@
 package com.booking.system.hr.api;
 
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.hr.api.dto.HrAuditEventResponse;
 import com.booking.system.hr.api.dto.HrImportBatchResponse;
 import com.booking.system.hr.api.dto.HrLeaveEntitlementResponse;
@@ -18,7 +18,7 @@ import com.booking.system.hr.repository.HrEmployeeMovementRepository;
 import com.booking.system.hr.repository.HrExcelImportBatchRepository;
 import com.booking.system.hr.service.HrLeaveEntitlementService;
 import com.booking.system.hr.service.HrRosterProjectionService;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;

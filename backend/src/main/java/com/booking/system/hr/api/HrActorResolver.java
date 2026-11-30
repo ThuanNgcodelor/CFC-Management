@@ -1,7 +1,7 @@
 package com.booking.system.hr.api;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.UserStatus;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.UserStatus;
 import com.booking.system.hr.importer.HrImportActor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Component;

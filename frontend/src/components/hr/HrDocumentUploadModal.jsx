@@ -593,7 +593,7 @@ export function HrDocumentUploadModal({
                             placeholder="Tên hồ sơ..."
                             className="h-8 w-full rounded border border-gray-200 px-2 text-xs font-medium text-gray-800 outline-none focus:border-emerald-500"
                           />
-                          <p className="truncate text-[11px] text-gray-400 mt-0.5">
+                          <p className="truncate text-2xs text-gray-400 mt-0.5">
                             {item.file.name} ({formatFileSize(item.file.size)})
                           </p>
                         </div>

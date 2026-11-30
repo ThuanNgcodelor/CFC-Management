@@ -1,4 +1,4 @@
-package com.booking.system.entity;
+package com.booking.system.account.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

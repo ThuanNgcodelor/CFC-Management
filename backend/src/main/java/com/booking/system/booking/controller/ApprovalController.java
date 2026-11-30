@@ -3,7 +3,7 @@ package com.booking.system.booking.controller;
 import com.booking.system.dto.ApiResponse;
 import com.booking.system.booking.dto.ApprovalRequest;
 import com.booking.system.booking.dto.ApprovalStepResponse;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.booking.service.ApprovalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

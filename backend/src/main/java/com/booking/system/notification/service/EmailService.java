@@ -127,6 +127,12 @@ public class EmailService {
                 null, null, "Vui lòng liên hệ quản trị viên nếu bạn cần thêm thông tin."));
     }
 
+    @Async
+    public void sendOfficeEmail(String email, String title, String message, String path) {
+        send(email, title, template.render(message, title, null, message, Tone.INFO,
+                List.of(), "Mở văn bản", url(path), null));
+    }
+
     private String fallbackReason(String reason) {
         return reason == null || reason.isBlank() ? "Không có lý do cụ thể" : reason.trim();
     }

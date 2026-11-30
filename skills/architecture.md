@@ -3,7 +3,7 @@ name: architecture-domain
 description: Giải thích các khái niệm kiến trúc cấp cao (Domain Knowledge) của hệ thống Booking, dựa trên tài liệu Base Booking.
 ---
 
-> Tài liệu Booking/notification lịch sử. Phạm vi Booking hiện frozen; không dùng làm roadmap HR hoặc ghi đè AGENTS.md. Trạng thái hiện hành: [Master Context](../documents/PROJECT_MASTER_CONTEXT.md), [mục lục](../documents/README.md).
+> Tài liệu Booking/notification lịch sử. Booking đã mở lại 30/11/2026 với quyền theo ứng dụng; tài liệu này chỉ là nền khái niệm, không dùng làm roadmap hoặc ghi đè AGENTS.md. Trạng thái hiện hành: [Master Context](../documents/PROJECT_MASTER_CONTEXT.md), [mục lục](../documents/README.md).
 
 # Kiến trúc và Nghiệp vụ (Domain Architecture)
 

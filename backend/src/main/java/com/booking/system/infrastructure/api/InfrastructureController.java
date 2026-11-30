@@ -4,7 +4,7 @@ import com.booking.system.dto.ApiResponse;
 import com.booking.system.infrastructure.api.InfrastructureDtos.*;
 import com.booking.system.infrastructure.service.InfrastructureService;
 import com.booking.system.infrastructure.service.NetworkOperationsService;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;

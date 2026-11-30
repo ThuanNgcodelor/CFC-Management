@@ -83,14 +83,14 @@ export default function AdminProfileApprovalDetail() {
 
   const renderField = (label, currentValue, requestedValue) => (
     <div className="rounded-lg border border-gray-100 bg-gray-50 p-3">
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">{label}</div>
+      <div className="text-2xs font-semibold uppercase tracking-wide text-gray-400">{label}</div>
       <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>
-          <div className="text-[11px] uppercase tracking-wide text-gray-400">Hiện tại</div>
+          <div className="text-2xs uppercase tracking-wide text-gray-400">Hiện tại</div>
           <div className="mt-1 break-words text-sm text-gray-700">{currentValue || 'Trống'}</div>
         </div>
         <div>
-          <div className="text-[11px] uppercase tracking-wide text-blue-500">Đề nghị</div>
+          <div className="text-2xs uppercase tracking-wide text-blue-500">Đề nghị</div>
           <div className="mt-1 break-words text-sm text-gray-900">{requestedValue || 'Trống'}</div>
         </div>
       </div>
@@ -182,7 +182,7 @@ export default function AdminProfileApprovalDetail() {
               {renderField('Chức vụ', request.currentPosition, request.requestedPosition)}
 
               <div className="rounded-lg border border-gray-100 bg-gray-50 p-3">
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-gray-400">Ảnh đại diện hiện tại</div>
+                <div className="text-2xs font-semibold uppercase tracking-wide text-gray-400">Ảnh đại diện hiện tại</div>
                 <div className="mt-3 flex items-center gap-3">
                   {renderAvatar(request.requester?.avatarUrl, request.requester?.fullName || request.currentFullName)}
                   <p className="text-xs leading-5 text-gray-500">Ảnh đại diện được người dùng cập nhật trực tiếp và không thuộc nội dung cần phê duyệt.</p>
@@ -198,7 +198,7 @@ export default function AdminProfileApprovalDetail() {
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
                   placeholder="Nhập lý do nếu cần từ chối..."
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                 />
               </div>
 
@@ -216,7 +216,7 @@ export default function AdminProfileApprovalDetail() {
 
         <div className="w-full md:w-80 bg-gray-50 flex flex-col shrink-0 border-t md:border-t-0 md:border-l border-gray-100 min-h-full">
           <div className="p-4 border-b border-gray-100 bg-[#fbfbfb]">
-            <h3 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-3">Người duyệt</h3>
+            <h3 className="text-2xs font-bold text-gray-500 uppercase tracking-widest mb-3">Người duyệt</h3>
             <div className="space-y-3">
               <div className="flex items-start justify-between bg-white p-3 border border-gray-100 rounded shadow-sm">
                 <div className="flex items-start gap-3">
@@ -225,7 +225,7 @@ export default function AdminProfileApprovalDetail() {
                   </div>
                   <div>
                     <p className="text-sm font-semibold text-gray-900">{currentUser?.fullName}</p>
-                    <p className="text-[11px] text-gray-500 leading-tight">Quản trị hệ thống</p>
+                    <p className="text-2xs text-gray-500 leading-tight">Quản trị hệ thống</p>
                   </div>
                 </div>
                 <div className="w-3 h-3 rounded-full bg-green-500 shrink-0 mt-2 border-2 border-white shadow-sm" title="Sẵn sàng xử lý"></div>
@@ -234,14 +234,14 @@ export default function AdminProfileApprovalDetail() {
           </div>
 
           <div className="p-4">
-            <h3 className="text-[11px] font-bold text-gray-500 uppercase tracking-widest mb-3">Thông tin hồ sơ</h3>
+            <h3 className="text-2xs font-bold text-gray-500 uppercase tracking-widest mb-3">Thông tin hồ sơ</h3>
             <div className="space-y-4">
               <div>
-                <p className="text-[11px] text-gray-500 mb-1">Phòng ban hiện tại</p>
+                <p className="text-2xs text-gray-500 mb-1">Phòng ban hiện tại</p>
                 <p className="text-sm font-medium text-gray-900">{request.currentDepartmentName || 'Trống'}</p>
               </div>
               <div>
-                <p className="text-[11px] text-gray-500 mb-1">Chức vụ hiện tại</p>
+                <p className="text-2xs text-gray-500 mb-1">Chức vụ hiện tại</p>
                 <p className="text-sm font-medium text-gray-900">{request.currentPosition || 'Trống'}</p>
               </div>
             </div>

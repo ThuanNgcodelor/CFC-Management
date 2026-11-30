@@ -3,7 +3,6 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { lazy, Suspense, useState, useEffect } from 'react';
 import Login from './pages/Login';
-import Register from './pages/Register';
 import ForgotPassword from './pages/ForgotPassword';
 import DashboardLayout from './layouts/DashboardLayout';
 import AdminProfileApprovals from './pages/AdminProfileApprovals';
@@ -14,7 +13,8 @@ import ServiceWorkerNavigateListener from './components/ServiceWorkerNavigateLis
 import Cookies from 'js-cookie';
 import { authApi } from './api/authApi';
 import { getRoleLandingPath } from './utils/roleNavigation';
-import { LOGIN_ROLES, canAccessHrPath } from './utils/hrPermissions';
+import { canAccessHrPath } from './utils/hrPermissions';
+import { APP_BOOKING, APP_HR, APP_OFFICE, OFFICE_ADMIN, hasAnyApp, hasApp, hasPermission, isBookingAdmin } from './utils/appAccess';
 import { ocrLoginPath, ocrLoginTarget } from './utils/hrOcrCapture';
 
 const HrOverview = lazy(() => import('./pages/hr/HrOverview'));
@@ -42,6 +42,24 @@ const HrProductionAttendance = lazy(() => import('./pages/hr/HrProductionAttenda
 const HrAttendanceSandbox = lazy(() => import('./pages/hr/HrAttendanceSandbox'));
 const HrNightRewards = lazy(() => import('./pages/hr/HrNightRewards'));
 const Infrastructure = lazy(() => import('./pages/Infrastructure'));
+const AdminUserEdit = lazy(() => import('./pages/admin/AdminUserEdit'));
+const AppHome = lazy(() => import('./pages/home/AppHome'));
+// Booking mở lại: tải theo yêu cầu để không làm nặng bundle của HR.
+const BookingDashboard = lazy(() => import('./pages/Dashboard'));
+const RoomBooking = lazy(() => import('./pages/RoomBooking'));
+const CreateRoomBooking = lazy(() => import('./pages/CreateRoomBooking'));
+const CarBooking = lazy(() => import('./pages/CarBooking'));
+const CreateCarBooking = lazy(() => import('./pages/CreateCarBooking'));
+const BookingDetail = lazy(() => import('./pages/BookingDetail'));
+const AdminApprovals = lazy(() => import('./pages/AdminApprovals'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+const BookingResources = lazy(() => import('./pages/booking/BookingResources'));
+
+const OfficeDocuments = lazy(() => import('./pages/office/OfficeDocuments'));
+const OfficeDocumentForm = lazy(() => import('./pages/office/OfficeDocumentForm'));
+const OfficeDocumentDetail = lazy(() => import('./pages/office/OfficeDocumentDetail'));
+const OfficeDelegations = lazy(() => import('./pages/office/OfficeDelegations'));
+const OfficeSettings = lazy(() => import('./pages/office/OfficeSettings'));
 
 const SessionCheckScreen = ({ unavailable = false }) => (
   <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
@@ -52,8 +70,9 @@ const SessionCheckScreen = ({ unavailable = false }) => (
   </div>
 );
 
-function hasManagementRole() {
-  return LOGIN_ROLES.has(authApi.getRole());
+// Được vào hệ thống khi có ít nhất một ứng dụng (HR hoặc Booking) do Admin cấp.
+function hasSessionAccess() {
+  return hasAnyApp(authApi.getUser());
 }
 
 // Trang login cũng phải khôi phục phiên bằng refresh token, đặc biệt khi iOS mở PWA lại.
@@ -71,7 +90,7 @@ const LoginRoute = ({ children }) => {
 
   if (status === 'refreshing') return <SessionCheckScreen />;
   if (status === 'unavailable') return <SessionCheckScreen unavailable />;
-  if (status === 'authenticated' && hasManagementRole()) {
+  if (status === 'authenticated' && hasSessionAccess()) {
     return <Navigate to={ocrLoginTarget(window.location.search) || getRoleLandingPath(authApi.getRole())} replace />;
   }
   if (status === 'authenticated') {
@@ -103,7 +122,7 @@ const ProtectedRoute = ({ children }) => {
   if (status === 'denied') {
     return <Navigate to={ocrLoginPath(location.pathname)} replace />;
   }
-  if (!hasManagementRole()) {
+  if (!hasSessionAccess()) {
     authApi.discardSession();
     return <Navigate to={ocrLoginPath(location.pathname)} replace />;
   }
@@ -121,15 +140,37 @@ const AdminRoute = ({ children }) => {
 
 const HrPageAccess = ({ children }) => {
   const location = useLocation();
-  return canAccessHrPath(authApi.getRole(), location.pathname)
+  const user = authApi.getUser();
+  // Không có quyền HR thì về Home, tránh vòng lặp chuyển hướng /manager/hr -> /manager/hr.
+  if (!hasApp(user, APP_HR)) return <Navigate to="/" replace />;
+  return canAccessHrPath(user?.role, location.pathname)
     ? children : <Navigate to="/manager/hr" replace />;
 };
 
-const ManagerRoute = ({ children }) => <ProtectedRoute><HrPageAccess>{children}</HrPageAccess></ProtectedRoute>;
+const PageSuspense = ({ children }) => (
+  <Suspense fallback={<div className="py-12 text-center text-sm text-gray-500">Đang tải...</div>}>
+    {children}
+  </Suspense>
+);
 
-const RoleHome = () => {
-  return <Navigate to="/manager/hr" replace />;
-};
+const BookingRoute = ({ children }) => (
+  hasApp(authApi.getUser(), APP_BOOKING) ? <PageSuspense>{children}</PageSuspense> : <Navigate to="/" replace />
+);
+
+// Duyệt yêu cầu và quản lý phòng/xe: quản trị phòng họp hoặc quản trị xe.
+const BookingAdminRoute = ({ children }) => (
+  isBookingAdmin(authApi.getUser()) ? <PageSuspense>{children}</PageSuspense> : <Navigate to="/booking" replace />
+);
+
+const OfficeRoute = ({ children }) => (
+  hasApp(authApi.getUser(), APP_OFFICE) ? <PageSuspense>{children}</PageSuspense> : <Navigate to="/" replace />
+);
+
+const OfficeAdminRoute = ({ children }) => (
+  hasPermission(authApi.getUser(), OFFICE_ADMIN) ? <PageSuspense>{children}</PageSuspense> : <Navigate to="/office" replace />
+);
+
+const ManagerRoute = ({ children }) => <ProtectedRoute><HrPageAccess>{children}</HrPageAccess></ProtectedRoute>;
 
 const HrRoute = ({ children }) => (
   <ManagerRoute>
@@ -155,11 +196,6 @@ function App() {
           <Login />
         </LoginRoute>
       } />
-      <Route path="/register" element={
-        <LoginRoute>
-          <Register />
-        </LoginRoute>
-      } />
       <Route path="/forgot-password" element={
         <LoginRoute>
           <ForgotPassword />
@@ -169,12 +205,13 @@ function App() {
       {/* Phone capture is HR-only, without the desktop dashboard shell. */}
       <Route path="/manager/hr/general-labor/ocr-capture/:id" element={<HrRoute><HrGeneralLaborCapturePhone /></HrRoute>} />
       {/* Protected Routes */}
-      <Route path="/" element={
+      {/* Trang Home chọn ứng dụng (giống home.base.vn), không dùng khung menu bên trái. */}
+      <Route path="/" element={<ProtectedRoute><PageSuspense><AppHome /></PageSuspense></ProtectedRoute>} />
+      <Route element={
         <ProtectedRoute>
           <DashboardLayout />
         </ProtectedRoute>
       }>
-        <Route index element={<RoleHome />} />
         <Route path="profile" element={<Profile />} />
         <Route path="admin/infrastructure" element={<AdminRoute><Infrastructure /></AdminRoute>} />
 
@@ -221,6 +258,7 @@ function App() {
               <AdminProfileApprovalDetail />
             </AdminRoute>
           } />
+          <Route path="users/:id" element={<AdminRoute><PageSuspense><AdminUserEdit /></PageSuspense></AdminRoute>} />
           <Route path="users" element={
             <AdminRoute>
               <AdminUsers />
@@ -228,11 +266,25 @@ function App() {
           } />
         </Route>
 
-        {/* Booking đã đóng băng: giữ URL cũ không lỗi nhưng đưa về HR. */}
-        <Route path="rooms/*" element={<Navigate to="/manager/hr" replace />} />
-        <Route path="cars/*" element={<Navigate to="/manager/hr" replace />} />
-        <Route path="notifications" element={<Navigate to="/manager/hr" replace />} />
-        <Route path="admin/approvals/*" element={<Navigate to="/manager/hr" replace />} />
+        {/* Booking: giữ đường dẫn cũ để link trong email/push vẫn mở được. */}
+        <Route path="booking" element={<BookingRoute><BookingDashboard /></BookingRoute>} />
+        <Route path="booking/resources" element={<BookingAdminRoute><BookingResources /></BookingAdminRoute>} />
+        <Route path="rooms" element={<BookingRoute><RoomBooking /></BookingRoute>} />
+        <Route path="rooms/create" element={<BookingRoute><CreateRoomBooking /></BookingRoute>} />
+        <Route path="cars" element={<BookingRoute><CarBooking /></BookingRoute>} />
+        <Route path="cars/create" element={<BookingRoute><CreateCarBooking /></BookingRoute>} />
+        <Route path="admin/approvals" element={<BookingAdminRoute><AdminApprovals /></BookingAdminRoute>} />
+        <Route path="admin/approvals/:id" element={<BookingRoute><BookingDetail /></BookingRoute>} />
+        {/* Office (công văn). */}
+        {['office', 'office/awaiting', 'office/received', 'office/following', 'office/created', 'office/favorites'].map((path) => (
+          <Route key={path} path={path} element={<OfficeRoute><OfficeDocuments /></OfficeRoute>} />
+        ))}
+        <Route path="office/documents/new" element={<OfficeRoute><OfficeDocumentForm /></OfficeRoute>} />
+        <Route path="office/documents/:id" element={<OfficeRoute><OfficeDocumentDetail /></OfficeRoute>} />
+        <Route path="office/documents/:id/edit" element={<OfficeRoute><OfficeDocumentForm /></OfficeRoute>} />
+        <Route path="office/delegations" element={<OfficeRoute><OfficeDelegations /></OfficeRoute>} />
+        <Route path="office/settings" element={<OfficeAdminRoute><OfficeSettings /></OfficeAdminRoute>} />
+        <Route path="notifications" element={<PageSuspense><Notifications /></PageSuspense>} />
       </Route>
     </Routes>
     </>

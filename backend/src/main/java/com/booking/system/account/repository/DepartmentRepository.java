@@ -1,6 +1,6 @@
-package com.booking.system.repository;
+package com.booking.system.account.repository;
 
-import com.booking.system.entity.Department;
+import com.booking.system.account.entity.Department;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

@@ -88,7 +88,7 @@ export default function AdminApprovalHistory() {
               value={draftFilters.keyword}
               onChange={(event) => updateDraft('keyword', event.target.value)}
               placeholder="Tên, email, phòng, xe, người xử lý..."
-              className="h-11 w-full rounded-lg border border-[var(--cfc-border)] pl-10 pr-3 text-sm outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+              className="h-11 w-full rounded-lg border border-[var(--cfc-border)] pl-10 pr-3 text-sm outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
             />
           </label>
           <select value={draftFilters.type} onChange={(event) => updateDraft('type', event.target.value)} className="h-11 rounded-lg border border-[var(--cfc-border)] px-3 text-sm outline-none focus:border-[var(--cfc-cobalt)]">

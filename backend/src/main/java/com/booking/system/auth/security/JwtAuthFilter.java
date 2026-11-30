@@ -1,15 +1,14 @@
 package com.booking.system.auth.security;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.UserStatus;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.service.AppAccessService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
@@ -17,8 +16,6 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
-import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -26,6 +23,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtUtils jwtUtils;
     private final UserRepository userRepository;
+    private final AppAccessService appAccessService;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -52,12 +50,11 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 // A token may remain cryptographically valid after an account is
                 // disabled. Never rebuild an authenticated principal for such an
                 // account; protected endpoints must treat that request as anonymous.
-                boolean loginRole = user.getRole() != null && user.getRole().canLogin();
-                if (user.getStatus() == UserStatus.ACTIVE && loginRole) {
-                    List<SimpleGrantedAuthority> authorities = Collections.singletonList(
-                            new SimpleGrantedAuthority("ROLE_" + user.getRole().name()));
+                // Quyền theo ứng dụng được đọc lại từ DB mỗi request để thu hồi có hiệu lực ngay.
+                AppAccessService.AccessSnapshot access = appAccessService.snapshot(user);
+                if (access.loginAllowed()) {
                     UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                            user, null, authorities);
+                            user, null, access.authorities());
 
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 

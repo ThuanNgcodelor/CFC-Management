@@ -51,12 +51,12 @@ export default function ForgotPassword() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] flex flex-col justify-center items-center p-4 font-sans text-gray-900">
+    <div className="cfc-home-glow min-h-screen flex flex-col justify-center items-center p-4 font-sans text-gray-900">
       <SEOHead title="CFC Base | Quên mật khẩu" url="https://cfcbooking.io.vn/forgot-password" />
       <div className="max-w-md w-full bg-white p-8 rounded-xl shadow-sm border border-gray-100">
         <div className="text-center mb-8">
           <img src="/logo2.png" alt="CFC Logo" className="w-20 h-20 object-contain mx-auto mb-3" />
-          <h1 className="text-2xl font-semibold text-gray-900">Quên mật khẩu</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Quên mật khẩu</h1>
           <p className="text-sm text-gray-500 mt-2">Xác thực OTP qua email để đặt lại mật khẩu</p>
         </div>
 
@@ -69,7 +69,7 @@ export default function ForgotPassword() {
                 value={form.email}
                 onChange={(e) => updateField('email', e.target.value)}
                 required
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
+                className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-600"
                 placeholder="you@company.com"
               />
             </div>
@@ -93,7 +93,7 @@ export default function ForgotPassword() {
                 required
                 minLength={6}
                 maxLength={6}
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
+                className="px-3 py-2 border border-gray-300 rounded-md text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-600"
                 placeholder="123456"
               />
             </div>
@@ -104,7 +104,7 @@ export default function ForgotPassword() {
                 value={form.newPassword}
                 onChange={(e) => updateField('newPassword', e.target.value)}
                 required
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
+                className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-600"
               />
             </div>
             <div className="flex flex-col gap-1.5">
@@ -114,7 +114,7 @@ export default function ForgotPassword() {
                 value={form.confirmPassword}
                 onChange={(e) => updateField('confirmPassword', e.target.value)}
                 required
-                className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
+                className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-600"
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
@@ -125,7 +125,7 @@ export default function ForgotPassword() {
 
         <p className="text-center text-sm text-gray-600 mt-6">
           Nhớ mật khẩu?{' '}
-          <Link to="/login" className="font-medium text-blue-600 hover:text-blue-700">
+          <Link to="/login" className="font-medium text-[var(--cfc-cobalt)] hover:text-[var(--cfc-cobalt-dark)]">
             Đăng nhập
           </Link>
         </p>

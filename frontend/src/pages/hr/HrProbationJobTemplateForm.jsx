@@ -107,7 +107,7 @@ function FormSection({ icon: Icon, step, title, description, children }) {
           <Icon className="h-4 w-4" />
         </div>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-700">Mục {step}/2</p>
+          <p className="text-2xs font-semibold uppercase tracking-[0.14em] text-emerald-700">Mục {step}/2</p>
           <h2 className="mt-0.5 font-semibold text-[var(--cfc-ink)]">{title}</h2>
           {description && <p className="mt-1 text-sm leading-6 text-[var(--cfc-muted)]">{description}</p>}
         </div>

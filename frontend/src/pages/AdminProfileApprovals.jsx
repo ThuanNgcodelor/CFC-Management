@@ -4,6 +4,7 @@ import { Button } from '../components/ui/Button';
 import { Clock } from 'lucide-react';
 import { profileRequestApi } from '../api/profileRequestApi';
 import { formatViDateTime } from '../utils/dateTime';
+import { PageHeader } from '../components/ui/PageHeader';
 
 export default function AdminProfileApprovals() {
   const navigate = useNavigate();
@@ -27,10 +28,7 @@ export default function AdminProfileApprovals() {
 
   return (
     <div className="w-full flex-1 flex flex-col h-full">
-      <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Duyệt hồ sơ nhân sự</h1>
-        <p className="mt-1 text-gray-500">Quản lý các yêu cầu cập nhật thông tin cá nhân đang chờ xử lý.</p>
-      </div>
+      <PageHeader eyebrow="Quản trị hệ thống" title="Duyệt hồ sơ nhân sự" description="Quản lý các yêu cầu cập nhật thông tin cá nhân đang chờ xử lý." className="mb-6" />
 
       <div className="hidden md:block bg-white rounded-xl border border-gray-200 shadow-sm overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
@@ -137,7 +135,7 @@ export default function AdminProfileApprovals() {
                     <div className="text-sm font-medium text-gray-900 truncate">{req.requester?.fullName || req.currentFullName}</div>
                     <div className="text-xs text-gray-500 truncate">{req.requester?.email}</div>
                   </div>
-                  <span className="inline-flex shrink-0 items-center rounded-full px-2 py-1 text-[11px] font-medium bg-amber-50 text-amber-700">
+                  <span className="inline-flex shrink-0 items-center rounded-full px-2 py-1 text-2xs font-medium bg-amber-50 text-amber-700">
                     Chờ duyệt
                   </span>
                 </div>

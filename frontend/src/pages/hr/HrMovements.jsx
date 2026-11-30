@@ -452,7 +452,7 @@ export default function HrMovements() {
                 required
                 value={form.effectiveDate}
                 onChange={(event) => setForm((current) => ({ ...current, effectiveDate: event.target.value }))}
-                className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+                className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
               />
             </label>
 
@@ -467,7 +467,7 @@ export default function HrMovements() {
                     id="movement-employee-search"
                     value={employeeKeyword}
                     onChange={(event) => setEmployeeKeyword(event.target.value)}
-                    className="min-h-11 w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3 outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+                    className="min-h-11 w-full rounded-lg border border-gray-300 bg-white pl-9 pr-3 outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
                     placeholder={form.movementType === 'INCREASE' ? 'Tìm trong hồ sơ chờ tiếp nhận' : 'Tìm người đang làm việc'}
                   />
                 </div>
@@ -510,7 +510,7 @@ export default function HrMovements() {
                 required={form.movementType === 'DECREASE'}
                 value={form.reason}
                 onChange={(event) => setForm((current) => ({ ...current, reason: event.target.value }))}
-                className="mt-2 w-full resize-y rounded-lg border border-gray-300 px-3 py-2.5 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+                className="mt-2 w-full resize-y rounded-lg border border-gray-300 px-3 py-2.5 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
                 maxLength="1000"
                 placeholder={form.movementType === 'INCREASE' ? 'Ví dụ: Tuyển dụng mới' : 'Ví dụ: Nghỉ việc theo quyết định'}
               />
@@ -518,7 +518,7 @@ export default function HrMovements() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <HrMovementDocumentNumber key={`${form.idempotencyKey}-${form.movementType}`} type={form.movementType} value={form.decisionNumber} onChange={(value) => setForm((current) => ({ ...current, decisionNumber: value }))} />
-              <label className="text-sm font-semibold text-[var(--cfc-ink)]">Ngày ký quyết định<input type="date" value={form.decisionDate} onChange={(event) => setForm((current) => ({ ...current, decisionDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100" /></label>
+              <label className="text-sm font-semibold text-[var(--cfc-ink)]">Ngày ký quyết định<input type="date" value={form.decisionDate} onChange={(event) => setForm((current) => ({ ...current, decisionDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" /></label>
             </div>
           </div>
           <div className="sticky bottom-0 flex shrink-0 gap-3 border-t border-[var(--cfc-border)] bg-white px-5 py-4 sm:justify-end sm:px-7">
@@ -561,9 +561,9 @@ export default function HrMovements() {
                   </button>
                 </div>
               </fieldset>
-              <label className="block text-sm font-semibold text-[var(--cfc-ink)]">Ngày hiệu lực mới <span className="text-red-500">*</span><input type="date" required value={adjustmentForm.effectiveDate} onChange={(event) => setAdjustmentForm((current) => ({ ...current, effectiveDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100" /></label>
-              <label className="block text-sm font-semibold text-[var(--cfc-ink)]">Lý do điều chỉnh <span className="text-red-500">*</span><textarea rows="4" required value={adjustmentForm.reason} onChange={(event) => setAdjustmentForm((current) => ({ ...current, reason: event.target.value }))} className="mt-2 w-full resize-y rounded-lg border border-gray-300 px-3 py-2.5 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100" maxLength="1000" placeholder="Ví dụ: Đơn vị báo muộn, điều chỉnh lại ngày nghỉ việc theo quyết định." /></label>
-              <div className="grid gap-4 sm:grid-cols-2"><HrMovementDocumentNumber key={adjustmentForm.idempotencyKey} type={adjustmentForm.replacementMovementType} value={adjustmentForm.decisionNumber} onChange={(value) => setAdjustmentForm((current) => ({ ...current, decisionNumber: value }))} /><label className="text-sm font-semibold text-[var(--cfc-ink)]">Ngày ký quyết định<input type="date" value={adjustmentForm.decisionDate} onChange={(event) => setAdjustmentForm((current) => ({ ...current, decisionDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100" /></label></div>
+              <label className="block text-sm font-semibold text-[var(--cfc-ink)]">Ngày hiệu lực mới <span className="text-red-500">*</span><input type="date" required value={adjustmentForm.effectiveDate} onChange={(event) => setAdjustmentForm((current) => ({ ...current, effectiveDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" /></label>
+              <label className="block text-sm font-semibold text-[var(--cfc-ink)]">Lý do điều chỉnh <span className="text-red-500">*</span><textarea rows="4" required value={adjustmentForm.reason} onChange={(event) => setAdjustmentForm((current) => ({ ...current, reason: event.target.value }))} className="mt-2 w-full resize-y rounded-lg border border-gray-300 px-3 py-2.5 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" maxLength="1000" placeholder="Ví dụ: Đơn vị báo muộn, điều chỉnh lại ngày nghỉ việc theo quyết định." /></label>
+              <div className="grid gap-4 sm:grid-cols-2"><HrMovementDocumentNumber key={adjustmentForm.idempotencyKey} type={adjustmentForm.replacementMovementType} value={adjustmentForm.decisionNumber} onChange={(value) => setAdjustmentForm((current) => ({ ...current, decisionNumber: value }))} /><label className="text-sm font-semibold text-[var(--cfc-ink)]">Ngày ký quyết định<input type="date" value={adjustmentForm.decisionDate} onChange={(event) => setAdjustmentForm((current) => ({ ...current, decisionDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" /></label></div>
             </div>
             <div className="sticky bottom-0 flex shrink-0 gap-3 border-t border-[var(--cfc-border)] bg-white px-5 py-4 sm:justify-end sm:px-7"><Button type="button" variant="secondary" className="flex-1 sm:flex-none" onClick={closeAdjustment}>Hủy</Button><Button type="submit" className="flex-1 sm:flex-none" disabled={Boolean(busy)}>Tạo bản điều chỉnh chờ xác nhận</Button></div>
           </form>
@@ -580,7 +580,7 @@ export default function HrMovements() {
           <div className="flex min-h-full flex-col">
             <div className="flex-1 space-y-5 px-5 py-6 sm:px-7">
               <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950"><p className="font-semibold">{movementLabel(confirmPreview.item.movementType)} · {confirmPreview.item.employeeName}</p><p className="mt-1 text-blue-800">Hiệu lực: {formatHrDate(confirmPreview.item.effectiveDate)}. Các tháng dưới đây được tính đến cuối tháng.</p></div>
-              <div className="overflow-hidden rounded-xl border border-[var(--cfc-border)]"><div className="grid grid-cols-[1fr_auto_auto] gap-2 bg-[var(--cfc-surface-muted)] px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--cfc-muted)]"><span>Tháng</span><span>Trước</span><span>Sau</span></div>{confirmPreview.preview.periods.map((period) => <div key={period.periodStart} className="grid grid-cols-[1fr_auto_auto] items-center gap-2 border-t border-gray-100 px-4 py-3 text-sm"><span className="font-semibold text-[var(--cfc-ink)]">{formatPeriod(period.periodStart)}</span><span className="text-gray-500">{period.beforeHeadcount}</span><span className={`font-semibold ${period.delta === 0 ? 'text-gray-700' : period.delta > 0 ? 'text-emerald-700' : 'text-red-700'}`}>{period.afterHeadcount} {period.delta !== 0 && <small>({period.delta > 0 ? '+' : ''}{period.delta})</small>}</span></div>)}</div>
+              <div className="overflow-hidden rounded-xl border border-[var(--cfc-border)]"><div className="grid grid-cols-[1fr_auto_auto] gap-2 bg-[var(--cfc-surface-muted)] px-4 py-3 text-2xs font-semibold uppercase tracking-[0.08em] text-[var(--cfc-muted)]"><span>Tháng</span><span>Trước</span><span>Sau</span></div>{confirmPreview.preview.periods.map((period) => <div key={period.periodStart} className="grid grid-cols-[1fr_auto_auto] items-center gap-2 border-t border-gray-100 px-4 py-3 text-sm"><span className="font-semibold text-[var(--cfc-ink)]">{formatPeriod(period.periodStart)}</span><span className="text-gray-500">{period.beforeHeadcount}</span><span className={`font-semibold ${period.delta === 0 ? 'text-gray-700' : period.delta > 0 ? 'text-emerald-700' : 'text-red-700'}`}>{period.afterHeadcount} {period.delta !== 0 && <small>({period.delta > 0 ? '+' : ''}{period.delta})</small>}</span></div>)}</div>
               {!confirmPreview.preview.periods.length && <p className="text-sm text-[var(--cfc-muted)]">Không có tháng nào chịu ảnh hưởng trong phạm vi dữ liệu hiện tại.</p>}
             </div>
             <div className="sticky bottom-0 flex shrink-0 gap-3 border-t border-[var(--cfc-border)] bg-white px-5 py-4 sm:justify-end sm:px-7"><Button type="button" variant="secondary" className="flex-1 sm:flex-none" onClick={() => setConfirmPreview(null)}>Quay lại</Button><Button type="button" className="flex-1 sm:flex-none" disabled={Boolean(busy)} onClick={confirmPreviewedMovement}><CheckCircle2 className="mr-1.5 h-4 w-4" />Xác nhận áp dụng</Button></div>
@@ -636,7 +636,7 @@ export default function HrMovements() {
       </div>
       <div className="hr-responsive-table hr-responsive-table--wide cfc-scrollbar overflow-x-auto rounded-xl border border-[var(--cfc-border)] bg-white shadow-[var(--cfc-shadow-sm)]">
         <table className="w-full min-w-[1080px] divide-y divide-[var(--cfc-border)]">
-          <thead className="bg-[var(--cfc-surface-muted)] text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--cfc-muted)]">
+          <thead className="bg-[var(--cfc-surface-muted)] text-left text-2xs font-semibold uppercase tracking-[0.08em] text-[var(--cfc-muted)]">
             <tr>
               <th className="w-12 px-4 py-4 text-center">
                 {draftItemsOnPage.length > 0 && (

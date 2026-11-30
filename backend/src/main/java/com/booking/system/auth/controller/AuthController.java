@@ -7,8 +7,6 @@ import com.booking.system.auth.dto.GoogleLoginRequest;
 import com.booking.system.auth.dto.LoginRequest;
 import com.booking.system.auth.dto.LogoutRequest;
 import com.booking.system.auth.dto.RefreshTokenRequest;
-import com.booking.system.auth.dto.RegisterOtpRequest;
-import com.booking.system.auth.dto.RegisterVerifyRequest;
 import com.booking.system.auth.dto.ResetPasswordRequest;
 import com.booking.system.auth.service.AuthService;
 import jakarta.validation.Valid;
@@ -45,28 +43,6 @@ public class AuthController {
             return ResponseEntity.ok(ApiResponse.success(response, "Đăng nhập thành công"));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error(401, e.getMessage()));
-        }
-    }
-
-    // Gửi OTP để đăng ký tài khoản mới.
-    @PostMapping("/register/request-otp")
-    public ResponseEntity<ApiResponse<Void>> requestRegisterOtp(@Valid @RequestBody RegisterOtpRequest request) {
-        try {
-            authService.requestRegisterOtp(request.email());
-            return ResponseEntity.ok(ApiResponse.success(null, "Đã gửi mã OTP đăng ký tới email"));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(400, e.getMessage()));
-        }
-    }
-
-    // Xác thực OTP và tạo tài khoản email/password.
-    @PostMapping("/register/verify")
-    public ResponseEntity<ApiResponse<Void>> verifyRegisterOtp(@Valid @RequestBody RegisterVerifyRequest request) {
-        try {
-            authService.verifyRegisterOtp(request.email(), request.otp(), request.fullName(), request.password());
-            return ResponseEntity.ok(ApiResponse.success(null, "Email đã được xác minh. Tài khoản đang chờ quản trị viên phê duyệt"));
-        } catch (Exception e) {
-            return ResponseEntity.badRequest().body(ApiResponse.error(400, e.getMessage()));
         }
     }
 
