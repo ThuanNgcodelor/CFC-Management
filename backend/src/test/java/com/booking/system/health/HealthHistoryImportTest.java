@@ -49,7 +49,7 @@ class HealthHistoryImportTest {
         var employee=fixture.people.findAll().stream().filter(e->e.getEmployeeCode().equals("BASEDEV01")).findFirst().orElseThrow();employee.setDateOfBirth(LocalDate.of(1990,1,2));fixture.people.saveAndFlush(employee);
         Files.deleteIfExists(directory.resolve("private/history.key"));Files.deleteIfExists(directory.resolve("private/history-import-receipt.json"));
         bundle(fixture.dataset("II"));
-        var tokens=context.getBean(com.booking.system.security.JwtUtils.class);var users=context.getBean(com.booking.system.repository.UserRepository.class);
+        var tokens=context.getBean(com.booking.system.auth.security.JwtUtils.class);var users=context.getBean(com.booking.system.repository.UserRepository.class);
         for(var role:List.of(RoleEnum.ADMIN,RoleEnum.MANAGER,RoleEnum.HR_STAFF)) {
             var user=new User();user.setId("history-user-"+role);user.setEmail(role+"@example.test");user.setFullName("Fixture "+role);user.setRole(role);user.setStatus(UserStatus.ACTIVE);
             when(tokens.validateJwtToken(role.name())).thenReturn(true);when(tokens.getEmailFromJwtToken(role.name())).thenReturn(user.getEmail());when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));

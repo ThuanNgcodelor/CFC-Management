@@ -1,6 +1,6 @@
 package com.booking.system.config;
 
-import com.booking.system.security.JwtAuthFilter;
+import com.booking.system.auth.security.JwtAuthFilter;
 import com.booking.system.health.config.HealthSecurityResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;

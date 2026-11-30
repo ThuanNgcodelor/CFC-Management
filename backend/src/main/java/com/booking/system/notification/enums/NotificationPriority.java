@@ -1,4 +1,4 @@
-package com.booking.system.enums;
+package com.booking.system.notification.enums;
 
 public enum NotificationPriority {
     LOW,

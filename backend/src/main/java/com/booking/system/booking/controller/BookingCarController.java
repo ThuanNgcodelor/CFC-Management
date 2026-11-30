@@ -1,11 +1,11 @@
-package com.booking.system.controller;
+package com.booking.system.booking.controller;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.dto.BookingCarRequest;
-import com.booking.system.entity.BookingCar;
+import com.booking.system.booking.dto.BookingCarRequest;
+import com.booking.system.booking.entity.BookingCar;
 import com.booking.system.entity.User;
-import com.booking.system.service.BookingCarService;
-import com.booking.system.enums.BookingStatus;
+import com.booking.system.booking.service.BookingCarService;
+import com.booking.system.booking.enums.BookingStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -69,7 +69,7 @@ public class BookingCarController {
     public ResponseEntity<ApiResponse<Void>> cancelBooking(
             @AuthenticationPrincipal User user,
             @PathVariable String id,
-            @Valid @RequestBody com.booking.system.dto.CancelRequest request) {
+            @Valid @RequestBody com.booking.system.booking.dto.CancelRequest request) {
         try {
             bookingCarService.cancelBooking(id, request, user);
             return ResponseEntity.ok(ApiResponse.success(null, "Đã hủy lịch đặt xe thành công"));

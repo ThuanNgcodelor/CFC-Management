@@ -1,11 +1,11 @@
-package com.booking.system.service;
+package com.booking.system.auth.service;
 
-import com.booking.system.dto.AuthResponse;
+import com.booking.system.auth.dto.AuthResponse;
 import com.booking.system.entity.User;
 import com.booking.system.enums.RoleEnum;
 import com.booking.system.enums.UserStatus;
 import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.auth.security.JwtUtils;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
@@ -17,9 +17,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.context.ApplicationEventPublisher;
-import com.booking.system.event.NotificationEvent;
-import com.booking.system.enums.NotificationPriority;
-import com.booking.system.enums.NotificationType;
+import com.booking.system.notification.event.NotificationEvent;
+import com.booking.system.notification.enums.NotificationPriority;
+import com.booking.system.notification.enums.NotificationType;
 
 import java.util.Collections;
 import java.util.Set;

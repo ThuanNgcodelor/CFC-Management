@@ -1,4 +1,4 @@
-package com.booking.system.service;
+package com.booking.system.notification.service;
 
 import org.junit.jupiter.api.Test;
 

@@ -1,9 +1,9 @@
-package com.booking.system.controller;
+package com.booking.system.notification.controller;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.dto.NotificationResponse;
+import com.booking.system.notification.dto.NotificationResponse;
 import com.booking.system.entity.User;
-import com.booking.system.service.NotificationService;
+import com.booking.system.notification.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

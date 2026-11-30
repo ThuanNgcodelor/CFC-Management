@@ -39,7 +39,7 @@ class HealthRecordTest {
     @jakarta.annotation.Resource HealthResultRepository results;
     @jakarta.annotation.Resource JdbcTemplate jdbc;
     @jakarta.annotation.Resource MockMvc mvc;
-    @jakarta.annotation.Resource com.booking.system.security.JwtUtils tokens;
+    @jakarta.annotation.Resource com.booking.system.auth.security.JwtUtils tokens;
     @jakarta.annotation.Resource com.booking.system.repository.UserRepository users;
     @jakarta.annotation.Resource jakarta.persistence.EntityManagerFactory emf;
     String employeeId,otherId;List<String> visitIds;HealthIndicator number,text;

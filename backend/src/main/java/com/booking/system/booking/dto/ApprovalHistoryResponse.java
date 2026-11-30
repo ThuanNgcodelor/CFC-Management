@@ -1,8 +1,8 @@
-package com.booking.system.dto;
+package com.booking.system.booking.dto;
 
-import com.booking.system.entity.ApprovalStep;
-import com.booking.system.entity.BookingCar;
-import com.booking.system.entity.BookingRoom;
+import com.booking.system.booking.entity.ApprovalStep;
+import com.booking.system.booking.entity.BookingCar;
+import com.booking.system.booking.entity.BookingRoom;
 import com.booking.system.entity.User;
 import lombok.Builder;
 import lombok.Data;
@@ -51,7 +51,7 @@ public class ApprovalHistoryResponse {
         BookingCar carBooking = step.getBookingCar();
         boolean isRoom = roomBooking != null;
         boolean isCancelled = (isRoom ? roomBooking.getStatus() : carBooking.getStatus())
-                == com.booking.system.enums.BookingStatus.CANCELLED;
+                == com.booking.system.booking.enums.BookingStatus.CANCELLED;
 
         return ApprovalHistoryResponse.builder()
                 .id(step.getId())

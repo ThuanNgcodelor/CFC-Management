@@ -3,7 +3,7 @@ package com.booking.system.health;
 import com.booking.system.entity.User;
 import com.booking.system.enums.*;
 import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.auth.security.JwtUtils;
 import java.net.URI;
 import java.net.http.*;
 import java.util.Optional;

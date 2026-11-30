@@ -3,7 +3,7 @@ package com.booking.system.config;
 import com.booking.system.entity.User;
 import com.booking.system.enums.*;
 import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.auth.security.JwtUtils;
 import org.junit.jupiter.api.*;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.stomp.*;

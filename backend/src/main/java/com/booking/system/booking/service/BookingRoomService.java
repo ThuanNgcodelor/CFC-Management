@@ -1,17 +1,17 @@
-package com.booking.system.service;
+package com.booking.system.booking.service;
 
-import com.booking.system.dto.BookingRoomRequest;
-import com.booking.system.entity.BookingRoom;
-import com.booking.system.entity.Room;
+import com.booking.system.booking.dto.BookingRoomRequest;
+import com.booking.system.booking.entity.BookingRoom;
+import com.booking.system.booking.entity.Room;
 import com.booking.system.entity.User;
-import com.booking.system.enums.BookingStatus;
-import com.booking.system.enums.NotificationPriority;
-import com.booking.system.enums.RoomStatus;
-import com.booking.system.event.NotificationEvent;
-import com.booking.system.repository.BookingRoomRepository;
-import com.booking.system.repository.RoomRepository;
+import com.booking.system.booking.enums.BookingStatus;
+import com.booking.system.notification.enums.NotificationPriority;
+import com.booking.system.booking.enums.RoomStatus;
+import com.booking.system.notification.event.NotificationEvent;
+import com.booking.system.booking.repository.BookingRoomRepository;
+import com.booking.system.booking.repository.RoomRepository;
 import com.booking.system.repository.UserRepository;
-import com.booking.system.enums.NotificationType;
+import com.booking.system.notification.enums.NotificationType;
 import com.booking.system.enums.RoleEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -141,7 +141,7 @@ public class BookingRoomService {
     }
 
     @Transactional
-    public void cancelBooking(String bookingId, com.booking.system.dto.CancelRequest request, User cancellerPrincipal) {
+    public void cancelBooking(String bookingId, com.booking.system.booking.dto.CancelRequest request, User cancellerPrincipal) {
         User canceller = userRepository.findById(requirePrincipalId(cancellerPrincipal))
                 .orElseThrow(() -> new AccessDeniedException("Người hủy không tồn tại"));
         BookingRoom booking = bookingRoomRepository.findById(bookingId)

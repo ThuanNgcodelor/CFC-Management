@@ -1,16 +1,16 @@
-package com.booking.system.controller;
+package com.booking.system.auth.controller;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.dto.AuthResponse;
-import com.booking.system.dto.ForgotPasswordOtpRequest;
-import com.booking.system.dto.GoogleLoginRequest;
-import com.booking.system.dto.LoginRequest;
-import com.booking.system.dto.LogoutRequest;
-import com.booking.system.dto.RefreshTokenRequest;
-import com.booking.system.dto.RegisterOtpRequest;
-import com.booking.system.dto.RegisterVerifyRequest;
-import com.booking.system.dto.ResetPasswordRequest;
-import com.booking.system.service.AuthService;
+import com.booking.system.auth.dto.AuthResponse;
+import com.booking.system.auth.dto.ForgotPasswordOtpRequest;
+import com.booking.system.auth.dto.GoogleLoginRequest;
+import com.booking.system.auth.dto.LoginRequest;
+import com.booking.system.auth.dto.LogoutRequest;
+import com.booking.system.auth.dto.RefreshTokenRequest;
+import com.booking.system.auth.dto.RegisterOtpRequest;
+import com.booking.system.auth.dto.RegisterVerifyRequest;
+import com.booking.system.auth.dto.ResetPasswordRequest;
+import com.booking.system.auth.service.AuthService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;

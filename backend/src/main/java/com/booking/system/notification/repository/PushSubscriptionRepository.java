@@ -1,6 +1,6 @@
-package com.booking.system.repository;
+package com.booking.system.notification.repository;
 
-import com.booking.system.entity.PushSubscription;
+import com.booking.system.notification.entity.PushSubscription;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

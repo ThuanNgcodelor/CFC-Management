@@ -46,7 +46,7 @@ class HealthPublicationTest {
     @jakarta.annotation.Resource com.booking.system.health.importer.HealthImportWriter importWriter;
     @jakarta.annotation.Resource JdbcTemplate jdbc;
     @jakarta.annotation.Resource MockMvc mvc;
-    @jakarta.annotation.Resource com.booking.system.security.JwtUtils tokens;
+    @jakarta.annotation.Resource com.booking.system.auth.security.JwtUtils tokens;
     @jakarta.annotation.Resource com.booking.system.repository.UserRepository users;
     String employeeId,otherId,campaignId;List<String> visitIds;HealthIndicator indicator;
     @BeforeEach void fixtures() {

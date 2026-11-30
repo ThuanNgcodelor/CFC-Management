@@ -114,26 +114,25 @@ CFCBase/
 │       │   ├── config/ (AsyncConfig, DataSeeder, EmployeeDataSeeder, FlywayConfig,
 │       │   │   HrProbationJobTemplateSeeder, LegacySchemaFilterProvider,
 │       │   │   SecurityConfig, WebConfig, WebPushConfig, WebSocketConfig)
-│       │   ├── controller/ (ApprovalController, AuthController, BookingCarController,
-│       │   │   BookingRoomController, DashboardController, DepartmentController,
-│       │   │   NotificationController, ProfileUpdateRequestController,
-│       │   │   PushSubscriptionController, ResourceController, SpaForwardController,
-│       │   │   UserController)
-│       │   ├── dto/ (Auth, admin user, booking, dashboard, notification, profile,
-│       │   │   push, registration và response DTOs)
-│       │   ├── entity/ (User, Department, Room, Vehicle, BookingRoom, BookingCar,
-│       │   │   ApprovalStep, Notification, ProfileUpdateRequest, PushSubscription,
-│       │   │   VehicleType)
-│       │   ├── enums/ (RoleEnum, UserStatus, booking/approval/notification/profile enums)
-│       │   ├── event/ (NotificationEvent, NotificationEventListener)
-│       │   ├── repository/ (repository cho user, booking, room, vehicle, approval,
-│       │   │   notification, profile request, push và department)
-│       │   ├── security/ (JwtAuthFilter, JwtUtils)
-│       │   ├── service/ (AuthService, UserAdminService, UserProfileService,
-│       │   │   AccountRegistrationService, ApprovalService, DashboardService,
-│       │   │   BookingRoomService, BookingCarService, NotificationService,
-│       │   │   ProfileUpdateRequestService, EmailService, EmailTemplateService,
-│       │   │   OtpService, OtpMailService, PushService, PushSubscriptionService)
+│       │   ├── auth/ (từ 30/11/2026 gom theo chức năng)
+│       │   │   ├── controller/AuthController, dto/ (login, refresh, logout, OTP, Google)
+│       │   │   ├── security/ (JwtAuthFilter, JwtUtils)
+│       │   │   └── service/ (AuthService, OtpService, OtpMailService)
+│       │   ├── notification/
+│       │   │   ├── controller/ (NotificationController, PushSubscriptionController), dto/
+│       │   │   ├── entity/ (Notification, PushSubscription), enums/ (NotificationType, NotificationPriority)
+│       │   │   ├── event/ (NotificationEvent, NotificationEventListener), repository/
+│       │   │   └── service/ (NotificationService, PushService, PushSubscriptionService,
+│       │   │       EmailService, EmailTemplateService)
+│       │   ├── booking/
+│       │   │   ├── controller/ (BookingRoom, BookingCar, Approval, Resource, Dashboard)
+│       │   │   ├── dto/, entity/ (BookingRoom, BookingCar, ApprovalStep, Room, Vehicle,
+│       │   │   │   VehicleType), enums/ (BookingStatus, ApprovalStatus, RoomStatus), repository/
+│       │   │   └── service/ (BookingRoomService, BookingCarService, ApprovalService, DashboardService)
+│       │   ├── controller/, dto/, entity/, enums/, repository/, service/ — phần tài khoản/người dùng
+│       │   │   còn lại theo layer cũ: User, Department, RoleEnum, UserStatus, ProfileUpdateRequest,
+│       │   │   UserController, UserAdminService, UserProfileService, AccountRegistrationService,
+│       │   │   SpaForwardController; dto/ApiResponse dùng chung mọi module
 │       │   └── hr/
 │       │       ├── api/ (HrManagementController, HrActivityController,
 │       │       │   HrWorkforceController, HrImportController, HrAttendanceController,
@@ -489,8 +488,8 @@ Không ghi token Cloudflare, Telegram, JWT, SMTP, VAPID hay database password v�
 ### Backend
 
 - [pom.xml](../backend/pom.xml) — phiên bản Java/Spring và dependency.
-- [SecurityConfig.java](../backend/src/main/java/com/booking/system/config/SecurityConfig.java), [JwtAuthFilter.java](../backend/src/main/java/com/booking/system/security/JwtAuthFilter.java) — auth/RBAC ở HTTP.
-- [AuthService.java](../backend/src/main/java/com/booking/system/service/AuthService.java), [UserAdminService.java](../backend/src/main/java/com/booking/system/service/UserAdminService.java) — login, role, quản trị tài khoản.
+- [SecurityConfig.java](../backend/src/main/java/com/booking/system/config/SecurityConfig.java), [JwtAuthFilter.java](../backend/src/main/java/com/booking/system/auth/security/JwtAuthFilter.java) — auth/RBAC ở HTTP.
+- [AuthService.java](../backend/src/main/java/com/booking/system/auth/service/AuthService.java), [UserAdminService.java](../backend/src/main/java/com/booking/system/service/UserAdminService.java) — login, role, quản trị tài khoản.
 - [HrAttendanceController.java](../backend/src/main/java/com/booking/system/hr/api/HrAttendanceController.java), [HrAttendanceService.java](../backend/src/main/java/com/booking/system/hr/service/HrAttendanceService.java) — Attendance MVP.
 - [HrOcrService.java](../backend/src/main/java/com/booking/system/hr/service/HrOcrService.java), [HrTelegramService.java](../backend/src/main/java/com/booking/system/hr/service/HrTelegramService.java) — tích hợp AI/Telegram.
 - [application.properties](../backend/src/main/resources/application.properties) và [db/migration](../backend/src/main/resources/db/migration/) — runtime defaults và schema.

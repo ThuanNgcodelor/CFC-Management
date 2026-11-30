@@ -1,7 +1,7 @@
-package com.booking.system.event;
+package com.booking.system.notification.event;
 
-import com.booking.system.enums.NotificationPriority;
-import com.booking.system.enums.NotificationType;
+import com.booking.system.notification.enums.NotificationPriority;
+import com.booking.system.notification.enums.NotificationType;
 
 import java.time.LocalDateTime;
 

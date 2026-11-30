@@ -1,11 +1,11 @@
-package com.booking.system.repository;
+package com.booking.system.booking.repository;
 
-import com.booking.system.entity.ApprovalStep;
+import com.booking.system.booking.entity.ApprovalStep;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import com.booking.system.enums.BookingStatus;
+import com.booking.system.booking.enums.BookingStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 

@@ -1,16 +1,16 @@
-package com.booking.system.service;
+package com.booking.system.booking.service;
 
-import com.booking.system.dto.AdminDashboardStats;
-import com.booking.system.dto.ClientDashboardStats;
-import com.booking.system.dto.DashboardActivity;
-import com.booking.system.entity.BookingRoom;
-import com.booking.system.entity.BookingCar;
-import com.booking.system.enums.BookingStatus;
-import com.booking.system.enums.RoomStatus;
-import com.booking.system.repository.BookingCarRepository;
-import com.booking.system.repository.BookingRoomRepository;
-import com.booking.system.repository.RoomRepository;
-import com.booking.system.repository.VehicleRepository;
+import com.booking.system.booking.dto.AdminDashboardStats;
+import com.booking.system.booking.dto.ClientDashboardStats;
+import com.booking.system.booking.dto.DashboardActivity;
+import com.booking.system.booking.entity.BookingRoom;
+import com.booking.system.booking.entity.BookingCar;
+import com.booking.system.booking.enums.BookingStatus;
+import com.booking.system.booking.enums.RoomStatus;
+import com.booking.system.booking.repository.BookingCarRepository;
+import com.booking.system.booking.repository.BookingRoomRepository;
+import com.booking.system.booking.repository.RoomRepository;
+import com.booking.system.booking.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

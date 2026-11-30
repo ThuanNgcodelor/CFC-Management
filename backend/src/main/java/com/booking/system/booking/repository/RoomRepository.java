@@ -1,6 +1,6 @@
-package com.booking.system.repository;
+package com.booking.system.booking.repository;
 
-import com.booking.system.entity.Room;
+import com.booking.system.booking.entity.Room;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -19,5 +19,5 @@ public interface RoomRepository extends JpaRepository<Room, String> {
     @Query("SELECT r FROM Room r WHERE r.id = :roomId")
     Optional<Room> findByIdWithLock(@Param("roomId") String roomId);
 
-    long countByStatus(com.booking.system.enums.RoomStatus status);
+    long countByStatus(com.booking.system.booking.enums.RoomStatus status);
 }

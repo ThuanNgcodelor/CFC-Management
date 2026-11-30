@@ -1,8 +1,8 @@
-package com.booking.system.dto;
+package com.booking.system.notification.dto;
 
-import com.booking.system.entity.Notification;
-import com.booking.system.enums.NotificationPriority;
-import com.booking.system.enums.NotificationType;
+import com.booking.system.notification.entity.Notification;
+import com.booking.system.notification.enums.NotificationPriority;
+import com.booking.system.notification.enums.NotificationType;
 import lombok.Builder;
 import lombok.Getter;
 

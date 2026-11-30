@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class HealthRolloutGateTest {
     @jakarta.annotation.Resource org.springframework.test.web.servlet.MockMvc mvc;
-    @jakarta.annotation.Resource com.booking.system.security.JwtUtils tokens;
+    @jakarta.annotation.Resource com.booking.system.auth.security.JwtUtils tokens;
     @jakarta.annotation.Resource com.booking.system.repository.UserRepository users;
     @jakarta.annotation.Resource org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Test void closedReleaseHasSchemaButCannotOpenManagementOrPersonalContent() throws Exception {

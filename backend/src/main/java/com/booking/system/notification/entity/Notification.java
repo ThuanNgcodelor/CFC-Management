@@ -1,13 +1,14 @@
-package com.booking.system.entity;
+package com.booking.system.notification.entity;
 
-import com.booking.system.enums.NotificationType;
-import com.booking.system.enums.NotificationPriority;
+import com.booking.system.notification.enums.NotificationType;
+import com.booking.system.notification.enums.NotificationPriority;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
+import com.booking.system.entity.User;
 
 @Getter
 @Setter

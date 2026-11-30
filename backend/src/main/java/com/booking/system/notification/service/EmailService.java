@@ -1,6 +1,6 @@
-package com.booking.system.service;
+package com.booking.system.notification.service;
 
-import com.booking.system.event.NotificationEvent;
+import com.booking.system.notification.event.NotificationEvent;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -15,8 +15,8 @@ import java.util.List;
 import java.util.ArrayList;
 import java.time.format.DateTimeFormatter;
 
-import static com.booking.system.service.EmailTemplateService.Detail;
-import static com.booking.system.service.EmailTemplateService.Tone;
+import static com.booking.system.notification.service.EmailTemplateService.Detail;
+import static com.booking.system.notification.service.EmailTemplateService.Tone;
 
 @Service
 @RequiredArgsConstructor

@@ -1,6 +1,6 @@
-package com.booking.system.entity;
+package com.booking.system.booking.entity;
 
-import com.booking.system.enums.RoomStatus; // Re-use for vehicle status or create new Enum
+import com.booking.system.booking.enums.RoomStatus; // Re-use for vehicle status or create new Enum
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

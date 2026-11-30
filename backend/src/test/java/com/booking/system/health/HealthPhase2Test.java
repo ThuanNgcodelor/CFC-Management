@@ -45,7 +45,7 @@ class HealthPhase2Test {
     @jakarta.annotation.Resource HealthEmployeeRepository people;
     @jakarta.annotation.Resource JdbcTemplate jdbc;
     @jakarta.annotation.Resource MockMvc mvc;
-    @jakarta.annotation.Resource com.booking.system.security.JwtUtils tokens;
+    @jakarta.annotation.Resource com.booking.system.auth.security.JwtUtils tokens;
     @jakarta.annotation.Resource com.booking.system.repository.UserRepository users;
     String campaignId,indicatorId,employeeId;
 

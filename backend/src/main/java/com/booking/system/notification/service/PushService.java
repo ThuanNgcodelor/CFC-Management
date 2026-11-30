@@ -1,6 +1,6 @@
-package com.booking.system.service;
+package com.booking.system.notification.service;
 
-import com.booking.system.entity.PushSubscription;
+import com.booking.system.notification.entity.PushSubscription;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

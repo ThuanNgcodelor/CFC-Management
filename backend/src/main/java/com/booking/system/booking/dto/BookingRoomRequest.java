@@ -1,4 +1,4 @@
-package com.booking.system.dto;
+package com.booking.system.booking.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

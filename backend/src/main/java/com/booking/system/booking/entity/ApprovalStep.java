@@ -1,10 +1,11 @@
-package com.booking.system.entity;
+package com.booking.system.booking.entity;
 
-import com.booking.system.enums.ApprovalStatus;
+import com.booking.system.booking.enums.ApprovalStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
+import com.booking.system.entity.User;
 
 @Getter
 @Setter

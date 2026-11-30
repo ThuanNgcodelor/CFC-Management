@@ -1,11 +1,11 @@
-package com.booking.system.service;
+package com.booking.system.notification.service;
 
-import com.booking.system.dto.NotificationResponse;
-import com.booking.system.entity.Notification;
+import com.booking.system.notification.dto.NotificationResponse;
+import com.booking.system.notification.entity.Notification;
 import com.booking.system.entity.User;
-import com.booking.system.enums.NotificationPriority;
-import com.booking.system.enums.NotificationType;
-import com.booking.system.repository.NotificationRepository;
+import com.booking.system.notification.enums.NotificationPriority;
+import com.booking.system.notification.enums.NotificationType;
+import com.booking.system.notification.repository.NotificationRepository;
 import com.booking.system.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;

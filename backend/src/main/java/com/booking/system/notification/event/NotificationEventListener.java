@@ -1,14 +1,14 @@
-package com.booking.system.event;
+package com.booking.system.notification.event;
 
-import com.booking.system.dto.NotificationResponse;
-import com.booking.system.entity.PushSubscription;
+import com.booking.system.notification.dto.NotificationResponse;
+import com.booking.system.notification.entity.PushSubscription;
 import com.booking.system.entity.User;
-import com.booking.system.enums.NotificationType;
+import com.booking.system.notification.enums.NotificationType;
 import com.booking.system.repository.UserRepository;
-import com.booking.system.service.EmailService;
-import com.booking.system.service.NotificationService;
-import com.booking.system.service.PushService;
-import com.booking.system.service.PushSubscriptionService;
+import com.booking.system.notification.service.EmailService;
+import com.booking.system.notification.service.NotificationService;
+import com.booking.system.notification.service.PushService;
+import com.booking.system.notification.service.PushSubscriptionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;

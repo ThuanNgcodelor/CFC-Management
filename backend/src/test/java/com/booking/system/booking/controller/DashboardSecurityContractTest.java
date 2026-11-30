@@ -1,12 +1,12 @@
-package com.booking.system.controller;
+package com.booking.system.booking.controller;
 
 import com.booking.system.config.SecurityConfig;
 import com.booking.system.entity.User;
 import com.booking.system.enums.RoleEnum;
 import com.booking.system.enums.UserStatus;
 import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtAuthFilter;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.auth.security.JwtAuthFilter;
+import com.booking.system.auth.security.JwtUtils;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-class DashboardSecurityContractTest {
+public class DashboardSecurityContractTest {
 
     private AnnotationConfigWebApplicationContext context;
     private MockMvc mockMvc;
@@ -114,7 +114,7 @@ class DashboardSecurityContractTest {
     @Configuration
     @EnableWebMvc
     @Import(SecurityConfig.class)
-    static class TestWebConfig {
+    public static class TestWebConfig {
 
         @Bean
         JwtUtils jwtUtils() {

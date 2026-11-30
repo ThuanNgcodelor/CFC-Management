@@ -1,11 +1,11 @@
-package com.booking.system.controller;
+package com.booking.system.booking.controller;
 
-import com.booking.system.dto.AdminDashboardStats;
+import com.booking.system.booking.dto.AdminDashboardStats;
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.dto.ClientDashboardStats;
+import com.booking.system.booking.dto.ClientDashboardStats;
 import com.booking.system.entity.User;
 import com.booking.system.enums.RoleEnum;
-import com.booking.system.service.DashboardService;
+import com.booking.system.booking.service.DashboardService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;

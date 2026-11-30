@@ -1,4 +1,4 @@
-package com.booking.system.service;
+package com.booking.system.auth.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.core.RedisTemplate;

@@ -1,10 +1,10 @@
-package com.booking.system.controller;
+package com.booking.system.booking.controller;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.entity.Room;
-import com.booking.system.entity.Vehicle;
-import com.booking.system.repository.RoomRepository;
-import com.booking.system.repository.VehicleRepository;
+import com.booking.system.booking.entity.Room;
+import com.booking.system.booking.entity.Vehicle;
+import com.booking.system.booking.repository.RoomRepository;
+import com.booking.system.booking.repository.VehicleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

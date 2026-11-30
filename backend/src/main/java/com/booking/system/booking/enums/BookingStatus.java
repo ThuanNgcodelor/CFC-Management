@@ -1,4 +1,4 @@
-package com.booking.system.enums;
+package com.booking.system.booking.enums;
 
 public enum BookingStatus {
     DRAFT,

@@ -1,4 +1,4 @@
-package com.booking.system.security;
+package com.booking.system.auth.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

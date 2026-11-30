@@ -1,8 +1,8 @@
-package com.booking.system.dto;
+package com.booking.system.booking.dto;
 
-import com.booking.system.entity.ApprovalStep;
+import com.booking.system.booking.entity.ApprovalStep;
 import com.booking.system.entity.User;
-import com.booking.system.enums.ApprovalStatus;
+import com.booking.system.booking.enums.ApprovalStatus;
 import com.booking.system.enums.RoleEnum;
 import lombok.Builder;
 import lombok.Getter;

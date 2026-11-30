@@ -1,6 +1,6 @@
-package com.booking.system.repository;
+package com.booking.system.notification.repository;
 
-import com.booking.system.entity.Notification;
+import com.booking.system.notification.entity.Notification;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,7 +21,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Stri
 
     Optional<Notification> findByIdAndRecipientId(String id, String recipientId);
 
-    boolean existsByRecipientIdAndTypeAndSourceTypeAndSourceId(String recipientId, com.booking.system.enums.NotificationType type, String sourceType, String sourceId);
+    boolean existsByRecipientIdAndTypeAndSourceTypeAndSourceId(String recipientId, com.booking.system.notification.enums.NotificationType type, String sourceType, String sourceId);
 
     @Query("SELECT n FROM Notification n WHERE n.recipient.id = :recipientId AND n.isRead = false AND n.createdAt > :since ORDER BY n.createdAt DESC")
     List<Notification> findUnreadSince(@Param("recipientId") String recipientId, @Param("since") LocalDateTime since);

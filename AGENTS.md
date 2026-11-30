@@ -148,7 +148,7 @@ HR has more than the two modules detailed below. Other running modules (read the
 | Import baseline | `HrBaselineWorkbookParser`, `HrBaselineImportPersistence` | |
 | Xuất Excel | `HrExcelExportService` | |
 
-Backend root: `backend/src/main/java/com/booking/system/hr/` (`api/`, `api/dto/`, `service/`, `importer/`, `entity/`, `repository/`). Frontend: `frontend/src/` (`api/`, `components/{admin,hr,ui}/`, `contexts/`, `hooks/`, `layouts/`, `pages/{admin,hr}/`, `styles/`, `utils/`). Entities extend `HrBaseEntity` (has `rowVersion`).
+Legacy feature packages (since 2026-11-30): `auth/` (login, JWT, OTP), `notification/` (in-app, push, email), `booking/` (room/car booking, approval, resources, dashboard); account/user classes still live in the old layer packages. Backend root: `backend/src/main/java/com/booking/system/hr/` (`api/`, `api/dto/`, `service/`, `importer/`, `entity/`, `repository/`). Frontend: `frontend/src/` (`api/`, `components/{admin,hr,ui}/`, `contexts/`, `hooks/`, `layouts/`, `pages/{admin,hr}/`, `styles/`, `utils/`). Entities extend `HrBaseEntity` (has `rowVersion`).
 
 ## 10. Production Attendance And Night Rewards (detailed domain)
 

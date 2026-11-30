@@ -1,4 +1,4 @@
-package com.booking.system.service;
+package com.booking.system.auth.service;
 
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +9,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import com.booking.system.notification.service.EmailTemplateService;
 
 @Service
 @RequiredArgsConstructor

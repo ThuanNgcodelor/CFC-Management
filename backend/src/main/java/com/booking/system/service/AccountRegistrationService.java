@@ -2,11 +2,11 @@ package com.booking.system.service;
 
 import com.booking.system.dto.AccountRegistrationResponse;
 import com.booking.system.entity.User;
-import com.booking.system.enums.NotificationPriority;
-import com.booking.system.enums.NotificationType;
+import com.booking.system.notification.enums.NotificationPriority;
+import com.booking.system.notification.enums.NotificationType;
 import com.booking.system.enums.RoleEnum;
 import com.booking.system.enums.UserStatus;
-import com.booking.system.event.NotificationEvent;
+import com.booking.system.notification.event.NotificationEvent;
 import com.booking.system.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;

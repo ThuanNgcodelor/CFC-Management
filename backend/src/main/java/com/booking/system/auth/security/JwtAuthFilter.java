@@ -1,4 +1,4 @@
-package com.booking.system.security;
+package com.booking.system.auth.security;
 
 import com.booking.system.entity.User;
 import com.booking.system.enums.UserStatus;

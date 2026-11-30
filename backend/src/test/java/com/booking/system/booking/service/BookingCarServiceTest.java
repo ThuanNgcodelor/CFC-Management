@@ -1,15 +1,15 @@
-package com.booking.system.service;
+package com.booking.system.booking.service;
 
-import com.booking.system.dto.BookingCarRequest;
-import com.booking.system.dto.CancelRequest;
-import com.booking.system.entity.BookingCar;
+import com.booking.system.booking.dto.BookingCarRequest;
+import com.booking.system.booking.dto.CancelRequest;
+import com.booking.system.booking.entity.BookingCar;
 import com.booking.system.entity.User;
-import com.booking.system.entity.Vehicle;
+import com.booking.system.booking.entity.Vehicle;
 import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.BookingStatus;
-import com.booking.system.repository.BookingCarRepository;
+import com.booking.system.booking.enums.BookingStatus;
+import com.booking.system.booking.repository.BookingCarRepository;
 import com.booking.system.repository.UserRepository;
-import com.booking.system.repository.VehicleRepository;
+import com.booking.system.booking.repository.VehicleRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;

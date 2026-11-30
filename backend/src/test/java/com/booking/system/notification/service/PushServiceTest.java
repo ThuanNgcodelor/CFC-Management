@@ -1,6 +1,6 @@
-package com.booking.system.service;
+package com.booking.system.notification.service;
 
-import com.booking.system.entity.PushSubscription;
+import com.booking.system.notification.entity.PushSubscription;
 import nl.martijndwars.webpush.Encoding;
 import nl.martijndwars.webpush.Notification;
 import org.apache.http.HttpResponse;

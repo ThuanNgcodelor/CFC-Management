@@ -1,9 +1,9 @@
-package com.booking.system.controller;
+package com.booking.system.booking.controller;
 
-import com.booking.system.dto.ClientDashboardStats;
+import com.booking.system.booking.dto.ClientDashboardStats;
 import com.booking.system.entity.User;
 import com.booking.system.enums.RoleEnum;
-import com.booking.system.service.DashboardService;
+import com.booking.system.booking.service.DashboardService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

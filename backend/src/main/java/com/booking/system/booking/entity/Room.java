@@ -1,6 +1,6 @@
-package com.booking.system.entity;
+package com.booking.system.booking.entity;
 
-import com.booking.system.enums.RoomStatus;
+import com.booking.system.booking.enums.RoomStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

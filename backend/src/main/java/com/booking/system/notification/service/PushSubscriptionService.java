@@ -1,10 +1,10 @@
-package com.booking.system.service;
+package com.booking.system.notification.service;
 
-import com.booking.system.dto.PushSubscriptionRequest;
-import com.booking.system.dto.PushSubscriptionResponse;
-import com.booking.system.entity.PushSubscription;
+import com.booking.system.notification.dto.PushSubscriptionRequest;
+import com.booking.system.notification.dto.PushSubscriptionResponse;
+import com.booking.system.notification.entity.PushSubscription;
 import com.booking.system.entity.User;
-import com.booking.system.repository.PushSubscriptionRepository;
+import com.booking.system.notification.repository.PushSubscriptionRepository;
 import com.booking.system.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -1,7 +1,7 @@
-package com.booking.system.repository;
+package com.booking.system.booking.repository;
 
-import com.booking.system.entity.BookingRoom;
-import com.booking.system.enums.BookingStatus;
+import com.booking.system.booking.entity.BookingRoom;
+import com.booking.system.booking.enums.BookingStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -36,10 +36,10 @@ public interface BookingRoomRepository extends JpaRepository<BookingRoom, String
             @Param("roomId") String roomId,
             @Param("status") BookingStatus status);
 
-    long countByStatus(com.booking.system.enums.BookingStatus status);
+    long countByStatus(com.booking.system.booking.enums.BookingStatus status);
 
     java.util.List<BookingRoom> findByStatusAndStartTimeBetweenOrderByStartTimeAsc(
-            com.booking.system.enums.BookingStatus status, 
+            com.booking.system.booking.enums.BookingStatus status, 
             LocalDateTime start, 
             LocalDateTime end);
 

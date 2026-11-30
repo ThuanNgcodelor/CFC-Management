@@ -5,7 +5,7 @@ import com.booking.system.dto.AdminResetPasswordRequest;
 import com.booking.system.dto.AdminUpdateUserRequest;
 import com.booking.system.dto.AdminUserResponse;
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.dto.AuthResponse;
+import com.booking.system.auth.dto.AuthResponse;
 import com.booking.system.dto.ChangePasswordRequest;
 import com.booking.system.dto.UpdateAvatarRequest;
 import com.booking.system.entity.Department;

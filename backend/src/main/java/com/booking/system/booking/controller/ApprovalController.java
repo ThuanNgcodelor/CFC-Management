@@ -1,10 +1,10 @@
-package com.booking.system.controller;
+package com.booking.system.booking.controller;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.dto.ApprovalRequest;
-import com.booking.system.dto.ApprovalStepResponse;
+import com.booking.system.booking.dto.ApprovalRequest;
+import com.booking.system.booking.dto.ApprovalStepResponse;
 import com.booking.system.entity.User;
-import com.booking.system.service.ApprovalService;
+import com.booking.system.booking.service.ApprovalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -19,8 +19,8 @@ import java.time.LocalDateTime;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.format.annotation.DateTimeFormat;
-import com.booking.system.dto.ApprovalHistoryResponse;
-import com.booking.system.enums.BookingStatus;
+import com.booking.system.booking.dto.ApprovalHistoryResponse;
+import com.booking.system.booking.enums.BookingStatus;
 
 @RestController
 @RequestMapping("/api/v1/approvals")

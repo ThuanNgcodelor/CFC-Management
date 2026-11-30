@@ -5,7 +5,7 @@ import com.booking.system.enums.UserStatus;
 import com.booking.system.enums.RoleEnum;
 import com.booking.system.hr.service.HrOcrSocketPolicy;
 import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.auth.security.JwtUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;

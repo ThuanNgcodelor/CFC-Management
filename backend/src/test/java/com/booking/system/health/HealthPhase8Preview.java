@@ -5,7 +5,7 @@ import com.booking.system.health.service.HealthPersonalAccessService;
 import com.booking.system.entity.User;
 import com.booking.system.enums.*;
 import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.auth.security.JwtUtils;
 import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;

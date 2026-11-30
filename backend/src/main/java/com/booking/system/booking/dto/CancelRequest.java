@@ -1,4 +1,4 @@
-package com.booking.system.dto;
+package com.booking.system.booking.dto;
 
 import lombok.Data;
 

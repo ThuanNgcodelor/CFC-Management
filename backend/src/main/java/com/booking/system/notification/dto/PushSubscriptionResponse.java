@@ -1,6 +1,6 @@
-package com.booking.system.dto;
+package com.booking.system.notification.dto;
 
-import com.booking.system.entity.PushSubscription;
+import com.booking.system.notification.entity.PushSubscription;
 import lombok.Builder;
 import lombok.Getter;
 
