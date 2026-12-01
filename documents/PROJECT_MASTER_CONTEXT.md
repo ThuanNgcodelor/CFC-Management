@@ -246,7 +246,7 @@ Phase 3 bổ sung tab Lịch sử trong hồ sơ: biến động theo nhân sự
 
 ### 4.7 Gửi tài khoản Sổ sức khỏe (heal.cfc.io.vn)
 
-`HrHealthPortalImportService`/`HrHealthPortalWorkbookParser` đọc file Excel danh sách tài khoản đã được tạo sẵn ở hệ thống ngoài `heal.cfc.io.vn` (mã nhân viên, tên đăng nhập, PIN tạm, địa chỉ web); CFCBase chỉ khớp theo mã nhân viên để lấy email (`HrEmployeeContact.workEmail`, dự phòng `personalEmail`) và gửi email thông báo (`EmailService.sendHealthPortalAccountEmail`) — không gọi API hay tạo/đồng bộ tài khoản sang hệ thống đó. Một API duy nhất `/api/v1/hr/health-portal/import?dryRun=` gọi hai lần: xem trước (không gửi, không lưu) rồi xác nhận (gửi email, chặn gửi trùng file bằng SHA256). PIN chỉ tồn tại trong bộ nhớ lúc xử lý request; bảng `hr_health_portal_batches`/`hr_health_portal_rows` (V44) không có cột PIN.
+`HrHealthPortalImportService`/`HrHealthPortalWorkbookParser` đọc file Excel danh sách tài khoản đã được tạo sẵn ở hệ thống ngoài `heal.cfc.io.vn` (ứng dụng `suc-khoe-cfc`, tạo tài khoản hàng loạt ngay trong app đó rồi xuất file PIN tạm — xem một lần, tối đa 400 người/lượt; mã nhân viên, tên đăng nhập, PIN tạm, địa chỉ web, có thể kèm cột **Email** tùy chọn); CFCBase chỉ gửi email thông báo (`EmailService.sendHealthPortalAccountEmail`) — không gọi API hay tạo/đồng bộ tài khoản sang hệ thống đó. Nguồn email: ưu tiên cột Email trong chính file; nếu dòng không có mới tra `HrEmployeeContact.workEmail`/`personalEmail` theo mã nhân viên như dự phòng. Một API duy nhất `/api/v1/hr/health-portal/import?dryRun=&rowNumbers=` gọi hai lần: xem trước (không gửi, không lưu; mỗi dòng kèm `previouslySentAt` nếu mã NV đã từng được gửi thành công ở batch trước) rồi xác nhận — HR tick chọn từng dòng muốn gửi (`rowNumbers`; mặc định tick dòng khớp và CHƯA từng gửi, bỏ tick sẵn dòng đã gửi để tránh gửi trùng khi tải lại file đã sửa), dòng khớp nhưng không chọn lưu `emailStatus=SKIPPED`. Chặn gửi trùng file y nguyên bằng SHA256. PIN chỉ tồn tại trong bộ nhớ lúc xử lý request; bảng `hr_health_portal_batches`/`hr_health_portal_rows` (V44, mở rộng `email_status` ở V45) không có cột PIN.
 
 ## 5. Attendance hiện hành trong CFCBase
 
@@ -414,6 +414,7 @@ V22–V27 bổ sung tối ưu phân trang, override công ngày, snapshot PDF pa
 | V42 | `plt_files`, `plt_notification_outbox` và 13 bảng `ofc_*` của Office; chỉ thêm bảng |
 | V43 | Java: đổi `notifications.type` từ MySQL ENUM sang VARCHAR(64), giữ nguyên dữ liệu |
 | V44 | `hr_health_portal_batches`, `hr_health_portal_rows` cho luồng gửi tài khoản Sổ sức khỏe; không có cột PIN |
+| V45 | Mở rộng CHECK `email_status` của `hr_health_portal_rows` thêm `SKIPPED` (chọn từng dòng để gửi) |
 
 Flyway cấu hình `baseline-on-migrate` mặc định false, `clean-disabled=true`, `out-of-order=false`. Database legacy chỉ được baseline sau backup đã kiểm tra; không chạy `clean` trên dữ liệu thật.
 

@@ -22,7 +22,8 @@ public final class HrHealthPortalDtos {
             String webUrl,
             HrHealthPortalMatchStatus matchStatus,
             String employeeId,
-            String resolvedEmail
+            String resolvedEmail,
+            LocalDateTime previouslySentAt
     ) {
         @Override
         public String toString() {

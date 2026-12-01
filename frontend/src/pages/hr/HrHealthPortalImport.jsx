@@ -36,6 +36,7 @@ const EMAIL_STATUS = {
   SENT: { label: 'Đã gửi', badgeStatus: 'VALID' },
   FAILED: { label: 'Gửi thất bại', badgeStatus: 'FAILED' },
   PENDING: { label: 'Không gửi', badgeStatus: 'PENDING' },
+  SKIPPED: { label: 'Đã bỏ qua', badgeStatus: 'PENDING' },
 };
 
 function PortalStatusBadge({ status, type = 'match' }) {
@@ -59,7 +60,7 @@ function SummaryCard({ label, value, tone = 'gray' }) {
   );
 }
 
-function PreviewTable({ preview, page, onPageChange }) {
+function PreviewTable({ preview, page, onPageChange, selectedRows, onToggleRow }) {
   const rows = preview?.rows || EMPTY_ROWS;
   const totalPages = Math.ceil(rows.length / PREVIEW_PAGE_SIZE);
   const visibleRows = useMemo(
@@ -69,19 +70,29 @@ function PreviewTable({ preview, page, onPageChange }) {
   return (
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
-        <table className="w-full min-w-[1320px] text-left text-sm">
+        <table className="w-full min-w-[1420px] text-left text-sm">
           <thead className="bg-gray-50 text-xs uppercase text-gray-500">
             <tr>
-              <th className="px-3 py-3">Dòng</th><th className="px-3 py-3">Mã nhân viên</th>
+              <th className="px-3 py-3">Gửi</th><th className="px-3 py-3">Dòng</th><th className="px-3 py-3">Mã nhân viên</th>
               <th className="px-3 py-3">Họ tên</th><th className="px-3 py-3">Phòng ban</th>
               <th className="px-3 py-3">Tên đăng nhập</th><th className="px-3 py-3">PIN tạm</th>
               <th className="px-3 py-3">Email nhận</th><th className="px-3 py-3">Địa chỉ Web</th>
-              <th className="px-3 py-3">Kết quả</th>
+              <th className="px-3 py-3">Kết quả</th><th className="px-3 py-3">Lần gửi trước</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100">
             {visibleRows.map((row) => (
               <tr key={`${row.rowNumber}-${row.employeeCode}`}>
+                <td className="px-3 py-3">
+                  {row.matchStatus === 'MATCHED' && (
+                    <input
+                      type="checkbox"
+                      className="h-4 w-4"
+                      checked={selectedRows.has(row.rowNumber)}
+                      onChange={() => onToggleRow(row.rowNumber)}
+                    />
+                  )}
+                </td>
                 <td className="px-3 py-3 text-gray-500">{row.rowNumber}</td>
                 <td className="px-3 py-3 font-semibold text-gray-900">{nonEmpty(row.employeeCode)}</td>
                 <td className="px-3 py-3">{nonEmpty(row.fullName)}</td>
@@ -91,6 +102,9 @@ function PreviewTable({ preview, page, onPageChange }) {
                 <td className="px-3 py-3">{nonEmpty(row.resolvedEmail)}</td>
                 <td className="max-w-56 break-all px-3 py-3">{nonEmpty(row.webUrl)}</td>
                 <td className="px-3 py-3"><PortalStatusBadge status={row.matchStatus} /></td>
+                <td className="px-3 py-3 text-xs text-gray-500">
+                  {row.previouslySentAt ? formatHrDateTime(row.previouslySentAt) : '—'}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -101,7 +115,10 @@ function PreviewTable({ preview, page, onPageChange }) {
   );
 }
 
-function PreviewSection({ file, previewQuery, previewPage, setPreviewPage, confirming, onConfirm }) {
+function PreviewSection({
+  file, previewQuery, previewPage, setPreviewPage, confirming, onConfirm,
+  selectedRows, onToggleRow, onSelectAll, onSelectNone,
+}) {
   if (!file) {
     return <HrEmpty title="Chưa chọn file Excel" description="Chọn file .xlsx để hệ thống đối chiếu mã nhân viên và email trước khi gửi." />;
   }
@@ -110,6 +127,7 @@ function PreviewSection({ file, previewQuery, previewPage, setPreviewPage, confi
     return <HrError message={apiErrorMessage(previewQuery.error, 'Không thể đọc file Sổ sức khỏe.')} onRetry={previewQuery.refetch} />;
   }
   const preview = previewQuery.data;
+  const alreadySentCount = preview.rows.filter((row) => row.matchStatus === 'MATCHED' && row.previouslySentAt).length;
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
@@ -119,14 +137,23 @@ function PreviewSection({ file, previewQuery, previewPage, setPreviewPage, confi
         <SummaryCard label="Chưa có email" value={preview.noEmailCount} tone="amber" />
         <SummaryCard label="Trùng trong file" value={preview.duplicateCount} tone="amber" />
       </div>
-      <PreviewTable preview={preview} page={previewPage} onPageChange={setPreviewPage} />
+      {alreadySentCount > 0 && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {alreadySentCount} người đã từng nhận email này ở lần gửi trước — mặc định bỏ chọn để tránh gửi trùng. Tick lại nếu bạn muốn gửi lại (ví dụ PIN đã đổi).
+        </div>
+      )}
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <button type="button" className="font-medium text-[var(--cfc-emerald-dark)] underline" onClick={onSelectAll}>Chọn tất cả dòng khớp</button>
+        <button type="button" className="font-medium text-gray-500 underline" onClick={onSelectNone}>Bỏ chọn tất cả</button>
+      </div>
+      <PreviewTable preview={preview} page={previewPage} onPageChange={setPreviewPage} selectedRows={selectedRows} onToggleRow={onToggleRow} />
       <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center">
         <p className="text-sm text-emerald-900">
-          Chỉ các dòng “Đã khớp” mới được gửi. File sẽ được kiểm tra lại khi xác nhận.
+          Chỉ các dòng “Đã khớp” và đang được tick mới được gửi. File sẽ được kiểm tra lại khi xác nhận.
         </p>
-        <Button type="button" disabled={confirming || !preview.matchedCount} onClick={onConfirm}>
+        <Button type="button" disabled={confirming || selectedRows.size === 0} onClick={onConfirm}>
           <MailCheck className="h-4 w-4" />
-          {confirming ? 'Đang gửi email...' : `Gửi email cho ${preview.matchedCount || 0} người`}
+          {confirming ? 'Đang gửi email...' : `Gửi email cho ${selectedRows.size} người`}
         </Button>
       </div>
     </div>
@@ -230,6 +257,7 @@ function HealthPortalWorkspace() {
   const queryClient = useQueryClient();
   const [selection, setSelection] = useState(null);
   const [previewPage, setPreviewPage] = useState(0);
+  const [selectedRows, setSelectedRows] = useState(() => new Set());
   const { values, setValues } = useHrListState(LIST_DEFAULTS);
   const setBatchPage = useCallback(
     (page) => setValues({ page, batchId: '', rowPage: 0 }, { resetPage: false }),
@@ -258,12 +286,33 @@ function HealthPortalWorkspace() {
     refetchOnReconnect: false,
     queryFn: ({ signal }) => hrHealthPortalApi.preview(selection.file, { signal }),
   });
+  useEffect(() => {
+    const preview = previewQuery.data;
+    if (!preview) { setSelectedRows(new Set()); return; }
+    setSelectedRows(new Set(
+      preview.rows.filter((row) => row.matchStatus === 'MATCHED' && !row.previouslySentAt).map((row) => row.rowNumber),
+    ));
+  }, [previewQuery.data]);
+  const toggleRow = useCallback((rowNumber) => {
+    setSelectedRows((previous) => {
+      const next = new Set(previous);
+      if (next.has(rowNumber)) next.delete(rowNumber); else next.add(rowNumber);
+      return next;
+    });
+  }, []);
+  const selectAllMatched = useCallback(() => {
+    const preview = previewQuery.data;
+    if (!preview) return;
+    setSelectedRows(new Set(preview.rows.filter((row) => row.matchStatus === 'MATCHED').map((row) => row.rowNumber)));
+  }, [previewQuery.data]);
+  const selectNone = useCallback(() => setSelectedRows(new Set()), []);
   const confirmMutation = useMutation({
-    mutationFn: (file) => hrHealthPortalApi.confirm(file),
+    mutationFn: ({ file, rowNumbers }) => hrHealthPortalApi.confirm(file, rowNumbers),
     onSuccess: async (result) => {
       queryClient.removeQueries({ queryKey: ['hr-health-portal', 'preview'] });
       setSelection(null);
       setPreviewPage(0);
+      setSelectedRows(new Set());
       if (inputRef.current) inputRef.current.value = '';
       const batchId = result?.batch?.id;
       if (batchId) setValues({ page: 0, batchId, rowPage: 0 }, { resetPage: false });
@@ -312,9 +361,12 @@ function HealthPortalWorkspace() {
           PIN tạm chỉ xuất hiện trong bản xem trước để kiểm tra và không được lưu vào lịch sử. Muốn gửi lại, bạn phải tải lại file gốc.
         </div>
         <PreviewSection file={selection?.file} previewQuery={previewQuery} previewPage={previewPage} setPreviewPage={setPreviewPage}
-          confirming={confirmMutation.isPending} onConfirm={() => confirmMutation.mutate(selection.file)} />
+          confirming={confirmMutation.isPending}
+          onConfirm={() => confirmMutation.mutate({ file: selection.file, rowNumbers: Array.from(selectedRows) })}
+          selectedRows={selectedRows} onToggleRow={toggleRow} onSelectAll={selectAllMatched} onSelectNone={selectNone} />
         {confirmMutation.isError && <HrError message={apiErrorMessage(confirmMutation.error, 'Không thể gửi email thông báo tài khoản.')}
-          onRetry={confirmMutation.error?.response?.status === 409 ? undefined : () => confirmMutation.mutate(selection.file)} />}
+          onRetry={confirmMutation.error?.response?.status === 409 ? undefined
+            : () => confirmMutation.mutate({ file: selection.file, rowNumbers: Array.from(selectedRows) })} />}
       </Surface>
       <ConfirmResult result={confirmMutation.data} />
       <HistorySection batchPage={batchPage} batchesQuery={batchesQuery} selectedId={values.batchId}

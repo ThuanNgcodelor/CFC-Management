@@ -22,6 +22,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import java.io.ByteArrayOutputStream;
 import java.lang.reflect.Field;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -72,7 +73,7 @@ class HrHealthPortalImportServiceTest {
             assertThat(row.resolvedEmail()).isEqualTo("work@cfc.io.vn");
             assertThat(row.pin()).isEqualTo("405095");
         });
-        verifyNoInteractions(emailService, persistence, batchRepository, rowRepository);
+        verifyNoInteractions(emailService, persistence, batchRepository);
     }
 
     @Test
@@ -120,7 +121,7 @@ class HrHealthPortalImportServiceTest {
         when(persistence.saveConfirmed(any(), any(), any()))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        var result = service.confirm(upload(row("A123", "Nguyễn Văn An", "an.nv", 405095D)), manager);
+        var result = service.confirm(upload(row("A123", "Nguyễn Văn An", "an.nv", 405095D)), null, manager);
 
         verify(emailService).sendHealthPortalAccountEmail(
                 eq("personal@cfc.io.vn"), eq("Nguyễn Văn An"), eq("an.nv"), eq("405095"), eq("https://heal.cfc.io.vn"));
@@ -136,10 +137,53 @@ class HrHealthPortalImportServiceTest {
     }
 
     @Test
+    void confirmOnlySendsEmailToSelectedRowsAndSkipsTheRest() throws Exception {
+        HrEmployee first = employee("A123", "Nguyễn Văn An");
+        HrEmployee second = employee("B456", "Trần Thị Bình");
+        when(employeeRepository.findAllByEmployeeCodeIn(any())).thenReturn(List.of(first, second));
+        when(contactRepository.findAllByEmployeeIdIn(any())).thenReturn(List.of(
+                contact(first, "an@cfc.io.vn", null), contact(second, "binh@cfc.io.vn", null)));
+        when(emailService.sendHealthPortalAccountEmail(anyString(), anyString(), anyString(), anyString(), anyString()))
+                .thenReturn(CompletableFuture.completedFuture(true));
+        when(persistence.saveConfirmed(any(), any(), any()))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        var result = service.confirm(
+                upload(row("A123", "Nguyễn Văn An", "an.nv", 1D), row("B456", "Trần Thị Bình", "binh.tt", 2D)),
+                Set.of(2),
+                manager);
+
+        verify(emailService).sendHealthPortalAccountEmail(
+                eq("an@cfc.io.vn"), anyString(), anyString(), anyString(), anyString());
+        assertThat(result.rows()).hasSize(2);
+        assertThat(result.rows().stream().filter(row -> row.rowNumber() == 2).findFirst().orElseThrow().emailStatus().name())
+                .isEqualTo("SENT");
+        assertThat(result.rows().stream().filter(row -> row.rowNumber() == 3).findFirst().orElseThrow().emailStatus().name())
+                .isEqualTo("SKIPPED");
+    }
+
+    @Test
+    void previewFlagsRowsAlreadySentInAnEarlierBatch() throws Exception {
+        HrEmployee record = employee("A123", "Nguyễn Văn An");
+        when(employeeRepository.findAllByEmployeeCodeIn(any())).thenReturn(List.of(record));
+        when(contactRepository.findAllByEmployeeIdIn(any())).thenReturn(List.of(contact(record, "an@cfc.io.vn", null)));
+        var sentAt = java.time.LocalDateTime.of(2026, 11, 20, 9, 0);
+        HrHealthPortalImportRow previouslySent = new HrHealthPortalImportRow();
+        previouslySent.setEmployeeCode("A123");
+        previouslySent.setSentAt(sentAt);
+        when(rowRepository.findByEmployeeCodeInAndEmailStatus(any(), any())).thenReturn(List.of(previouslySent));
+
+        var preview = service.preview(upload(row("A123", "Nguyễn Văn An", "an.nv", 1D)), manager);
+
+        assertThat(preview.rows()).singleElement()
+                .satisfies(row -> assertThat(row.previouslySentAt()).isEqualTo(sentAt));
+    }
+
+    @Test
     void confirmRejectsAFileThatWasAlreadySentWithoutSendingAnyEmail() throws Exception {
         when(batchRepository.existsByFileSha256(anyString())).thenReturn(true);
 
-        assertThatThrownBy(() -> service.confirm(upload(row("A123", "Nguyễn Văn An", "an.nv", 1D)), manager))
+        assertThatThrownBy(() -> service.confirm(upload(row("A123", "Nguyễn Văn An", "an.nv", 1D)), null, manager))
                 .isInstanceOf(HrApiException.class)
                 .hasMessageContaining("trước đó");
 
