@@ -20,6 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/v1/hr/health-portal")
@@ -33,12 +35,14 @@ public class HrHealthPortalController {
     public ResponseEntity<ApiResponse<Object>> importAccounts(
             @AuthenticationPrincipal User principal,
             @RequestPart("file") MultipartFile file,
-            @RequestParam boolean dryRun
+            @RequestParam boolean dryRun,
+            @RequestParam(required = false) List<Integer> rowNumbers
     ) throws IOException {
         HrImportActor actor = actorResolver.fromPrincipal(principal);
+        Set<Integer> selectedRowNumbers = rowNumbers == null ? null : Set.copyOf(rowNumbers);
         Object result = dryRun
                 ? importService.preview(file, actor)
-                : importService.confirm(file, actor);
+                : importService.confirm(file, selectedRowNumbers, actor);
         String message = dryRun
                 ? "Đã đọc file tài khoản Sổ sức khỏe, vui lòng kiểm tra bản xem trước"
                 : "Đã hoàn tất gửi email tài khoản Sổ sức khỏe";

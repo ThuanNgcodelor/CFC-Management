@@ -12,20 +12,25 @@ function pageParams(params, defaultSize, maxSize) {
   };
 }
 
-async function importWorkbook(file, dryRun, options = {}) {
+async function importWorkbook(file, dryRun, rowNumbers, options = {}) {
   const form = new FormData();
   form.append('file', file);
+  const params = { dryRun };
+  if (Array.isArray(rowNumbers)) {
+    params.rowNumbers = rowNumbers;
+  }
   const response = await baseApi.post('/hr/health-portal/import', form, {
-    params: { dryRun },
+    params,
+    paramsSerializer: { indexes: null },
     signal: options.signal,
   });
   return unwrapApiData(response);
 }
 
 export const hrHealthPortalApi = {
-  preview: (file, options = {}) => importWorkbook(file, true, options),
+  preview: (file, options = {}) => importWorkbook(file, true, null, options),
 
-  confirm: (file, options = {}) => importWorkbook(file, false, options),
+  confirm: (file, rowNumbers, options = {}) => importWorkbook(file, false, rowNumbers, options),
 
   getBatches: async (params = {}, options = {}) => {
     const response = await baseApi.get('/hr/health-portal/batches', {

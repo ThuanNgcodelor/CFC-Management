@@ -67,7 +67,9 @@ public class HrHealthPortalImportService {
         return previewResponse(source.fileName(), resolved);
     }
 
-    public HrHealthPortalDtos.ConfirmResponse confirm(MultipartFile file, HrImportActor actor) throws IOException {
+    public HrHealthPortalDtos.ConfirmResponse confirm(
+            MultipartFile file, Set<Integer> selectedRowNumbers, HrImportActor actor
+    ) throws IOException {
         requireManager(actor);
         SourceFile source = readSource(file);
         List<ParsedRow> parsedRows = parser.parse(source.bytes());
@@ -75,9 +77,12 @@ public class HrHealthPortalImportService {
         rejectPreviouslySent(fileSha256);
 
         ResolvedImport resolved = resolve(parsedRows);
-        Map<Integer, CompletableFuture<Boolean>> deliveries = startDeliveries(resolved.rows());
+        Map<Integer, CompletableFuture<Boolean>> deliveries = startDeliveries(resolved.rows(), selectedRowNumbers);
         List<HrHealthPortalImportRow> rows = resolved.rows().stream()
-                .map(row -> importRow(row, deliveries.get(row.parsed().rowNumber())))
+                .map(row -> importRow(
+                        row,
+                        deliveries.get(row.parsed().rowNumber()),
+                        selectedRowNumbers == null || selectedRowNumbers.contains(row.parsed().rowNumber())))
                 .toList();
         HrHealthPortalImportBatch batch = batch(source, fileSha256, rows, actor);
 
@@ -125,11 +130,24 @@ public class HrHealthPortalImportService {
         Set<String> employeeCodes = occurrences.keySet();
         Map<String, HrEmployee> employees = employeesByCode(employeeCodes);
         Map<String, HrEmployeeContact> contacts = contactsByEmployeeId(employees.values());
+        Map<String, LocalDateTime> lastSentAt = lastSentAtByCode(employeeCodes);
 
         List<ResolvedRow> rows = parsedRows.stream()
-                .map(row -> resolveRow(row, occurrences, employees, contacts))
+                .map(row -> resolveRow(row, occurrences, employees, contacts, lastSentAt))
                 .toList();
         return new ResolvedImport(rows);
+    }
+
+    private Map<String, LocalDateTime> lastSentAtByCode(Set<String> employeeCodes) {
+        if (employeeCodes.isEmpty()) {
+            return Map.of();
+        }
+        return rowRepository.findByEmployeeCodeInAndEmailStatus(employeeCodes, HrHealthPortalEmailStatus.SENT)
+                .stream()
+                .collect(Collectors.toMap(
+                        row -> normalizeCode(row.getEmployeeCode()),
+                        HrHealthPortalImportRow::getSentAt,
+                        (first, second) -> first.isAfter(second) ? first : second));
     }
 
     private Map<String, HrEmployee> employeesByCode(Set<String> employeeCodes) {
@@ -157,29 +175,34 @@ public class HrHealthPortalImportService {
             ParsedRow row,
             Map<String, Long> occurrences,
             Map<String, HrEmployee> employees,
-            Map<String, HrEmployeeContact> contacts
+            Map<String, HrEmployeeContact> contacts,
+            Map<String, LocalDateTime> lastSentAt
     ) {
         HrEmployee employee = employees.get(normalizeCode(row.employeeCode()));
+        LocalDateTime previouslySentAt = lastSentAt.get(normalizeCode(row.employeeCode()));
         if (row.employeeCode() != null && occurrences.getOrDefault(row.employeeCode(), 0L) > 1) {
-            return new ResolvedRow(row, HrHealthPortalMatchStatus.DUPLICATE_IN_FILE, employee, null);
+            return new ResolvedRow(row, HrHealthPortalMatchStatus.DUPLICATE_IN_FILE, employee, null, previouslySentAt);
         }
         String email = clean(row.email());
         if (email == null && employee != null) {
             email = preferredEmail(contacts.get(employee.getId()));
         }
         if (email != null) {
-            return new ResolvedRow(row, HrHealthPortalMatchStatus.MATCHED, employee, email);
+            return new ResolvedRow(row, HrHealthPortalMatchStatus.MATCHED, employee, email, previouslySentAt);
         }
         if (employee == null) {
-            return new ResolvedRow(row, HrHealthPortalMatchStatus.EMPLOYEE_NOT_FOUND, null, null);
+            return new ResolvedRow(row, HrHealthPortalMatchStatus.EMPLOYEE_NOT_FOUND, null, null, previouslySentAt);
         }
-        return new ResolvedRow(row, HrHealthPortalMatchStatus.NO_EMAIL, employee, null);
+        return new ResolvedRow(row, HrHealthPortalMatchStatus.NO_EMAIL, employee, null, previouslySentAt);
     }
 
-    private Map<Integer, CompletableFuture<Boolean>> startDeliveries(List<ResolvedRow> rows) {
+    private Map<Integer, CompletableFuture<Boolean>> startDeliveries(
+            List<ResolvedRow> rows, Set<Integer> selectedRowNumbers
+    ) {
         Map<Integer, CompletableFuture<Boolean>> deliveries = new HashMap<>();
         rows.stream()
                 .filter(row -> row.matchStatus() == HrHealthPortalMatchStatus.MATCHED)
+                .filter(row -> selectedRowNumbers == null || selectedRowNumbers.contains(row.parsed().rowNumber()))
                 .forEach(row -> deliveries.put(row.parsed().rowNumber(), startDelivery(row)));
         return deliveries;
     }
@@ -199,7 +222,8 @@ public class HrHealthPortalImportService {
 
     private HrHealthPortalImportRow importRow(
             ResolvedRow resolved,
-            CompletableFuture<Boolean> delivery
+            CompletableFuture<Boolean> delivery,
+            boolean selected
     ) {
         ParsedRow parsed = resolved.parsed();
         HrHealthPortalImportRow row = new HrHealthPortalImportRow();
@@ -212,13 +236,17 @@ public class HrHealthPortalImportService {
         row.setMatchStatus(resolved.matchStatus());
         row.setEmployee(resolved.employee());
         row.setResolvedEmail(resolved.email());
-        applyDeliveryResult(row, delivery);
+        applyDeliveryResult(row, delivery, selected);
         return row;
     }
 
-    private void applyDeliveryResult(HrHealthPortalImportRow row, CompletableFuture<Boolean> delivery) {
+    private void applyDeliveryResult(HrHealthPortalImportRow row, CompletableFuture<Boolean> delivery, boolean selected) {
         if (row.getMatchStatus() != HrHealthPortalMatchStatus.MATCHED) {
             row.setEmailStatus(HrHealthPortalEmailStatus.PENDING);
+            return;
+        }
+        if (!selected) {
+            row.setEmailStatus(HrHealthPortalEmailStatus.SKIPPED);
             return;
         }
         try {
@@ -271,7 +299,8 @@ public class HrHealthPortalImportService {
         ParsedRow row = resolved.parsed();
         return new HrHealthPortalDtos.PreviewRowResult(
                 row.rowNumber(), row.employeeCode(), row.fullName(), row.department(), row.username(), row.pin(),
-                row.webUrl(), resolved.matchStatus(), employeeId(resolved.employee()), resolved.email());
+                row.webUrl(), resolved.matchStatus(), employeeId(resolved.employee()), resolved.email(),
+                resolved.previouslySentAt());
     }
 
     private static HrHealthPortalDtos.BatchSummary batchSummary(HrHealthPortalImportBatch batch) {
@@ -392,7 +421,8 @@ public class HrHealthPortalImportService {
             ParsedRow parsed,
             HrHealthPortalMatchStatus matchStatus,
             HrEmployee employee,
-            String email
+            String email,
+            LocalDateTime previouslySentAt
     ) {
     }
 }
