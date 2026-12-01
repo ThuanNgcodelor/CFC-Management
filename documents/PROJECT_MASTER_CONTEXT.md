@@ -244,6 +244,10 @@ Phase 3 bổ sung tab Lịch sử trong hồ sơ: biến động theo nhân sự
 
 `HrLeaveSyncService` xuất roster active hoặc cả nhân sự đã giảm theo kỳ tháng cho Apps Script. CFCBase giữ hạn mức/phép gốc và trạng thái nhân sự; giao dịch `used_days` của ứng dụng ngoài không nằm trong module này.
 
+### 4.7 Gửi tài khoản Sổ sức khỏe (heal.cfc.io.vn)
+
+`HrHealthPortalImportService`/`HrHealthPortalWorkbookParser` đọc file Excel danh sách tài khoản đã được tạo sẵn ở hệ thống ngoài `heal.cfc.io.vn` (mã nhân viên, tên đăng nhập, PIN tạm, địa chỉ web); CFCBase chỉ khớp theo mã nhân viên để lấy email (`HrEmployeeContact.workEmail`, dự phòng `personalEmail`) và gửi email thông báo (`EmailService.sendHealthPortalAccountEmail`) — không gọi API hay tạo/đồng bộ tài khoản sang hệ thống đó. Một API duy nhất `/api/v1/hr/health-portal/import?dryRun=` gọi hai lần: xem trước (không gửi, không lưu) rồi xác nhận (gửi email, chặn gửi trùng file bằng SHA256). PIN chỉ tồn tại trong bộ nhớ lúc xử lý request; bảng `hr_health_portal_batches`/`hr_health_portal_rows` (V44) không có cột PIN.
+
 ## 5. Attendance hiện hành trong CFCBase
 
 Nguồn đối chiếu lịch sử là dự án Attendance/Apps Script ngoài checkout này; không giả định có các tài liệu đó trong repository. Luồng CFCBase được mô tả bên dưới:
@@ -331,6 +335,7 @@ Kiểm tra local 02/11/2026: 45 kiểm thử tập trung vào auth/role/migratio
 ### Import, hồ sơ, hợp đồng, OCR
 
 - `/api/v1/hr/imports`: list, baseline/workforce multipart, preview, validate, confirm, rollback.
+- `/api/v1/hr/health-portal/import?dryRun=`: xem trước/gửi email tài khoản Sổ sức khỏe (ADMIN/MANAGER); `/batches`, `/batches/{id}/rows` xem lịch sử (không có PIN).
 - `/api/v1/hr/salary-raises/imports`: list/upload, preview, validate, confirm/rollback cho ADMIN hoặc MANAGER; lịch sử theo nhân viên nằm tại `/api/v1/hr/employees/{id}/salary-history`.
 - `/api/v1/hr/salary-raises/reviews`: dashboard phân nhóm hạn rà soát; `PATCH /reviews/{employeeId}` cập nhật trạng thái/hoãn và yêu cầu ADMIN hoặc MANAGER.
 - `/api/v1/hr/employees/{id}/documents` GET/POST/batch; `/employee-documents/{id}` GET/PATCH/DELETE, `/view`, `/download`.
@@ -408,6 +413,7 @@ V22–V27 bổ sung tối ưu phân trang, override công ngày, snapshot PDF pa
 | V41 | `plt_user_app_permissions` (quyền ứng dụng) và `plt_permission_audit_events` (nhật ký phân quyền, chỉ ghi thêm); bảng mới, không sửa bảng cũ, không FK sang `users` vì DB mới do Hibernate tạo `users` sau Flyway |
 | V42 | `plt_files`, `plt_notification_outbox` và 13 bảng `ofc_*` của Office; chỉ thêm bảng |
 | V43 | Java: đổi `notifications.type` từ MySQL ENUM sang VARCHAR(64), giữ nguyên dữ liệu |
+| V44 | `hr_health_portal_batches`, `hr_health_portal_rows` cho luồng gửi tài khoản Sổ sức khỏe; không có cột PIN |
 
 Flyway cấu hình `baseline-on-migrate` mặc định false, `clean-disabled=true`, `out-of-order=false`. Database legacy chỉ được baseline sau backup đã kiểm tra; không chạy `clean` trên dữ liệu thật.
 

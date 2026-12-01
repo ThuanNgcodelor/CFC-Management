@@ -66,7 +66,7 @@ public class EmailTemplateService {
               <table role="presentation" width="100%%" border="0" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden">
                 <tr><td style="padding:24px 28px;background:#0f2f57;border-bottom:4px solid #16a34a">
                   <div style="font-size:22px;line-height:1.2;font-weight:800;color:#ffffff">CFC Base</div>
-                  <div style="margin-top:5px;font-size:12px;color:#cbd5e1">Hệ thống đặt phòng họp &amp; xe nội bộ</div>
+                  <div style="margin-top:5px;font-size:12px;color:#cbd5e1">Hệ thống điều phối nội bộ và quản trị nhân sự</div>
                 </td></tr>
                 <tr><td style="padding:30px 28px">
                   <div style="display:inline-block;padding:5px 10px;border-radius:999px;background:%s;color:%s;font-size:12px;font-weight:700">THÔNG BÁO HỆ THỐNG</div>

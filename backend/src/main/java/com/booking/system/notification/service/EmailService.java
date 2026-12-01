@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
 import java.time.format.DateTimeFormatter;
 
 import static com.booking.system.notification.service.EmailTemplateService.Detail;
@@ -133,6 +134,23 @@ public class EmailService {
                 List.of(), "Mở văn bản", url(path), null));
     }
 
+    @Async
+    public CompletableFuture<Boolean> sendHealthPortalAccountEmail(
+            String email, String fullName, String username, String pin, String webUrl) {
+        boolean sent = send(email, "Thông tin tài khoản Sổ sức khỏe", template.render(
+                "Thông tin đăng nhập Sổ sức khỏe của bạn đã sẵn sàng.",
+                "Tài khoản Sổ sức khỏe", fullName,
+                "CFC gửi bạn thông tin tài khoản đã được tạo trên hệ thống Sổ sức khỏe.", Tone.INFO,
+                List.of(
+                        new Detail("Tên đăng nhập", username),
+                        new Detail("PIN tạm", pin),
+                        new Detail("Địa chỉ truy cập", webUrl)
+                ),
+                "Mở Sổ sức khỏe", webUrl,
+                "Vui lòng đổi PIN ngay sau lần đăng nhập đầu tiên để bảo mật tài khoản."));
+        return CompletableFuture.completedFuture(sent);
+    }
+
     private String fallbackReason(String reason) {
         return reason == null || reason.isBlank() ? "Không có lý do cụ thể" : reason.trim();
     }
@@ -180,7 +198,7 @@ public class EmailService {
         return frontendUrl.replaceAll("/+$", "") + path;
     }
 
-    private void send(String to, String subject, String html) {
+    private boolean send(String to, String subject, String html) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, false, "UTF-8");
@@ -190,10 +208,12 @@ public class EmailService {
             helper.setText(html, true);
             mailSender.send(message);
             log.info("Email sent successfully to {}", to);
+            return true;
         } catch (MessagingException e) {
             log.error("Failed to prepare email for {}: {}", to, e.getMessage());
         } catch (Exception e) {
             log.error("Unexpected error while sending email to {}: {}", to, e.getMessage());
         }
+        return false;
     }
 }
