@@ -35,7 +35,8 @@ import java.util.Set;
         HrAttendanceSandboxController.class,
         HrEmployeeProfileController.class,
         HrSalaryRaiseController.class,
-        HrReportController.class
+        HrReportController.class,
+        HrHealthPortalController.class
 })
 public class HrApiExceptionHandler {
 
