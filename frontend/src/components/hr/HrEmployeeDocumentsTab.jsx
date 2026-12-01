@@ -284,7 +284,7 @@ export function HrEmployeeDocumentsTab({ employeeId, employeeName, onDocumentCou
                         <p>Hạn dùng: <span className="text-gray-700">{formatHrDate(doc.expiryDate)}</span></p>
                       )}
                       <p className="truncate text-gray-400">File: {doc.fileName} ({formatFileSize(doc.fileSizeBytes)})</p>
-                      <p className="text-[11px] text-gray-400">Tải lên: {formatHrDateTime(doc.createdAt)}</p>
+                      <p className="text-2xs text-gray-400">Tải lên: {formatHrDateTime(doc.createdAt)}</p>
                     </div>
                   </div>
 

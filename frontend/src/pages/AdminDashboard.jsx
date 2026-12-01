@@ -43,7 +43,7 @@ export default function AdminDashboard() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] flex-1">
+    <div className="w-full flex-1">
       <BookingPageHeader
         eyebrow="Điều phối hệ thống"
         title="Trung tâm điều phối"

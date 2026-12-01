@@ -11,17 +11,19 @@ Read this file before changing code in this repository. Rules are written in Eng
 
 ## 1. Active Product Scope
 
-- Since 2026-07-27, only the HR management domain is under active product development.
-- Booking room/car and Booking approval are legacy/frozen: do not start Booking Phase 6–10 or expand Booking unless the user explicitly reopens that scope.
+- Active domains: HR, and since 2026-11-30 (user decisions) Booking and Office behind per-app permissions. HR was the only active domain before that.
+- Booking room/car and approval were reopened by the user on 2026-11-30 under per-app permissions (Home launcher, `AppAccessService`). Do not add new Booking features beyond what the user asks; keep the booking invariants in section 12.
+- Office (công văn) MVP was opened by the user on 2026-11-30 (`office/`, `platform/`). Document visibility lives only in `OfficeDocumentQueries`; never add a second rule. Issued documents are immutable, workflow changes lock the document row, and mentions are explicit user ids.
+- Access model: HR access comes from `users.role`; other apps use grants in `plt_user_app_permissions` checked by `AppAccessService` on every request. Never decide access from client-sent fields, and keep ADMIN as the only role that grants permissions.
 - Do not delete legacy Booking code, tables, routes, or shared Auth/Notification/PWA infrastructure as part of HR work.
-- Canonical roadmap and system master context: `documents/PROJECT_MASTER_CONTEXT.md`. Read it first.
+- Start with `documents/PROJECT_SUMMARY.md`; the canonical detail is `documents/PROJECT_MASTER_CONTEXT.md`.
 - Known technical debt lives in `documents/TECH_DEBT.md`. Read it only when the task touches a listed item; do not fix unrelated items.
 - Past decisions live in `documents/DECISIONS.md`; caches and configuration live in `documents/CONFIG_AND_CACHE.md`. Read them before touching caching, configuration, dependencies, or anything a past decision covers.
 
 ## 2. Source Of Truth
 
 1. Current code and config.
-2. Current schema: entities + Flyway migrations (`db/migration/`, V1 to V40 as of 2026-11-25; V29 and V37 are Java migrations). `clean_database_master.sql` does not exist.
+2. Current schema: entities + Flyway migrations (`db/migration/`, V1 to V43 as of 2026-11-30; V29, V37 and V43 are Java migrations). `clean_database_master.sql` does not exist.
 3. Master architecture and business flow: `documents/PROJECT_MASTER_CONTEXT.md`.
 
 ## 3. Stack And Commands
@@ -52,7 +54,7 @@ Commands (run from the matching directory):
 - Do not expose or log secrets. Do not commit real JWT secrets, SMTP passwords, VAPID private keys, DB passwords, OTPs, or Authorization headers.
 - Do not move mail or push into the booking transaction.
 - Do not cache dynamic booking APIs in the service worker without an invalidation design.
-- Do not add Redis/Kafka/queue just because it sounds like a best practice. (`spring-boot-starter-data-redis` is declared but unused; do not build on it without an explicit decision.)
+- Do not add Redis/Kafka/queue just because it sounds like a best practice. (Redis holds refresh sessions and OTP only; do not build caching on it without an explicit decision.)
 - Do not remove backward compatibility unless the task includes migration and tests.
 - If unsure about payroll, reward, or attendance business rules, ask. Do not guess.
 
@@ -102,6 +104,7 @@ Commands (run from the matching directory):
 - Heavy libraries: never statically import `xlsx` or `xlsx-js-style` at module top. Use `await import(...)` when the user triggers the feature. A new chunk must not exceed 500 kB; the older audit measured `HrNightRewards` at 914 kB; the 2026-11-23 production build log measured it at about 32.42 kB, with the separately loaded styled Excel chunk still about 863 kB (see TECH_DEBT).
 - Memoization: use `useMemo` / `useCallback` / `React.memo` only with a reason (large lists, context values, props passed to memoized children). Do not wrap trivial values. Do not recompute large filters/maps inline in JSX.
 - Large lists: more than ~200 rows must use `@tanstack/react-virtual` or server pagination. Search/filter inputs must be debounced.
+- UI template: follow `documents/UI_GUIDE.md` (single bundled Inter font, shared `PageHeader`, `--cfc-*` tokens, no ad-hoc `text-[..px]`, long forms as pages instead of popups).
 - Shared UI: use `HrLoading`, `HrError`, `HrEmpty`, `HrPagination`, `HrDrawer` from `HrUi.jsx`. Do not hand-write inline loading/error states.
 - Keep local loading states (`shiftsLoading`, `summariesLoading`, `working`, `refreshing`); do not unmount the whole page on mutate or reload.
 - Measure before optimizing: note bundle size or Profiler result before/after in the PR.
@@ -148,7 +151,7 @@ HR has more than the two modules detailed below. Other running modules (read the
 | Import baseline | `HrBaselineWorkbookParser`, `HrBaselineImportPersistence` | |
 | Xuất Excel | `HrExcelExportService` | |
 
-Backend root: `backend/src/main/java/com/booking/system/hr/` (`api/`, `api/dto/`, `service/`, `importer/`, `entity/`, `repository/`). Frontend: `frontend/src/` (`api/`, `components/{admin,hr,ui}/`, `contexts/`, `hooks/`, `layouts/`, `pages/{admin,hr}/`, `styles/`, `utils/`). Entities extend `HrBaseEntity` (has `rowVersion`).
+Legacy feature packages (since 2026-11-30): `auth/` (login, JWT, OTP), `notification/` (in-app, push, email), `booking/` (room/car booking, approval, resources, dashboard), `account/` (users, departments, roles, profile requests, registration); shared `dto/ApiResponse` stays at the root. Backend root: `backend/src/main/java/com/booking/system/hr/` (`api/`, `api/dto/`, `service/`, `importer/`, `entity/`, `repository/`). Frontend: `frontend/src/` (`api/`, `components/{admin,hr,ui}/`, `contexts/`, `hooks/`, `layouts/`, `pages/{admin,hr}/`, `styles/`, `utils/`). Entities extend `HrBaseEntity` (has `rowVersion`).
 
 ## 10. Production Attendance And Night Rewards (detailed domain)
 
@@ -181,7 +184,7 @@ Before changing booking, approval, cancel, dashboard, or admin code:
 
 ## 12. Legacy Areas (read only when the task mentions them)
 
-### Booking (frozen)
+### Booking (reopened 2026-11-30; keep these invariants)
 - Preserve `startTime < endTime` validation and overlap logic: existing start < new end and existing end > new start.
 - Preserve locking on room/vehicle before the overlap check unless replaced by a proven equivalent.
 - Blocking statuses stay `PENDING` and `APPROVED`. Test concurrent overlap if transaction/locking changes.
@@ -208,6 +211,7 @@ Before changing booking, approval, cancel, dashboard, or admin code:
 
 ## 14. Current Known Baseline
 
+- Development checks on 2026-11-30 (uncommitted tree): backend 528 tests, 0 failures/errors, 59 skipped; frontend lint 0 errors / 10 existing warnings; build passed. Not deployed.
 - Latest recorded development checks (2026-11-20): frontend build passed, lint 0 errors / 10 existing warnings; backend 460 tests, 0 failures/errors, 55 skipped, including 50 opt-in MySQL tests that passed separately. Deployment Python 52 and frontend Node 30 tests passed. These checks were not rerun during the 2026-11-23 documentation reconciliation.
 - Production evidence supplied by the user on 2026-11-23: release `04a663be4bd8e4a670a2a3da0fb7653c9fb5e52a`, deploy status success, backend/tunnel active, MySQL/Redis running; health history UI shows 83 imported rows / 936 pending source rows. This is point-in-time evidence, not proof every module or the personal portal is accepted.
 - Production build log measured `HrNightRewards` about 32.42 kB and the styled Excel chunk about 862.98 kB; the old 914 kB page figure is historical. Keep heavy Excel imports on demand.

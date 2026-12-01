@@ -1,7 +1,6 @@
 package com.booking.system.health;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.*;
+import com.booking.system.account.entity.User;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -9,6 +8,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 
 @SpringBootTest(classes=HealthPhase2Test.Config.class,properties={
  "spring.datasource.url=jdbc:h2:mem:health_rollout_gate;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
@@ -18,8 +19,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class HealthRolloutGateTest {
     @jakarta.annotation.Resource org.springframework.test.web.servlet.MockMvc mvc;
-    @jakarta.annotation.Resource com.booking.system.security.JwtUtils tokens;
-    @jakarta.annotation.Resource com.booking.system.repository.UserRepository users;
+    @jakarta.annotation.Resource com.booking.system.auth.security.JwtUtils tokens;
+    @jakarta.annotation.Resource com.booking.system.account.repository.UserRepository users;
     @jakarta.annotation.Resource org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Test void closedReleaseHasSchemaButCannotOpenManagementOrPersonalContent() throws Exception {
         var user=new User();user.setId("gate-fixture");user.setEmail("gate@example.test");user.setRole(RoleEnum.ADMIN);user.setStatus(UserStatus.ACTIVE);

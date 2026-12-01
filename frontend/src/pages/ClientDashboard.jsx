@@ -6,6 +6,7 @@ import { formatViDate, formatViTime } from '../utils/dateTime';
 import { BookingEmptyState } from '../components/booking/BookingEmptyState';
 import { BookingStatusBadge } from '../components/booking/BookingStatusBadge';
 import { Surface } from '../components/ui/Surface';
+import { PageHeader } from '../components/ui/PageHeader';
 
 export default function ClientDashboard() {
   const navigate = useNavigate();
@@ -35,18 +36,13 @@ export default function ClientDashboard() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1280px] flex-1">
-      <header className="mb-7 sm:mb-8">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--cfc-emerald-dark)]">
-          Bàn điều phối cá nhân
-        </p>
-        <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-[var(--cfc-ink)] sm:text-4xl">
-          Hôm nay bạn cần đặt gì?
-        </h1>
-        <p className="mt-2 text-sm leading-6 text-[var(--cfc-muted)] sm:text-base">
-          Đặt phòng họp hoặc xe công tác nhanh chóng để công việc luôn suôn sẻ.
-        </p>
-      </header>
+    <div className="w-full flex-1">
+      <PageHeader
+        eyebrow="Bàn điều phối cá nhân"
+        title="Hôm nay bạn cần đặt gì?"
+        description="Đặt phòng họp hoặc xe công tác nhanh chóng để công việc luôn suôn sẻ."
+        className="mb-6"
+      />
 
       <div className="mb-8 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <QuickAction

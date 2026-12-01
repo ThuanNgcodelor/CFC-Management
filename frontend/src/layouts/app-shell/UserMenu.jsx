@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, ChevronDown, LogOut, UserRound } from 'lucide-react';
+import { Bot, ChevronDown, House, LogOut, UserRound } from 'lucide-react';
 import { Avatar } from '../../components/ui/Avatar';
 import HrOcrSettingsModal from '../../components/hr/HrOcrSettingsModal';
 
@@ -47,10 +47,10 @@ export function UserMenu({ user, navigate, onLogout, mobile = false, dark = fals
         {!mobile && (
           <>
             <span className="min-w-0 max-w-48 text-left">
-              <span className="block truncate text-sm font-bold text-[var(--cfc-ink)]">{displayName}</span>
-              <span className="block truncate text-xs text-[var(--cfc-muted)]">{meta}</span>
+              <span className={`block truncate text-sm font-bold ${dark ? 'text-white' : 'text-[var(--cfc-ink)]'}`}>{displayName}</span>
+              <span className={`block truncate text-xs ${dark ? 'text-white/60' : 'text-[var(--cfc-muted)]'}`}>{meta}</span>
             </span>
-            <ChevronDown className="h-4 w-4 text-[var(--cfc-muted)]" />
+            <ChevronDown className={`h-4 w-4 ${dark ? 'text-white/60' : 'text-[var(--cfc-muted)]'}`} />
           </>
         )}
       </button>
@@ -62,6 +62,17 @@ export function UserMenu({ user, navigate, onLogout, mobile = false, dark = fals
             <p className="mt-0.5 truncate text-xs text-[var(--cfc-muted)]">{user.email || meta}</p>
           </div>
           <div className="p-2 space-y-0.5">
+            <button
+              type="button"
+              onClick={() => {
+                setIsOpen(false);
+                navigate('/');
+              }}
+              className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium text-[var(--cfc-ink)] hover:bg-slate-100"
+            >
+              <House className="h-5 w-5 text-[var(--cfc-muted)]" />
+              Trang chủ ứng dụng
+            </button>
             <button
               type="button"
               onClick={() => {

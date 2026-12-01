@@ -69,7 +69,7 @@ const CustomToolbar = ({
           <select
             value={selectedResource}
             onChange={(event) => onResourceChange(event.target.value)}
-            className="h-11 w-full appearance-none rounded-lg border border-[var(--cfc-border)] bg-white pl-10 pr-8 text-sm font-medium text-[var(--cfc-ink)] outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+            className="h-11 w-full appearance-none rounded-lg border border-[var(--cfc-border)] bg-white pl-10 pr-8 text-sm font-medium text-[var(--cfc-ink)] outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
           >
             <option value="">Tất cả {isCar ? 'xe' : 'phòng họp'}</option>
             {resources?.map((resource) => (
@@ -88,7 +88,7 @@ const CustomToolbar = ({
           <select
             value={selectedStatus}
             onChange={(event) => onStatusChange(event.target.value)}
-            className="h-11 w-full appearance-none rounded-lg border border-[var(--cfc-border)] bg-white pl-10 pr-8 text-sm text-[var(--cfc-ink)] outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+            className="h-11 w-full appearance-none rounded-lg border border-[var(--cfc-border)] bg-white pl-10 pr-8 text-sm text-[var(--cfc-ink)] outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
           >
             <option value="">Tất cả trạng thái</option>
             <option value="APPROVED">Đã duyệt</option>
@@ -104,7 +104,7 @@ const CustomToolbar = ({
             value={searchValue}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder={isCar ? 'Tìm hành trình hoặc người đặt...' : 'Tìm cuộc họp hoặc người đặt...'}
-            className="h-11 w-full rounded-lg border border-[var(--cfc-border)] bg-white pl-10 pr-3 text-sm text-[var(--cfc-ink)] outline-none placeholder:text-slate-400 focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+            className="h-11 w-full rounded-lg border border-[var(--cfc-border)] bg-white pl-10 pr-3 text-sm text-[var(--cfc-ink)] outline-none placeholder:text-slate-400 focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
           />
         </label>
 

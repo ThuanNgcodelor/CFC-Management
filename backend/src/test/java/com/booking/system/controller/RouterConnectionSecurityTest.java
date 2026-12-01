@@ -3,10 +3,9 @@ package com.booking.system.controller;
 import com.booking.system.infrastructure.api.*;
 import com.booking.system.infrastructure.api.RouterConnectionDtos.Response;
 import com.booking.system.infrastructure.service.*;
-import com.booking.system.entity.User;
-import com.booking.system.enums.*;
-import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.auth.security.JwtUtils;
 import jakarta.servlet.Filter;
 import java.util.Optional;
 import org.junit.jupiter.api.*;
@@ -18,6 +17,9 @@ import org.springframework.web.context.support.AnnotationConfigWebApplicationCon
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.booking.system.booking.controller.DashboardSecurityContractTest;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 
 class RouterConnectionSecurityTest {
     AnnotationConfigWebApplicationContext context;

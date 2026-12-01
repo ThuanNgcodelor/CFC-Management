@@ -10,6 +10,17 @@ import {
   Library,
   Network,
   BadgeDollarSign,
+  Bell,
+  Eye,
+  FilePen,
+  Files,
+  UserRoundCheck,
+  CalendarRange,
+  CarFront,
+  CheckSquare,
+  Home,
+  Settings2,
+  Star,
   MoreHorizontal,
   TableProperties,
   Send,
@@ -18,13 +29,25 @@ import {
   Trophy,
 } from 'lucide-react';
 import { canAccessHrPath } from '../../utils/hrPermissions';
+import {
+  APP_BOOKING,
+  APP_HR,
+  APP_OFFICE,
+  OFFICE_ADMIN,
+  canAdministerCars,
+  canAdministerRooms,
+  hasApp,
+  hasPermission,
+  isBookingAdmin,
+} from '../../utils/appAccess';
 
-export function buildNavigation({ isAdmin, isHrUser = false, role = isAdmin ? 'ADMIN' : 'MANAGER', pendingRegistrationCount = 0 }) {
-  const primaryItems = [];
+export function buildNavigation({ user = {}, area = null, pendingRegistrationCount = 0 }) {
+  const role = user.role;
+  const isAdmin = role === 'ADMIN';
   const adminItems = [
     { name: 'Duyệt hồ sơ', path: '/admin/profile-approvals', icon: FileCheck2, show: isAdmin },
     {
-      name: 'Tài khoản',
+      name: 'Tài khoản & phân quyền',
       path: '/admin/users',
       icon: Users,
       show: isAdmin,
@@ -33,7 +56,7 @@ export function buildNavigation({ isAdmin, isHrUser = false, role = isAdmin ? 'A
     { name: 'Hạ tầng mạng', path: '/admin/infrastructure', icon: Network, show: isAdmin },
   ].filter((item) => item.show);
 
-  const hrItems = [
+  const hrItems = hasApp(user, APP_HR) ? [
     { name: 'Tổng quan', path: '/manager/hr', icon: LayoutDashboard, exact: true },
     { name: 'Nhân sự', path: '/manager/hr/employees', icon: ContactRound },
     { name: 'Thử việc', path: '/manager/hr/probation', icon: UserPlus },
@@ -47,39 +70,70 @@ export function buildNavigation({ isAdmin, isHrUser = false, role = isAdmin ? 'A
     { name: 'Chấm công', path: '/manager/hr/attendance', icon: Clock3 },
     { name: 'Thưởng ca đêm', path: '/manager/hr/attendance/night-rewards', icon: Trophy },
     { name: 'Danh mục', path: '/manager/hr/catalogs', icon: Library },
-  ].filter((item) => item.show !== false && canAccessHrPath(role, item.path));
+  ].filter((item) => item.show !== false && canAccessHrPath(role, item.path)) : [];
 
-  // Nhóm nghiệp vụ đặt trước vì đây là khu vực sử dụng hằng ngày.
-  // Các công cụ quản trị đặt cuối và có đường phân cách riêng, tránh trộn với HR.
-  const sections = [];
-  if (isHrUser) sections.push({ label: 'Nhân sự', items: hrItems });
-  if (adminItems.length > 0) sections.push({ label: 'Quản trị hệ thống', items: adminItems });
+  const bookingItems = hasApp(user, APP_BOOKING) ? [
+    { name: 'Tổng quan', path: '/booking', icon: Home, exact: true },
+    { name: 'Phòng họp', path: '/rooms', icon: CalendarRange },
+    { name: 'Xe công tác', path: '/cars', icon: CarFront },
+    { name: 'Duyệt yêu cầu', path: '/admin/approvals', icon: CheckSquare, show: isBookingAdmin(user) },
+    {
+      name: canAdministerRooms(user) && canAdministerCars(user) ? 'Phòng & xe'
+        : canAdministerRooms(user) ? 'Quản lý phòng' : 'Quản lý xe',
+      path: '/booking/resources',
+      icon: Settings2,
+      show: isBookingAdmin(user),
+    },
+    { name: 'Thông báo', path: '/notifications', icon: Bell },
+  ].filter((item) => item.show !== false) : [];
 
-  return { sections, primaryItems, adminItems, hrItems };
+  const officeItems = hasApp(user, APP_OFFICE) ? [
+    { name: 'Văn bản', path: '/office', icon: Files, exact: true },
+    { name: 'Chờ tôi duyệt', path: '/office/awaiting', icon: UserRoundCheck },
+    { name: 'Gửi đến tôi', path: '/office/received', icon: FileCheck2 },
+    { name: 'Đang theo dõi', path: '/office/following', icon: Eye },
+    { name: 'Tạo bởi tôi', path: '/office/created', icon: FilePen },
+    { name: 'Yêu thích', path: '/office/favorites', icon: Star },
+    { name: 'Ủy quyền duyệt', path: '/office/delegations', icon: Users },
+    { name: 'Thông báo', path: '/notifications', icon: Bell },
+    { name: 'Cấu hình Office', path: '/office/settings', icon: Settings2, show: hasPermission(user, OFFICE_ADMIN) },
+  ].filter((item) => item.show !== false) : [];
+
+  // Giống Base: mỗi ứng dụng chỉ hiện menu của chính nó; chuyển ứng dụng qua trang Home.
+  const allSections = [
+    { area: APP_HR, label: 'Nhân sự', items: hrItems },
+    { area: APP_BOOKING, label: 'Booking', items: bookingItems },
+    { area: APP_OFFICE, label: 'Office', items: officeItems },
+    { area: 'ADMIN', label: 'Quản trị hệ thống', items: adminItems },
+  ].filter((section) => section.items.length > 0);
+  const areaSections = allSections.filter((section) => section.area === area);
+  const personalSection = {
+    area: null,
+    label: 'Cá nhân',
+    items: [
+      { name: 'Thông báo', path: '/notifications', icon: Bell },
+      { name: 'Hồ sơ cá nhân', path: '/profile', icon: ContactRound },
+    ],
+  };
+  const sections = areaSections.length > 0 ? areaSections : [personalSection];
+
+  return { sections, adminItems, hrItems, bookingItems, officeItems };
 }
 
-export function buildMobileNavigation({ isHrUser = false, primaryItems, adminItems, hrItems }) {
-  if (isHrUser) {
-    return {
-      primary: [
-        hrItems[0],
-        hrItems[1],
-        hrItems[2],
-        { name: 'Thêm', action: 'more', icon: MoreHorizontal },
-      ],
-      moreSections: [
-        { label: 'Vận hành', items: hrItems.slice(3) },
-        ...(adminItems.length > 0 ? [{ label: 'Quản trị hệ thống', items: adminItems }] : []),
-      ],
-    };
-  }
-
+export function buildMobileNavigation({ sections }) {
+  const [first, ...rest] = sections;
+  if (!first) return { primary: [], moreSections: [] };
+  const overflow = first.items.slice(3);
+  const moreSections = [
+    ...(overflow.length > 0 ? [{ label: 'Thêm chức năng', items: overflow }] : []),
+    ...rest,
+  ];
   return {
-    primary: primaryItems.slice(0, 4),
-    moreSections: [
-      ...(isHrUser ? [{ label: 'Quản lý nhân sự', items: hrItems }] : []),
-      ...(adminItems.length > 0 ? [{ label: 'Quản trị hệ thống', items: adminItems }] : []),
+    primary: [
+      ...first.items.slice(0, 3),
+      ...(moreSections.length > 0 ? [{ name: 'Thêm', action: 'more', icon: MoreHorizontal }] : []),
     ],
+    moreSections,
   };
 }
 
@@ -107,7 +161,14 @@ export function getPageTitle(pathname, items) {
     ['/manager/hr/attendance/sandbox', 'Thử nghiệm chấm công'],
     ['/manager/hr/attendance', 'Chấm công'],
     ['/admin/profile-approvals/', 'Chi tiết hồ sơ'],
+    ['/admin/users/', 'Sửa tài khoản'],
     ['/profile', 'Hồ sơ cá nhân'],
+    ['/notifications', 'Thông báo'],
+    ['/rooms/create', 'Đặt phòng họp'],
+    ['/cars/create', 'Đặt xe công tác'],
+    ['/admin/approvals/', 'Chi tiết yêu cầu'],
+    ['/office/documents/new', 'Soạn văn bản'],
+    ['/office/documents/', 'Chi tiết văn bản'],
   ];
   const specialTitle = routeTitles.find(([prefix]) => pathname.startsWith(prefix));
   if (specialTitle) return specialTitle[1];
@@ -124,5 +185,8 @@ export function shouldHideMobileBottomNavigation(pathname) {
     '/manager/hr/probation/templates/',
     '/manager/hr/general-labor/new',
     '/admin/profile-approvals/',
+    '/rooms/create',
+    '/cars/create',
+    '/office/documents/',
   ].some((prefix) => pathname.startsWith(prefix));
 }

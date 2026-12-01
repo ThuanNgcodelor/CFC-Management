@@ -45,8 +45,8 @@ class HealthPhase2Test {
     @jakarta.annotation.Resource HealthEmployeeRepository people;
     @jakarta.annotation.Resource JdbcTemplate jdbc;
     @jakarta.annotation.Resource MockMvc mvc;
-    @jakarta.annotation.Resource com.booking.system.security.JwtUtils tokens;
-    @jakarta.annotation.Resource com.booking.system.repository.UserRepository users;
+    @jakarta.annotation.Resource com.booking.system.auth.security.JwtUtils tokens;
+    @jakarta.annotation.Resource com.booking.system.account.repository.UserRepository users;
     String campaignId,indicatorId,employeeId;
 
     @BeforeEach void fixtures() {
@@ -224,9 +224,9 @@ class HealthPhase2Test {
         assertThat(results.count()).isZero();assertThat(rows.countByBatchIdAndState(batch.id(),"PENDING")).isEqualTo(2);
     }
     @Test void multipartApiValidatesManagersAndStoresOnlyAfterConfirmation() throws Exception {
-        for (var role : List.of(com.booking.system.enums.RoleEnum.ADMIN,com.booking.system.enums.RoleEnum.MANAGER,com.booking.system.enums.RoleEnum.HR_STAFF)) {
-            var user=new com.booking.system.entity.User();user.setId("phase2-"+role);user.setEmail(role+"@phase2.example.test");
-            user.setRole(role);user.setFullName("Fixture "+role);user.setStatus(com.booking.system.enums.UserStatus.ACTIVE);
+        for (var role : List.of(com.booking.system.account.enums.RoleEnum.ADMIN,com.booking.system.account.enums.RoleEnum.MANAGER,com.booking.system.account.enums.RoleEnum.HR_STAFF)) {
+            var user=new com.booking.system.account.entity.User();user.setId("phase2-"+role);user.setEmail(role+"@phase2.example.test");
+            user.setRole(role);user.setFullName("Fixture "+role);user.setStatus(com.booking.system.account.enums.UserStatus.ACTIVE);
             org.mockito.Mockito.when(tokens.validateJwtToken(role.name())).thenReturn(true);
             org.mockito.Mockito.when(tokens.getEmailFromJwtToken(role.name())).thenReturn(user.getEmail());
             org.mockito.Mockito.when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));

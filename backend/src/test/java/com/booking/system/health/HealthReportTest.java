@@ -1,7 +1,6 @@
 package com.booking.system.health;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.*;
+import com.booking.system.account.entity.User;
 import com.booking.system.health.api.HrHealthRecordDtos.*;
 import com.booking.system.health.entity.*;
 import com.booking.system.health.repository.*;
@@ -20,6 +19,8 @@ import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 
 @SpringBootTest(classes=HealthPhase2Test.Config.class,properties={
  "spring.datasource.url=jdbc:h2:mem:health_record;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
@@ -41,8 +42,8 @@ class HealthReportTest {
     @jakarta.annotation.Resource HealthResultRepository results;
     @jakarta.annotation.Resource JdbcTemplate jdbc;
     @jakarta.annotation.Resource MockMvc mvc;
-    @jakarta.annotation.Resource com.booking.system.security.JwtUtils tokens;
-    @jakarta.annotation.Resource com.booking.system.repository.UserRepository users;
+    @jakarta.annotation.Resource com.booking.system.auth.security.JwtUtils tokens;
+    @jakarta.annotation.Resource com.booking.system.account.repository.UserRepository users;
     @jakarta.annotation.Resource jakarta.persistence.EntityManagerFactory emf;
     String employeeId,otherId;List<String> visitIds;HealthIndicator number,text;
     @BeforeEach void setup() {

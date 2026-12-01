@@ -1,7 +1,7 @@
 package com.booking.system.infrastructure.api;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.infrastructure.api.RouterConnectionDtos.*;
 import com.booking.system.infrastructure.service.*;
 import jakarta.validation.Valid;

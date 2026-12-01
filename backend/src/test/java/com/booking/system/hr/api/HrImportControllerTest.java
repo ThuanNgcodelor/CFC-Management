@@ -1,8 +1,8 @@
 package com.booking.system.hr.api;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 import com.booking.system.hr.api.dto.HrImportConfirmRequest;
 import com.booking.system.hr.enums.HrImportBatchStatus;
 import com.booking.system.hr.importer.HrBaselineImportService;

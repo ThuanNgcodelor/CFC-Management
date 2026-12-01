@@ -1,12 +1,14 @@
 # Mục lục và trạng thái tài liệu CFCBase
 
-Cập nhật 23/11/2026. Đây là điểm bắt đầu tra cứu; kiến trúc và quy tắc vẫn thuộc Master Context/AGENTS, cấu hình thuộc registry và quyết định thuộc decision log. Không gộp mọi phase thành một file khiến mất lịch sử hoặc biến test dev thành xác nhận production.
+Cập nhật 30/11/2026 (mục lục); trạng thái production bên dưới là bằng chứng ngày 23/11. Đây là điểm bắt đầu tra cứu; kiến trúc và quy tắc vẫn thuộc Master Context/AGENTS, cấu hình thuộc registry và quyết định thuộc decision log. Không gộp mọi phase thành một file khiến mất lịch sử hoặc biến test dev thành xác nhận production.
 
 ## Đọc theo nhu cầu
 
 | Bạn cần | Mở tài liệu |
 | --- | --- |
-| Nắm toàn bộ hệ thống, phạm vi và quyền | [Master Context](PROJECT_MASTER_CONTEXT.md) |
+| Nắm nhanh toàn bộ dự án (đọc đầu tiên) | [Tổng hợp dự án](PROJECT_SUMMARY.md) |
+| Làm giao diện đúng khuôn | [Chuẩn giao diện](UI_GUIDE.md) |
+| Nghiệp vụ, phạm vi và quyền chi tiết | [Master Context](PROJECT_MASTER_CONTEXT.md) |
 | Xem sức khỏe đã làm tới đâu | [Tổng hợp triển khai sức khỏe](EMPLOYEE_HEALTH_IMPLEMENTATION_SUMMARY.md) |
 | Không thấy kết quả / không biết chọn lô nào | [Tự nhập lịch sử](EMPLOYEE_HEALTH_AUTO_IMPORT.md) |
 | Push nhánh dev → PR/main → Fedora tự chạy | [CI/CD Fedora](DEPLOYMENT_CICD_PLAN.md) |
@@ -15,7 +17,11 @@ Cập nhật 23/11/2026. Đây là điểm bắt đầu tra cứu; kiến trúc 
 | Tìm lỗi search/filter bị giật | [Audit tìm kiếm chấm công](ATTENDANCE_SEARCH_AUDIT.md) |
 | Xem việc còn thiếu và quyết định chưa chốt | [Nợ kỹ thuật](TECH_DEBT.md), [Quyết định](DECISIONS.md) |
 
-## Trạng thái mới nhất có bằng chứng
+## Bản dev 30/11/2026 (chưa commit, chưa deploy)
+
+Trang chủ, quyền theo ứng dụng, Booking mở lại, Office MVP, bảng màu và một khuôn giao diện. Kiểm thử dev: backend 528 test, 0 lỗi, 59 bỏ qua. Điều kiện deploy: mục 6 của [Tổng hợp dự án](PROJECT_SUMMARY.md).
+
+## Trạng thái production mới nhất có bằng chứng (23/11)
 
 Bằng chứng là log Fedora/ảnh người dùng gửi ngày 23/11; lần cập nhật tài liệu này không truy cập server, không sửa CSDL và không chạy lại kiểm thử ứng dụng.
 
@@ -24,7 +30,7 @@ Bằng chứng là log Fedora/ảnh người dùng gửi ngày 23/11; lần cậ
 - **Sức khỏe:** giao diện quản trị đã lên server, gói lịch sử đã kích hoạt;83 dòng nhập và936 dòng nguồn chờ. 2025 Gián tiếp còn 2 dòng;2024 Tổng hợp 256 dòng;2023 Tổng hợp 208 dòng. Tổng dòng bao gồm các sheet đối chiếu lặp, không phải tổng người.
 - **Cá nhân:** chức năng tra cứu đã có code; cổng mặc định OFF, không tự cấp mã/công bố. Chưa có bằng chứng mở cổng hoặc công bố kết quả thật. Chưa có file khám 2026.
 - **Hạ tầng:** nguồn code/màn hình không đồng nghĩa đã kết nối router/switch/Wi-Fi thật. Camera là roadmap.
-- **Kiểm thử gần nhất đã ghi nhận20/11:** backend460 test,0failure/error,55 skipped;50 MySQL opt-in chạy riêng đạt, restore QA 79 bảng khớp checksum;52 deploy Python / 30 Node đạt; frontend build đạt, lint 0 lỗi / 10 cảnh báo cũ; MCP 9 nhóm luồng lịch sử và 24 nhóm hồi quy. Không gọi đây là lần test23/11.
+- **Kiểm thử của bản production, ghi nhận 20/11:** backend460 test,0failure/error,55 skipped;50 MySQL opt-in chạy riêng đạt, restore QA 79 bảng khớp checksum;52 deploy Python / 30 Node đạt; frontend build đạt, lint 0 lỗi / 10 cảnh báo cũ; MCP 9 nhóm luồng lịch sử và 24 nhóm hồi quy. Không gọi đây là lần test23/11.
 
 ## Tài liệu nền và bảo trì
 
@@ -90,7 +96,7 @@ Không đưa kết quả bệnh án, CCCD, workbook gốc hoặc khóa vào docs
 | [Frontend conventions](../skills/frontend-react-ui.md) | Tài liệu hỗ trợ React/UI; không thay quyết định stack hiện hành |
 | [Design](../skills/desige.md) | Nguyên tắc thiết kế |
 | [Booking architecture cũ](../skills/architecture.md) | Lịch sử domain Booking, không phải roadmap HR hiện hành |
-| [Booking/mail plan cũ](../skills/mail.md) | Kế hoạch lịch sử, không tự mở lại Booking hoặc đổi cơ chế thông báo |
+| [Booking/mail plan cũ](../skills/mail.md) | Kế hoạch lịch sử, không dùng để đổi cơ chế thông báo; Booking đã mở lại theo quyết định 30/11 |
 | [README dự án](../README.md) | Lối vào repository |
 
 ## Phần còn cần làm rõ/nghiệm thu

@@ -243,7 +243,7 @@ export default function HrOcrModal({ isOpen, onClose, onApply, reviewBeforeApply
             >
               {settings.provider === 'GEMINI' ? <Sparkles className="h-3.5 w-3.5 text-blue-600" /> : <Zap className="h-3.5 w-3.5 text-amber-600" />}
               {settings.provider === 'GEMINI' ? `Google Gemini ${settings.geminiModel || '3.6 Flash'}` : `Groq Cloud (${settings.groqModel || 'Qwen 3.6 Vision'})`}
-              <span className="ml-1 text-[10px] text-gray-500 underline">(Đổi)</span>
+              <span className="ml-1 text-2xs text-gray-500 underline">(Đổi)</span>
             </button>
           </div>
 
@@ -323,7 +323,7 @@ export default function HrOcrModal({ isOpen, onClose, onApply, reviewBeforeApply
                         </div>
                       )}
                       <p className="mt-1.5 truncate text-xs font-medium text-gray-700">{item.name}</p>
-                      <p className="text-[10px] text-gray-400">{item.size}</p>
+                      <p className="text-2xs text-gray-400">{item.size}</p>
                       <button
                         type="button"
                         onClick={(e) => {
@@ -505,7 +505,7 @@ export default function HrOcrModal({ isOpen, onClose, onApply, reviewBeforeApply
                   value={settingsForm.geminiApiKey}
                   onChange={(e) => setSettingsForm((prev) => ({ ...prev, geminiApiKey: e.target.value }))}
                   placeholder={settings.hasGeminiKey ? '•••••••••••••••••••• (Nhập key mới nếu muốn đổi)' : 'Dán API Key bắt đầu bằng AIzaSy...'}
-                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                 />
               </div>
 
@@ -514,7 +514,7 @@ export default function HrOcrModal({ isOpen, onClose, onApply, reviewBeforeApply
                 <select
                   value={settingsForm.geminiModel}
                   onChange={(e) => setSettingsForm((prev) => ({ ...prev, geminiModel: e.target.value }))}
-                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
                 >
                   <option value="gemini-3.6-flash">gemini-3.6-flash (Khuyên dùng - theo API hiện tại)</option>
                   <option value="gemini-3.7-flash">gemini-3.7-flash (Mới nhất)</option>

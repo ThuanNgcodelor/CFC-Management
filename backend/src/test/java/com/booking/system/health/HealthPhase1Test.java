@@ -1,18 +1,21 @@
 package com.booking.system.health;
 
 import com.booking.system.config.SecurityConfig;
-import com.booking.system.entity.User;
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 import com.booking.system.health.api.*;
 import com.booking.system.health.config.HealthConfiguration;
 import com.booking.system.health.repository.*;
 import com.booking.system.health.service.*;
 import com.booking.system.hr.api.HrActorResolver;
 import com.booking.system.hr.importer.HrImportActor;
-import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtAuthFilter;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.repository.PermissionAuditEventRepository;
+import com.booking.system.account.repository.UserAppPermissionRepository;
+import com.booking.system.account.service.AppAccessService;
+import com.booking.system.auth.security.JwtAuthFilter;
+import com.booking.system.auth.security.JwtUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootConfiguration;
@@ -193,7 +196,10 @@ class HealthPhase1Test {
     static class Config {
         @Bean JwtUtils jwtUtils() { return mock(JwtUtils.class); }
         @Bean UserRepository userRepository() { return mock(UserRepository.class); }
-        @Bean JwtAuthFilter jwtAuthFilter(JwtUtils jwt, UserRepository users) { return new JwtAuthFilter(jwt, users); }
+        @Bean JwtAuthFilter jwtAuthFilter(JwtUtils jwt, UserRepository users) {
+            return new JwtAuthFilter(jwt, users, new AppAccessService(
+                    mock(UserAppPermissionRepository.class), mock(PermissionAuditEventRepository.class), users));
+        }
     }
     @org.springframework.web.bind.annotation.RestControllerAdvice(assignableTypes = com.booking.system.hr.api.HrEmployeeDocumentController.class)
     static class DocumentErrors extends com.booking.system.hr.api.HrApiExceptionHandler { }

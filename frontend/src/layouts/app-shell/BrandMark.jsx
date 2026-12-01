@@ -9,7 +9,7 @@ export function BrandMark({ compact = false, dark = false }) {
       {!compact && (
         <span className={`min-w-0 leading-tight ${dark ? 'text-white' : 'text-[var(--cfc-ink)]'}`}>
           <span className="block truncate text-sm font-bold tracking-tight">CFC Base</span>
-          <span className={`block truncate text-[10px] font-medium uppercase tracking-[0.14em] ${dark ? 'text-white/55' : 'text-[var(--cfc-muted)]'}`}>
+          <span className={`block truncate text-2xs font-medium uppercase tracking-[0.14em] ${dark ? 'text-white/55' : 'text-[var(--cfc-muted)]'}`}>
             Operations
           </span>
         </span>

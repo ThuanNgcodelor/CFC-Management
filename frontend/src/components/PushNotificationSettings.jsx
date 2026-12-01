@@ -44,7 +44,7 @@ export default function PushNotificationSettings({ className = '' }) {
           className={`inline-flex min-w-[7rem] items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
             subscribed
               ? 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-              : 'bg-blue-600 text-white hover:bg-blue-700'
+              : 'bg-[var(--cfc-cobalt)] text-white hover:bg-[var(--cfc-cobalt-dark)]'
           }`}
         >
           {loading ? 'Đang xử lý...' : subscribed ? 'Tắt' : 'Bật'}
@@ -70,5 +70,5 @@ function getStatusMessage({ supported, permission, subscribed, needsHomeScreenIn
   if (permission === 'granted') {
     return 'Quyền đã được cấp; bật lại để đăng ký thiết bị này.';
   }
-  return 'Bật để nhận thông báo hệ điều hành cho các booking liên quan.';
+  return 'Bật để nhận thông báo hệ điều hành từ các ứng dụng bạn dùng.';
 }

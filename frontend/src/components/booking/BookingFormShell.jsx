@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { PageHeader } from '../ui/PageHeader';
 
 export function BookingFormShell({
   title,
@@ -12,10 +13,15 @@ export function BookingFormShell({
   renderActions,
 }) {
   return (
-    <div className="min-h-full bg-[var(--cfc-canvas)] px-4 py-5 sm:px-6 sm:py-7 xl:px-8">
-      <form onSubmit={onSubmit} className="mx-auto max-w-[1240px]">
-        <header className="mb-5 flex items-start gap-3 sm:mb-6">
-          <button
+    <div className="min-h-full">
+      <form onSubmit={onSubmit} className="w-full">
+        <PageHeader
+          eyebrow="Tạo yêu cầu mới"
+          title={title}
+          description={description}
+          className="mb-6"
+          leading={(
+            <button
             type="button"
             onClick={onBack}
             aria-label="Quay lại"
@@ -23,16 +29,8 @@ export function BookingFormShell({
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--cfc-emerald-dark)]">
-              Tạo yêu cầu mới
-            </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[var(--cfc-ink)] sm:text-[1.75rem]">
-              {title}
-            </h1>
-            <p className="mt-1.5 text-sm leading-6 text-[var(--cfc-muted)]">{description}</p>
-          </div>
-        </header>
+          )}
+        />
 
         {error && (
           <div role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

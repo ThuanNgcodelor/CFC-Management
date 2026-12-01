@@ -24,7 +24,7 @@ public final class HrMovementSearchQuery {
             "processedAt", "coalesce(movement.confirmedAt, movement.cancelledAt, movement.createdAt)",
             "processedBy", "lower(case when " + ACTOR + " like 'SYSTEM:%' then 'Hệ thống' when " + ACTOR
                     + " like 'USER:%' then coalesce((select coalesce(nullif(trim(processor.fullName), ''), nullif(trim(processor.email), ''), 'Người quản lý')"
-                    + " from com.booking.system.entity.User processor where processor.id = substring(" + ACTOR + ", 6)), 'Người quản lý') else " + ACTOR + " end)"
+                    + " from com.booking.system.account.entity.User processor where processor.id = substring(" + ACTOR + ", 6)), 'Người quản lý') else " + ACTOR + " end)"
     );
     private static final Set<String> RECORD_TYPES = Set.of("ALL", "ORIGINAL", "ADJUSTMENT", "SUPERSEDED");
 

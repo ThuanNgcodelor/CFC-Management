@@ -2,16 +2,17 @@ package com.booking.system.health;
 
 import com.booking.system.health.api.HealthPersonalAccessDtos.*;
 import com.booking.system.health.service.HealthPersonalAccessService;
-import com.booking.system.entity.User;
-import com.booking.system.enums.*;
-import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.auth.security.JwtUtils;
 import java.nio.file.*;
 import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.annotation.*;
 import static org.mockito.Mockito.*;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 
 /** Test-source-only fake pilot. No database URL or bind address may be supplied by the caller. */
 public class HealthPhase8Preview {

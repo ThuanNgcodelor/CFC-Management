@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { defaultMovementSuffix, movementNumberParts } from '../../utils/hrMovementSearch';
 
-const INPUT = 'mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100';
+const INPUT = 'mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100';
 
 export function HrMovementDocumentNumber({ type, value, onChange }) {
   const parts = movementNumberParts(value);

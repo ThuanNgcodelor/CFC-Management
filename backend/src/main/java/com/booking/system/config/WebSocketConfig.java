@@ -1,11 +1,12 @@
 package com.booking.system.config;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.UserStatus;
-import com.booking.system.enums.RoleEnum;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.UserStatus;
+import com.booking.system.account.enums.RoleEnum;
 import com.booking.system.hr.service.HrOcrSocketPolicy;
-import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.service.AppAccessService;
+import com.booking.system.auth.security.JwtUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
@@ -30,6 +31,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
     private final JwtUtils jwtUtils;
     private final UserRepository userRepository;
+    private final AppAccessService appAccessService;
 
     @Value("${app.cors.allowed-origins}")
     private String[] allowedOrigins;
@@ -73,6 +75,11 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                     String email = jwtUtils.getEmailFromJwtToken(token);
                     User user = userRepository.findByEmail(email)
                             .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy user"));
+                    // Cùng điều kiện với JwtAuthFilter: tài khoản ACTIVE và có ít nhất một ứng dụng.
+                    if (!appAccessService.snapshot(user).loginAllowed()) {
+                        throw new org.springframework.security.access.AccessDeniedException(
+                                "Tài khoản không còn quyền sử dụng hệ thống.");
+                    }
                     accessor.setUser(user::getId);
                 }
                 return message;

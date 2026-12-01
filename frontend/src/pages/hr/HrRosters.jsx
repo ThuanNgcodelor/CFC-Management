@@ -157,7 +157,7 @@ export default function HrRosters() {
               max="2100"
               value={exportYear}
               onChange={(event) => setValues({ year: Number(event.target.value) }, { resetPage: false, replace: true })}
-              className="h-9 w-20 rounded-md border-0 bg-[var(--cfc-surface-muted)] px-2 text-sm font-semibold text-[var(--cfc-ink)] outline-none focus:ring-2 focus:ring-blue-100"
+              className="h-9 w-20 rounded-md border-0 bg-[var(--cfc-surface-muted)] px-2 text-sm font-semibold text-[var(--cfc-ink)] outline-none focus:ring-2 focus:ring-emerald-100"
             />
             <Button type="button" size="sm" variant="secondary" disabled={exporting === 'year'} onClick={exportYearFile}>
               <Download className="mr-1.5 h-4 w-4" />Export năm
@@ -178,7 +178,7 @@ export default function HrRosters() {
         {reconciliationError ? <p className="mt-4 text-sm text-red-600">{reconciliationError}</p> : reconciliation ? <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><div className="rounded-lg bg-[var(--cfc-surface-muted)] p-3"><p className="text-xs text-[var(--cfc-muted)]">Quân số hiện tại</p><p className="mt-1 text-xl font-semibold text-emerald-700">{reconciliation.currentHeadcount}</p><p className="mt-1 text-xs text-gray-500">{formatPeriod(reconciliation.currentPeriodStart)}</p></div><div className="rounded-lg bg-[var(--cfc-surface-muted)] p-3"><p className="text-xs text-[var(--cfc-muted)]">Dữ liệu nền T6</p><p className="mt-1 text-xl font-semibold text-[var(--cfc-ink)]">{reconciliation.baselineSnapshotHeadcount}</p><p className="mt-1 text-xs text-gray-500">{formatPeriod(reconciliation.baselinePeriodStart)}</p></div><div className="rounded-lg bg-[var(--cfc-surface-muted)] p-3"><p className="text-xs text-[var(--cfc-muted)]">Biến động đã tính</p><p className="mt-1 text-xl font-semibold text-[var(--cfc-ink)]">{reconciliation.confirmedMovements}</p><p className="mt-1 text-xs text-gray-500">Từ nền đến tháng hiện tại</p></div><div className="rounded-lg bg-[var(--cfc-surface-muted)] p-3"><p className="text-xs text-[var(--cfc-muted)]">Bản điều chỉnh</p><p className="mt-1 text-xl font-semibold text-[var(--cfc-ink)]">{reconciliation.confirmedAdjustments}</p><p className="mt-1 text-xs text-gray-500">Đã giữ lịch sử gốc</p></div></div> : <p className="mt-4 text-sm text-[var(--cfc-muted)]">Đang đọc số liệu đối soát...</p>}
       </section>
       <section className="overflow-hidden rounded-xl border border-[var(--cfc-border)] bg-white shadow-[var(--cfc-shadow-sm)]">
-        <div className="hr-roster-ledger-desktop grid-cols-[1.1fr_0.75fr_0.75fr_1.45fr] border-b border-[var(--cfc-border)] bg-[var(--cfc-surface-muted)] px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--cfc-muted)]">
+        <div className="hr-roster-ledger-desktop grid-cols-[1.1fr_0.75fr_0.75fr_1.45fr] border-b border-[var(--cfc-border)] bg-[var(--cfc-surface-muted)] px-8 py-4 text-2xs font-semibold uppercase tracking-[0.08em] text-[var(--cfc-muted)]">
           <span>Tháng</span>
           <span>Quân số</span>
           <span>Cách tính</span>
@@ -227,8 +227,8 @@ export default function HrRosters() {
                       </div>
                     </div>
                     <div className="flex flex-col items-end gap-1.5">
-                      {roster.baseline && <span className="inline-flex rounded-full border border-violet-200 bg-violet-50 px-2 py-1 text-[11px] font-medium text-violet-700">Nền T6</span>}
-                      <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[11px] font-medium text-emerald-700">Tự động</span>
+                      {roster.baseline && <span className="inline-flex rounded-full border border-violet-200 bg-violet-50 px-2 py-1 text-2xs font-medium text-violet-700">Nền T6</span>}
+                      <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-2xs font-medium text-emerald-700">Tự động</span>
                     </div>
                   </div>
                   <div className="mt-4 flex items-center justify-between rounded-lg bg-[var(--cfc-surface-muted)] px-3 py-3">

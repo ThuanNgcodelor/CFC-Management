@@ -6,6 +6,7 @@ import { useNotificationCenter } from '../contexts/useNotificationCenter';
 import PushNotificationSettings from '../components/PushNotificationSettings';
 import { formatViDateTime } from '../utils/dateTime';
 import { resolveNotificationTarget } from '../utils/notificationNavigation';
+import { PageHeader } from '../components/ui/PageHeader';
 
 export default function Notifications() {
   const [notifications, setNotifications] = useState([]);
@@ -95,31 +96,33 @@ export default function Notifications() {
 
   return (
     <div className="w-full flex-1 flex flex-col min-h-0">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-gray-900">Tất cả thông báo</h1>
-          <p className="text-gray-500 mt-1">Cập nhật trạng thái các yêu cầu đặt lịch của bạn.</p>
-        </div>
-        <div className="flex items-center gap-3 w-full sm:w-auto">
-          <div className="relative flex-1 sm:w-64">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-            <input 
-              type="text" 
-              placeholder="Tìm kiếm thông báo..." 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
-            />
+      <PageHeader
+        eyebrow="Cá nhân"
+        title="Tất cả thông báo"
+        description="Thông báo từ các ứng dụng bạn đang dùng."
+        className="mb-6"
+        actions={(
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-64">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input 
+                type="text" 
+                placeholder="Tìm kiếm thông báo..." 
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+              />
+            </div>
+            <button
+              onClick={handleMarkAllAsRead}
+              disabled={!displayNotifications.some((notif) => !notif.isRead)}
+              className="shrink-0 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-900 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
+            >
+              Đánh dấu đã đọc tất cả
+            </button>
           </div>
-          <button
-            onClick={handleMarkAllAsRead}
-            disabled={!displayNotifications.some((notif) => !notif.isRead)}
-            className="shrink-0 rounded-lg bg-blue-50 px-3 py-2 text-sm font-medium text-blue-600 transition-colors hover:text-blue-800 disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400"
-          >
-            Đánh dấu đã đọc tất cả
-          </button>
-        </div>
-      </div>
+        )}
+      />
 
       <PushNotificationSettings className="mb-6" />
 
@@ -134,14 +137,14 @@ export default function Notifications() {
             <div 
               key={notif.id} 
               onClick={() => handleNotificationClick(notif)}
-              className={`p-5 sm:p-6 flex gap-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors cursor-pointer group ${notif.isRead ? 'opacity-70' : 'bg-blue-50/20'}`}
+              className={`p-5 sm:p-6 flex gap-4 border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors cursor-pointer group ${notif.isRead ? 'opacity-70' : 'bg-emerald-50/40'}`}
             >
               <div className="shrink-0 mt-1">
                 {hasSender ? (
                   avatarUrl ? (
                     <img src={avatarUrl} alt={senderName} referrerPolicy="no-referrer" className="w-10 h-10 rounded-full object-cover border border-gray-200" />
                   ) : (
-                    <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-lg">
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-lg">
                       {senderName.charAt(0).toUpperCase()}
                     </div>
                   )
@@ -169,7 +172,7 @@ export default function Notifications() {
               </div>
               <div className="shrink-0 flex flex-col items-end justify-center">
                 {!notif.isRead && (
-                  <div className="w-2.5 h-2.5 bg-blue-500 rounded-full mb-2"></div>
+                  <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full mb-2"></div>
                 )}
                 <ArrowRight className="w-4 h-4 text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>

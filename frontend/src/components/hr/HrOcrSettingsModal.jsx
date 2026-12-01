@@ -140,7 +140,7 @@ export default function HrOcrSettingsModal({ isOpen, onClose }) {
                 value={form.geminiApiKey}
                 onChange={(e) => setForm((prev) => ({ ...prev, geminiApiKey: e.target.value }))}
                 placeholder={settings.hasGeminiKey ? '•••••••••••••••••••• (Nhập key mới nếu muốn đổi)' : 'Dán API Key bắt đầu bằng AIzaSy...'}
-                className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
               />
             </div>
 
@@ -149,7 +149,7 @@ export default function HrOcrSettingsModal({ isOpen, onClose }) {
               <select
                 value={form.geminiModel}
                 onChange={(e) => setForm((prev) => ({ ...prev, geminiModel: e.target.value }))}
-                className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
               >
                 <option value="gemini-3.6-flash">gemini-3.6-flash (Khuyên dùng - theo API hiện tại)</option>
                 <option value="gemini-3.7-flash">gemini-3.7-flash (Mới nhất)</option>

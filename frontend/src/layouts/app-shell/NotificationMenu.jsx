@@ -28,7 +28,7 @@ export function NotificationMenu({ navigate, dark = false }) {
       >
         <Bell className="h-5 w-5" />
         {unreadCount > 0 && (
-          <span className={`absolute right-1 top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--cfc-danger)] px-1 text-[10px] font-bold leading-[18px] text-white ring-2 ${dark ? 'ring-[var(--cfc-navy)]' : 'ring-white'}`}>
+          <span className={`absolute right-1 top-1 inline-flex min-w-[18px] items-center justify-center rounded-full bg-[var(--cfc-danger)] px-1 text-2xs font-bold leading-[18px] text-white ring-2 ${dark ? 'ring-[var(--cfc-navy)]' : 'ring-white'}`}>
             {unreadCount > 99 ? '99+' : unreadCount}
           </span>
         )}
@@ -84,7 +84,7 @@ function NotificationDropdown({ navigate, unreadCount, onClose }) {
         <button
           type="button"
           onClick={handleMarkAll}
-          className="min-h-9 rounded-lg px-2 text-xs font-semibold text-[var(--cfc-cobalt)] hover:bg-blue-50 disabled:text-slate-400"
+          className="min-h-9 rounded-lg px-2 text-xs font-semibold text-[var(--cfc-cobalt)] hover:bg-[var(--cfc-mist)] disabled:text-slate-400"
           disabled={unreadCount === 0}
         >
           Đã đọc tất cả
@@ -113,7 +113,7 @@ function NotificationDropdown({ navigate, unreadCount, onClose }) {
             onClose();
             navigate('/notifications');
           }}
-          className="min-h-10 w-full rounded-lg text-sm font-semibold text-[var(--cfc-cobalt)] hover:bg-blue-50"
+          className="min-h-10 w-full rounded-lg text-sm font-semibold text-[var(--cfc-cobalt)] hover:bg-[var(--cfc-mist)]"
         >
           Xem tất cả thông báo
         </button>
@@ -129,12 +129,12 @@ function NotificationItem({ notification, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full gap-3 border-b border-slate-100 px-4 py-3 text-left transition hover:bg-slate-50 ${notification.isRead ? 'bg-white' : 'bg-blue-50/45'}`}
+      className={`flex w-full gap-3 border-b border-slate-100 px-4 py-3 text-left transition hover:bg-slate-50 ${notification.isRead ? 'bg-white' : 'bg-emerald-50/60'}`}
     >
       {notification.sender ? (
         <Avatar src={notification.sender.avatarUrl} name={senderName} size="sm" />
       ) : (
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-[var(--cfc-cobalt)]">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--cfc-mist)] text-[var(--cfc-cobalt)]">
           <Bell className="h-4 w-4" />
         </span>
       )}
@@ -143,7 +143,7 @@ function NotificationItem({ notification, onClick }) {
           <span className={`truncate text-sm ${notification.isRead ? 'font-medium text-slate-700' : 'font-bold text-[var(--cfc-ink)]'}`}>
             {notification.title}
           </span>
-          <time className="shrink-0 text-[10px] text-slate-400">
+          <time className="shrink-0 text-2xs text-slate-400">
             {new Date(notification.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}
           </time>
         </span>

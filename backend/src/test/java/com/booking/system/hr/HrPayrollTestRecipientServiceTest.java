@@ -1,6 +1,6 @@
 package com.booking.system.hr;
 
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.hr.api.dto.HrPayrollDtos;
 import com.booking.system.hr.entity.*;
 import com.booking.system.hr.enums.HrPayrollDeliveryStatus;

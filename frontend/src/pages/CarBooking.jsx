@@ -190,8 +190,8 @@ function CarBooking() {
   }, [navigate]);
 
   return (
-    <div className="flex min-h-full w-full flex-col bg-[var(--cfc-canvas)] px-3 py-4 sm:px-5 sm:py-5 xl:px-6">
-      <div className="mx-auto flex w-full max-w-[1500px] flex-1 flex-col">
+    <div className="flex min-h-full w-full flex-col">
+      <div className="flex w-full flex-1 flex-col">
         <BookingPageHeader
           title="Lịch xe công tác"
           description="Theo dõi lịch xe, hành trình và tạo yêu cầu công tác theo khung thời gian."

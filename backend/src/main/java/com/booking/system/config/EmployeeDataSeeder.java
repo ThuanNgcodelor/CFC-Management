@@ -1,9 +1,9 @@
 package com.booking.system.config;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
-import com.booking.system.repository.UserRepository;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
+import com.booking.system.account.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.annotation.Order;

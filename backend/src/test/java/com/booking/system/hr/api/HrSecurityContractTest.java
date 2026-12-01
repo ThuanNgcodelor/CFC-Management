@@ -1,12 +1,15 @@
 package com.booking.system.hr.api;
 
 import com.booking.system.config.SecurityConfig;
-import com.booking.system.entity.User;
-import com.booking.system.enums.RoleEnum;
-import com.booking.system.enums.UserStatus;
-import com.booking.system.repository.UserRepository;
-import com.booking.system.security.JwtAuthFilter;
-import com.booking.system.security.JwtUtils;
+import com.booking.system.account.entity.User;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
+import com.booking.system.account.repository.UserRepository;
+import com.booking.system.account.repository.PermissionAuditEventRepository;
+import com.booking.system.account.repository.UserAppPermissionRepository;
+import com.booking.system.account.service.AppAccessService;
+import com.booking.system.auth.security.JwtAuthFilter;
+import com.booking.system.auth.security.JwtUtils;
 import jakarta.servlet.Filter;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -261,7 +264,8 @@ class HrSecurityContractTest {
 
         @Bean
         JwtAuthFilter jwtAuthFilter(JwtUtils jwtUtils, UserRepository userRepository) {
-            return new JwtAuthFilter(jwtUtils, userRepository);
+            return new JwtAuthFilter(jwtUtils, userRepository, new AppAccessService(
+                    mock(UserAppPermissionRepository.class), mock(PermissionAuditEventRepository.class), userRepository));
         }
 
         @Bean

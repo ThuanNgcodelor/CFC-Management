@@ -117,7 +117,7 @@ export default function RequiredPushNotificationGate({ pushState }) {
               type="button"
               onClick={handleEnable}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-md bg-[var(--cfc-cobalt)] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[var(--cfc-cobalt-dark)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <BellRing className="h-4 w-4" />
               {loading ? 'Đang bật...' : permission === 'granted' ? 'Đăng ký thiết bị' : 'Bật thông báo'}

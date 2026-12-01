@@ -19,11 +19,13 @@ import toast from 'react-hot-toast';
 import { bookingApi } from '../api/bookingApi';
 import { approvalApi } from '../api/approvalApi';
 import { authApi } from '../api/authApi';
+import { canAdministerCars, canAdministerRooms } from '../utils/appAccess';
 import { Avatar } from '../components/ui/Avatar';
 import { Button } from '../components/ui/Button';
 import { Surface } from '../components/ui/Surface';
 import { BookingStatusBadge } from '../components/booking/BookingStatusBadge';
 import { formatViDate, formatViDateTime, formatViTime } from '../utils/dateTime';
+import { PageHeader } from '../components/ui/PageHeader';
 
 function getRoleLabel(role) {
   if (role === 'ADMIN') return 'Quản trị hệ thống';
@@ -64,9 +66,12 @@ export default function BookingDetail() {
   const [processing, setProcessing] = useState(false);
 
   const currentUser = authApi.getUser();
-  const isApprover = currentUser?.role === 'ADMIN' || currentUser?.role === 'MANAGER';
-  const canReject = currentUser?.role === 'ADMIN';
-  const canCancel = currentUser?.role === 'ADMIN';
+  // Quản trị phòng họp xử lý lịch phòng, quản trị xe xử lý lịch xe (ADMIN có cả hai).
+  // Backend kiểm tra lại cùng quy tắc ở mỗi thao tác.
+  const isApprover = type === 'ROOM' ? canAdministerRooms(currentUser)
+    : type === 'CAR' ? canAdministerCars(currentUser) : false;
+  const canReject = isApprover;
+  const canCancel = isApprover;
 
   useEffect(() => {
     let active = true;
@@ -192,8 +197,8 @@ export default function BookingDetail() {
   const visibleApprovers = showAllApprovalSteps ? approvers : approvers.slice(0, 2);
 
   return (
-    <div className="min-h-full bg-[var(--cfc-canvas)] px-4 py-5 sm:px-6 sm:py-7 xl:px-8">
-      <div className="mx-auto max-w-[1240px]">
+    <div className="min-h-full">
+      <div className="w-full">
         <button
           type="button"
           onClick={() => navigate(-1)}
@@ -203,17 +208,12 @@ export default function BookingDetail() {
           Quay lại danh sách
         </button>
 
-        <header className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--cfc-emerald-dark)]">
-              Hồ sơ yêu cầu · {type === 'ROOM' ? 'Phòng họp' : 'Xe công tác'}
-            </p>
-            <h1 className="mt-1.5 break-words text-2xl font-bold tracking-tight text-[var(--cfc-ink)] sm:text-3xl">
-              {displayTitle}
-            </h1>
-          </div>
-          <BookingStatusBadge status={request.status} className="self-start sm:self-auto" />
-        </header>
+        <PageHeader
+          eyebrow={`Hồ sơ yêu cầu · ${type === 'ROOM' ? 'Phòng họp' : 'Xe công tác'}`}
+          title={displayTitle}
+          actions={<BookingStatusBadge status={request.status} />}
+          className="mb-5"
+        />
 
         {loadError && (
           <div role="alert" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
@@ -281,7 +281,7 @@ export default function BookingDetail() {
                       maxLength={500}
                       rows="5"
                       placeholder="Nhập ghi chú nếu cần..."
-                      className="mt-2 min-h-28 w-full resize-y rounded-lg border border-[var(--cfc-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-blue-100"
+                      className="mt-2 min-h-28 w-full resize-y rounded-lg border border-[var(--cfc-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100"
                     />
                     <p className="mt-1 text-right text-xs text-[var(--cfc-muted)]">{note.length}/500</p>
                     <div className="mt-4 grid gap-2">
@@ -409,7 +409,7 @@ function ApprovalTimeline({ request, steps }) {
         <TimelineItem
           icon={Clock}
           title="Đang chờ xử lý"
-          description="Yêu cầu đang chờ ADMIN hoặc MANAGER phê duyệt."
+          description={type === 'CAR' ? "Yêu cầu đang chờ người quản trị xe phê duyệt." : "Yêu cầu đang chờ người quản trị phòng họp phê duyệt."}
           tone="pending"
         />
       )}

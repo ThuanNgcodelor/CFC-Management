@@ -1,10 +1,10 @@
 # CFCBase — Master Context hiện hành
 
-> **Ngày tổng hợp:** 23/11/2026 (Asia/Ho_Chi_Minh); trạng thái source và production được phân biệt bên dưới.
+> **Ngày tổng hợp:** 30/11/2026 (bản dev); bằng chứng production 23/11/2026 (Asia/Ho_Chi_Minh); trạng thái source và production được phân biệt bên dưới.
 > **Mục đích:** bản đồ duy nhất để hiểu, vận hành và tiếp tục phát triển repository CFCBase.
 > **Nguyên tắc:** code, migration và cấu hình hiện tại là nguồn sự thật; tài liệu cũ hoặc ảnh giao diện chỉ dùng để đối chiếu.
 
-[Mục lục toàn bộ tài liệu](README.md) · [Tổng hợp sức khỏe](EMPLOYEE_HEALTH_IMPLEMENTATION_SUMMARY.md) · [Vận hành CI/CD](DEPLOYMENT_CICD_PLAN.md)
+[Tổng hợp dự án](PROJECT_SUMMARY.md) · [Chuẩn giao diện](UI_GUIDE.md) · [Mục lục toàn bộ tài liệu](README.md) · [Tổng hợp sức khỏe](EMPLOYEE_HEALTH_IMPLEMENTATION_SUMMARY.md) · [Vận hành CI/CD](DEPLOYMENT_CICD_PLAN.md)
 
 ## Trạng thái được xác nhận ngày 23/11/2026
 
@@ -27,7 +27,7 @@ Nguồn bằng chứng: log Fedora và ảnh giao diện do người dùng gửi
 
 ## 1. Phạm vi sản phẩm
 
-CFCBase là hệ thống web nội bộ của CFC. Từ 27/07/2026, phạm vi phát triển chủ động chỉ còn **Quản lý Nhân sự (HR)**. Các phần đặt phòng, xe và duyệt booking vẫn nằm trong repository để tương thích dữ liệu/URL nhưng được coi là **legacy/frozen**, không mở rộng nếu chưa có yêu cầu mới.
+CFCBase là hệ thống web nội bộ của CFC gồm Trang chủ, HR, Booking, Office và Quản trị. Từ 27/07/2026 chỉ phát triển HR; ngày 30/11/2026 người dùng mở lại Booking và mở Office theo quyền từng ứng dụng.
 
 | Khu vực | Trạng thái source hiện tại | Ghi chú |
 |---|---|---|
@@ -37,7 +37,8 @@ CFCBase là hệ thống web nội bộ của CFC. Từ 27/07/2026, phạm vi ph
 | Attendance | Hành chính đã có; ca sản xuất Phase 1–6 hoàn tất local | Hành chính giữ luồng cũ; Công nhân/KCS đã có import, matcher, review, sự cố, miễn chấm, UI riêng và xuất bảng công ngang |
 | Tổng hợp đi trễ/TONGHOP Attendance | Đã có bản CFCBase | Chỉ tính batch đã xác nhận, có KPI/lọc/xuất Excel; Apps Script vẫn là nguồn đối chiếu nghiệp vụ |
 | Google Apps Script ngày phép | API đọc đã có | `/api/v1/hr/sync/leave-roster` hiện được permit trong Security; cần bổ sung cơ chế secret/API key khi harden |
-| Booking phòng/xe | Đóng băng | Không xóa code/bảng/route legacy; frontend cũ đã redirect các URL chính về HR |
+| Booking phòng/xe | Mở lại 30/11/2026 (dev) | Quyền theo ứng dụng: Đặt lịch / Quản trị phòng họp / Quản trị xe do ADMIN cấp; giữ URL cũ `/rooms`, `/cars`, `/admin/approvals`; chưa deploy |
+| Office (công văn) | MVP trên dev 30/11/2026, chưa deploy | Soạn, duyệt (TGĐ mặc định, ủy quyền), ban hành, gắn người, thảo luận, công việc; xem mục Office |
 
 Đã có xác nhận release và nhập lịch sử sức khỏe như bảng23/11 ở trên. Những con số nhân sự trong migration/Excel và kết quả dev bên dưới không tự trở thành số liệu production.
 
@@ -90,8 +91,8 @@ flowchart TB
 ### Runtime và công nghệ
 
 - Backend: Spring Boot **4.0.0**, Java **21**, Spring MVC, JPA/Hibernate, Security, WebSocket/STOMP, Redis, Mail, Actuator.
-- Database: MySQL 8; các đối tượng HR do Flyway sở hữu. `LegacySchemaFilterProvider` ngăn Hibernate tự tạo/sửa/xóa bảng `hr_*`.
-- Migration trong source hiện có: **V1 đến V40** (V29 vàV37 là Java). Con số55 bảng `hr_*` là mốc HR trước các module hạ tầng/sức khỏe, không phải tổng schema hiện tại. V27 thêm lịch sử nâng lương, snapshot bậc/ngạch/chu kỳ/ngày hiệu lực và import type `SALARY_RAISE`; V28 thêm trạng thái rà soát, ngày theo dõi lại và index danh sách tới hạn. V29 mở rộng role HR_STAFF trên bảng users legacy. Màn hình Mẫu Word và ONLYOFFICE đã tắt: menu/route không truy cập được, API editor không đăng ký khi flag tắt, script triển khai không khởi động Document Server và dừng container cũ. Việc xuất/xem/tải hợp đồng DOCX và dữ liệu mẫu đã có vẫn hoạt động. [Ghi chú vận hành](HR_WORD_EDITOR_SETUP.md).
+- Database: MySQL 8; các đối tượng HR do Flyway sở hữu. `LegacySchemaFilterProvider` ngăn Hibernate tự tạo/sửa/xóa bảng `hr_*`, `plt_*`, `ofc_*`.
+- Migration trong source hiện có: **V1 đến V43** (V29, V37, V43 là Java). Con số55 bảng `hr_*` là mốc HR trước các module hạ tầng/sức khỏe, không phải tổng schema hiện tại. V27 thêm lịch sử nâng lương, snapshot bậc/ngạch/chu kỳ/ngày hiệu lực và import type `SALARY_RAISE`; V28 thêm trạng thái rà soát, ngày theo dõi lại và index danh sách tới hạn. V29 mở rộng role HR_STAFF trên bảng users legacy. Màn hình Mẫu Word và ONLYOFFICE đã tắt: menu/route không truy cập được, API editor không đăng ký khi flag tắt, script triển khai không khởi động Document Server và dừng container cũ. Việc xuất/xem/tải hợp đồng DOCX và dữ liệu mẫu đã có vẫn hoạt động. [Ghi chú vận hành](HR_WORD_EDITOR_SETUP.md).
 - File Excel/DOCX: Apache POI 5.4.1; hợp đồng DOCX dùng mẫu classpath mặc định hoặc phiên bản active trong kho DB. `HrDocxEngine` thay biến xuyên qua các Word run. Hướng dẫn cài đặt Document Server: [ONLYOFFICE Setup](HR_WORD_EDITOR_SETUP.md).
 - Frontend: React **19.2**, React Router **7**, Vite **8**, Tailwind CSS **4**, Axios, `react-datepicker`, `xlsx`, Lucide, PWA Workbox.
 - Token: access JWT ngắn hạn, refresh JWT lưu cookie/Redis; API HR phân quyền theo ADMIN/MANAGER và phạm vi giới hạn của HR_STAFF (mục 6), trừ các route được permit riêng.
@@ -114,26 +115,27 @@ CFCBase/
 │       │   ├── config/ (AsyncConfig, DataSeeder, EmployeeDataSeeder, FlywayConfig,
 │       │   │   HrProbationJobTemplateSeeder, LegacySchemaFilterProvider,
 │       │   │   SecurityConfig, WebConfig, WebPushConfig, WebSocketConfig)
-│       │   ├── controller/ (ApprovalController, AuthController, BookingCarController,
-│       │   │   BookingRoomController, DashboardController, DepartmentController,
-│       │   │   NotificationController, ProfileUpdateRequestController,
-│       │   │   PushSubscriptionController, ResourceController, SpaForwardController,
-│       │   │   UserController)
-│       │   ├── dto/ (Auth, admin user, booking, dashboard, notification, profile,
-│       │   │   push, registration và response DTOs)
-│       │   ├── entity/ (User, Department, Room, Vehicle, BookingRoom, BookingCar,
-│       │   │   ApprovalStep, Notification, ProfileUpdateRequest, PushSubscription,
-│       │   │   VehicleType)
-│       │   ├── enums/ (RoleEnum, UserStatus, booking/approval/notification/profile enums)
-│       │   ├── event/ (NotificationEvent, NotificationEventListener)
-│       │   ├── repository/ (repository cho user, booking, room, vehicle, approval,
-│       │   │   notification, profile request, push và department)
-│       │   ├── security/ (JwtAuthFilter, JwtUtils)
-│       │   ├── service/ (AuthService, UserAdminService, UserProfileService,
-│       │   │   AccountRegistrationService, ApprovalService, DashboardService,
-│       │   │   BookingRoomService, BookingCarService, NotificationService,
-│       │   │   ProfileUpdateRequestService, EmailService, EmailTemplateService,
-│       │   │   OtpService, OtpMailService, PushService, PushSubscriptionService)
+│       │   ├── auth/ (từ 30/11/2026 gom theo chức năng)
+│       │   │   ├── controller/AuthController, dto/ (login, refresh, logout, OTP, Google)
+│       │   │   ├── security/ (JwtAuthFilter, JwtUtils)
+│       │   │   └── service/ (AuthService, OtpService, OtpMailService)
+│       │   ├── notification/
+│       │   │   ├── controller/ (NotificationController, PushSubscriptionController), dto/
+│       │   │   ├── entity/ (Notification, PushSubscription), enums/ (NotificationType, NotificationPriority)
+│       │   │   ├── event/ (NotificationEvent, NotificationEventListener), repository/
+│       │   │   └── service/ (NotificationService, PushService, PushSubscriptionService,
+│       │   │       EmailService, EmailTemplateService)
+│       │   ├── booking/
+│       │   │   ├── controller/ (BookingRoom, BookingCar, Approval, Resource, Dashboard)
+│       │   │   ├── dto/, entity/ (BookingRoom, BookingCar, ApprovalStep, Room, Vehicle,
+│       │   │   │   VehicleType), enums/ (BookingStatus, ApprovalStatus, RoomStatus), repository/
+│       │   │   └── service/ (BookingRoomService, BookingCarService, ApprovalService, DashboardService)
+│       │   ├── account/ (User, Department, RoleEnum, UserStatus, ProfileUpdateRequest; UserController,
+│       │   │   DepartmentController, ProfileUpdateRequestController; UserAdminService, UserProfileService,
+│       │   │   AccountRegistrationService, ProfileUpdateRequestService)
+│       │   ├── office/ (api, entity, repository, service: công văn)
+│       │   ├── platform/ (files: kho tệp; outbox: thông báo bền vững)
+│       │   ├── controller/SpaForwardController (vỏ SPA), dto/ApiResponse (dùng chung mọi module)
 │       │   └── hr/
 │       │       ├── api/ (HrManagementController, HrActivityController,
 │       │       │   HrWorkforceController, HrImportController, HrAttendanceController,
@@ -159,7 +161,7 @@ CFCBase/
 │       │           HrPayroll*, HrTelegram*, HrSystem/Telegram client)
 │       ├── main/resources/
 │       │   ├── application.properties
-│       │   ├── db/migration/V1__...sql đến V28__...sql
+│       │   ├── db/migration/V1__...sql đến V42__...sql (V29, V37, V43 là Java ở db/migration)
 │       │   └── hr/templates/ (employment-contract-general-labor-template.docx,
 │       │       employment-contract-office-template.docx, labor-book-template.xlsx,
 │       │       probation-contract-template.docx, workforce-export-template.xlsx)
@@ -170,6 +172,8 @@ CFCBase/
 │   │   install-backup-timer.sh, desktop files, systemd service/timer)
 │   └── window/ (build-prod.bat, run.bat, start-tunnel.bat, stop-prod.bat)
 ├── documents/
+│   ├── PROJECT_SUMMARY.md              # tổng hợp dự án, đọc đầu tiên
+│   ├── UI_GUIDE.md                     # chuẩn font, màu, khuôn trang
 │   ├── PROJECT_MASTER_CONTEXT.md       # file master này
 │   ├── TECH_DEBT.md                    # nợ kỹ thuật thực tế sau audit
 │   ├── DECISIONS.md                    # nhật ký quyết định kiến trúc
@@ -188,10 +192,10 @@ CFCBase/
 │       ├── components/ (ui, admin, booking, calendar, HR và PWA/push components)
 │       ├── contexts/NotificationContext*, hooks/usePushNotifications.js
 │       ├── layouts/ (DashboardLayout + app-shell sidebar/topbar/mobile/footer/menu)
-│       ├── pages/ (Login/Register/Profile/ForgotPassword, Admin*, legacy Booking*,
+│       ├── pages/ (home, office, booking, admin, Login/Profile/ForgotPassword, Admin*, Booking*,
 │       │   và pages/hr: Overview, Employees, Forms, Probation, GeneralLabor,
 │       │   Catalogs, Imports, Movements, Rosters, Audit, Telegram, Payroll, Attendance)
-│       ├── styles/ (cfc-design-system.css, hr-responsive.css)
+│       ├── styles/ (cfc-fonts.css, cfc-design-system.css, hr-responsive.css)
 │       └── utils/ (roleNavigation, hr, documents, onboarding, datetime, downloads,
 │           notification, appBadge)
 └── scripts/ (database/Excel/template inspection, HR schema verification,
@@ -279,17 +283,23 @@ API backend nằm dưới `/api/v1/hr/attendance/production`. Source và gate lo
 
 ## 6. Phân quyền và đăng nhập
 
-`RoleEnum` hiện có `ADMIN`, `MANAGER`, `HR_STAFF` (Nhân viên nhân sự), `EMPLOYEE`; `UserStatus` có trạng thái active/pending/rejected/inactive.
+**Mô hình từ 30/11/2026 (dev): quyền theo ứng dụng, ADMIN toàn quyền cấp.** Sau đăng nhập mọi tài khoản về trang Home `/` (giống home.base.vn), chỉ thấy ô ứng dụng được cấp.
 
-| Đối tượng | Đăng nhập | HR API | Admin user API |
-|---|---:|---:|---:|
-| ADMIN + ACTIVE | Có | Có | Có toàn quyền theo service |
-| MANAGER + ACTIVE | Có | Có | Không |
-| HR_STAFF + ACTIVE | Có | Tổng quan và Nhân sự chỉ đọc; Chấm công và Thưởng ca đêm toàn quyền | Không |
-| EMPLOYEE (kể cả ACTIVE) | Không | Không | Không |
-| Pending/rejected/inactive | Không | Không | Chỉ admin hiện hành có thể cập nhật trạng thái |
+| Ứng dụng | Quyền do ADMIN cấp | Lưu ở đâu |
+|---|---|---|
+| HR | Vai trò `users.role`: MANAGER (Quản lý nhân sự) hoặc HR_STAFF (Nhân viên nhân sự); quy tắc HR giữ nguyên | `users.role` |
+| Booking | `BOOKING_USER` (đặt/hủy lịch của mình), `BOOKING_ROOM_ADMIN` (duyệt/từ chối/hủy lịch phòng, thêm/sửa phòng), `BOOKING_CAR_ADMIN` (duyệt/từ chối/hủy lịch xe, thêm/sửa xe và loại xe); tick độc lập | `plt_user_app_permissions` (V41) |
+| Office | `OFFICE_USER` (xem, thảo luận, nhận việc, có thể là người duyệt), `OFFICE_CLERK` (văn thư: soạn/gửi duyệt/gắn người trong kho có MANAGE), `OFFICE_ADMIN` (cấu hình; xem mọi văn bản kể cả bảo mật) | `/api/v1/office/**` cần `APP_OFFICE`; quyền từng văn bản ở `OfficeDocumentQueries` |
+| Toàn hệ thống | `users.role = ADMIN`: mọi quyền mọi app, quản trị tài khoản và phân quyền | `users.role` |
 
-`AuthService.requireLoginRole()` chặn EMPLOYEE ở password login, Google login và refresh. `JwtAuthFilter` dựng principal từ tài khoản ACTIVE và role hiện tại trong DB (ADMIN/MANAGER/HR_STAFF); token cũ của user bị khóa hoặc hạ về EMPLOYEE không được dùng tiếp. Webhook Telegram và `/api/v1/hr/sync/**` giữ nguyên cơ chế hiện tại.
+- **Đăng nhập** khi tài khoản ACTIVE **và** có ít nhất một ứng dụng (vai trò HR hoặc một quyền Booking). EMPLOYEE không có quyền nào vẫn bị chặn ở login, Google login, refresh và WebSocket CONNECT.
+- `AppAccessService` là nơi duy nhất tính ứng dụng/quyền. `JwtAuthFilter` đọc lại DB mỗi request và gắn authority `ROLE_<role>`, `APP_<app>` và tên quyền; thu hồi quyền có hiệu lực ngay (request kế tiếp nhận 401), không cần đăng xuất.
+- Lời gọi API của người đã đăng nhập nhưng thiếu quyền trả **403 JSON** `ApiResponse` (`ApiSecurityResponse`), không đi qua servlet error dispatch (trước đây thành 401 nhầm "hết phiên").
+- Mọi lần tạo tài khoản, cấp/thu quyền, đổi vai trò/trạng thái ghi vào `plt_permission_audit_events` (chỉ ghi thêm); ADMIN xem ở tab **Nhật ký phân quyền**.
+- MANAGER không còn tự có quyền duyệt Booking (trước đây code gộp quyền HR với duyệt). Khi chuyển đổi không tự cấp quyền Booking cho ai; ADMIN tick sau.
+- Tự đăng ký tài khoản (OTP) đã gỡ: chỉ ADMIN tạo tài khoản. Hồ sơ chờ duyệt cũ, nếu có, khi duyệt thành EMPLOYEE chưa có quyền. Quên mật khẩu giữ nguyên.
+
+Webhook Telegram và `/api/v1/hr/sync/**` giữ nguyên cơ chế hiện tại.
 
 HR_STAFF thấy Tổng quan, Nhân sự, Chấm công và Thưởng ca đêm. Tab **Thử nghiệm** nằm trong thanh tab của Chấm công; mục thử độc lập ở thanh bên đã bỏ. Mục Nhân sự cho xem danh sách, chi tiết, lịch sử, ngày phép, hợp đồng và xem/tải các tài liệu đã có; không thêm/sửa/xóa nhân sự, chỉnh ngày phép, tải lên/sửa/xóa tài liệu, tạo bản Word hoặc sửa Word. API nhân sự chỉ cho GET đối với role này; đọc danh mục phục vụ bộ lọc, không cho sửa danh mục. URL trực tiếp của các màn hình ngoài phạm vi hoặc form nhân sự bị chặn, đồng thời backend kiểm tra độc lập.
 
@@ -297,11 +307,11 @@ Tab Thử nghiệm đọc file Excel trong request, dùng parser và matcher ca 
 
 HR_STAFF được xử lý/chốt/mở khóa chấm công và chốt/mở khóa/duyệt/từ chối/hủy ngoại lệ thưởng ca đêm. Quyền ADMIN/MANAGER cũ giữ nguyên; MANAGER không được cấp thêm quyền duyệt thưởng ca đêm. Các quy tắc tính công, ngưỡng và số tiền thưởng không thay đổi. Hồ sơ cá nhân, thông báo và push vẫn dùng hạ tầng chung; không cấp quyền quản trị tài khoản, payroll, nâng lương, thử việc, tăng/giảm hoặc Booking cho HR_STAFF.
 
-V29 là Java Flyway migration mở rộng enum `users.role` trên MySQL, giữ các giá trị cũ, nullability và default. Nếu bảng users chưa có, dùng VARCHAR, hoặc enum đã có HR_STAFF thì không ALTER; bảng users mới vẫn do Hibernate tạo theo mô hình legacy. Sau cập nhật backend, Admin tạo hoặc đổi vai trò tài khoản thành **Nhân viên nhân sự** tại Tài khoản. Tài khoản mới phải ACTIVE; đăng ký OTP vẫn tạo MANAGER chờ duyệt như trước.
+V29 là Java Flyway migration mở rộng enum `users.role` trên MySQL, giữ các giá trị cũ, nullability và default. Nếu bảng users chưa có, dùng VARCHAR, hoặc enum đã có HR_STAFF thì không ALTER; bảng users mới vẫn do Hibernate tạo theo mô hình legacy. Sau cập nhật backend, Admin tạo hoặc đổi vai trò tài khoản thành **Nhân viên nhân sự** tại Tài khoản. Tài khoản mới phải ACTIVE.
 
-Admin có thể phân trang/tìm kiếm user, lọc role/status, tạo/cập nhật user, reset password và thu hồi toàn bộ session; không thể tự hạ quyền hoặc tự khóa tài khoản ADMIN đang đăng nhập. Đăng ký OTP tạo tài khoản MANAGER `PENDING_APPROVAL`, sau đó Admin duyệt.
+Admin có thể phân trang/tìm kiếm user, lọc role/status, tạo/cập nhật user kèm quyền ứng dụng, reset password và thu hồi toàn bộ session; không thể tự hạ quyền hoặc tự khóa tài khoản ADMIN đang đăng nhập.
 
-Frontend `App.jsx` dùng `ProtectedRoute`, `AdminRoute`, `HrRoute`; `roleNavigation.js` đưa mọi role hợp lệ về `/manager/hr`. Các route booking/notification cũ redirect về HR để deep link không gãy; menu hiện tại chỉ hiển thị HR và khu vực quản trị tài khoản.
+Frontend `App.jsx`: `/` là trang Home chọn ứng dụng; `ProtectedRoute` yêu cầu ít nhất một ứng dụng; `HrRoute`, `BookingRoute`, `BookingAdminRoute`, `AdminRoute` chặn theo `utils/appAccess.js` (chỉ để hiển thị, backend kiểm tra độc lập). Menu bên trái chỉ hiện nhóm của ứng dụng đang mở (HR / Booking / Quản trị); nút lưới trên thanh trên quay về Home. Booking dùng lại URL cũ `/rooms`, `/cars`, `/admin/approvals/:id`, `/notifications`, thêm `/booking` và `/booking/resources`. Thông báo realtime (WebSocket) chỉ nạp trong khu Booking, tải theo yêu cầu.
 
 Kiểm tra local 02/11/2026: 45 kiểm thử tập trung vào auth/role/migration/chấm công/thưởng đạt; bộ backend tổng thể còn hai lỗi thiếu fixture `CongXn.xlsx` (đã ghi TECH_DEBT), chưa chạy MySQL live hoặc deploy production. Frontend build đạt, lint 0 lỗi/10 cảnh báo nền; kiểm tra trình duyệt với API giả lập xác nhận menu desktop/mobile, hồ sơ chỉ đọc và chặn URL ngoài quyền. Bundle Thưởng ca đêm vẫn khoảng 914,62 kB (nợ kỹ thuật có sẵn), không thêm thư viện nặng.
 
@@ -309,7 +319,7 @@ Kiểm tra local 02/11/2026: 45 kiểm thử tập trung vào auth/role/migratio
 
 ### Auth và tài khoản
 
-`POST /api/v1/auth/login|google|refresh|logout`, `POST /api/v1/auth/register/request-otp|register/verify|forgot-password/request-otp|forgot-password/reset`; user/profile: `GET /api/v1/users`, `/me`, `/approvers`, registration approvals; `POST/PATCH /api/v1/users...` cho Admin và đổi profile/password theo service.
+`POST /api/v1/auth/login|google|refresh|logout`, `POST /api/v1/auth/forgot-password/request-otp|forgot-password/reset` (tự đăng ký đã gỡ 30/11/2026); user/profile: `GET /api/v1/users`, `/me` (kèm `apps`, `permissions`), `/approvers`, registration approvals; `POST/PATCH /api/v1/users...` cho Admin kèm `permissions`; `GET /api/v1/users/permission-audit` (ADMIN).
 
 ### HR management/workforce
 
@@ -337,9 +347,23 @@ Kiểm tra local 02/11/2026: 45 kiểm thử tập trung vào auth/role/migratio
 - Attendance ca sản xuất: `/api/v1/hr/attendance/production` gồm shift-policies, work-credit-rules, employee-policies, exemptions, imports/recalculate/confirm/reopen/punches, shifts/decision/adjustments/bulk-confirm, incidents/analyze/confirm/cancel và summary/export.
 - Leave sync: `GET /api/v1/hr/sync/leave-roster?period=&activeOnly=`.
 
-### Legacy/frozen endpoints
+### Office (công văn, MVP 30/11/2026, dev)
 
-Room/car booking (`/api/v1/bookings/rooms`, `/cars`), approval (`/api/v1/approvals`), dashboard client/admin, resources, notifications, push subscriptions và departments vẫn tồn tại để tương thích. Không đưa chúng vào roadmap HR mới.
+Package `office/` (api, entity, repository, service) và `platform/` (kho file, outbox). Frontend `pages/office`, `components/office`, đường dẫn `/office/**`.
+
+- Trạng thái: DRAFT → PENDING_APPROVAL → ISSUED → REVOKED; REJECTED hoặc rút lại thì sửa và gửi lại. ISSUED không sửa nội dung/tệp.
+- Người duyệt: ưu tiên kho+loại, kho, loại, mặc định chung; đã cấu hình thì bắt buộc. Chưa cấu hình thì văn thư chọn người khác mình.
+- Ủy quyền theo khoảng ngày (giờ Việt Nam), không chồng, không dây chuyền, kiểm lúc bấm duyệt; lịch sử ghi `on_behalf_of`. Người duyệt gốc vẫn duyệt được.
+- Mọi thay đổi quy trình khóa dòng văn bản và kiểm `rowVersion`; duyệt đồng thời chỉ một người thắng, người kia 409.
+- @ trong ý kiến duyệt thành người nhận. @ trong thảo luận không cấp thêm quyền xem. Chỉ gắn người đã có Office.
+- Xem: người soạn/duyệt từ đầu; người nhận/theo dõi/được giao việc sau ban hành; thành viên kho (kể cả kho cha) xem bản ban hành không bảo mật; văn thư MANAGE xem mọi trạng thái không bảo mật. Không có quyền trả 404. Danh sách và mở chi tiết dùng chung một điều kiện.
+- Tên văn bản bảo mật không đưa vào thông báo/email.
+- Thông báo ghi `plt_notification_outbox` cùng transaction, dispatcher gửi lại khi lỗi (tối đa 8 lần rồi DEAD). Booking/HR vẫn dùng listener sau commit, chung `NotificationDelivery`.
+- File theo SHA-256 trên đĩa `CFC_FILES_ROOT`, không lưu BLOB; kiểm đuôi và magic bytes.
+
+### Booking (mở lại 30/11/2026, dev)
+
+Cần quyền ứng dụng Booking (`APP_BOOKING`): `/api/v1/bookings/rooms|cars`, `/api/v1/approvals/**` (duyệt/từ chối theo quyền quản trị phòng/xe, chỉ yêu cầu PENDING), `/api/v1/dashboard/client`, `/api/v1/resources/rooms|cars|vehicle-types` (GET cho người dùng Booking; POST/PUT phòng cho quản trị phòng, xe và loại xe cho quản trị xe; không xóa, dùng trạng thái). Xe bảo trì/ngưng sử dụng không nhận lịch mới (giống phòng). `/api/v1/dashboard/admin` chỉ ADMIN. Notifications, push subscriptions dùng chung; `GET /api/v1/departments` cho mọi tài khoản đã đăng nhập.
 
 ## 8. Database và migrations
 
@@ -381,6 +405,9 @@ V22–V27 bổ sung tối ưu phân trang, override công ngày, snapshot PDF pa
 | V26 | Chương trình và lịch sử thưởng ca đêm |
 | V27 | Import nâng lương, lịch sử hiệu lực và snapshot bậc/ngạch/ngày tới hạn |
 | V28 | Theo dõi trạng thái rà soát/hoãn nâng lương và index ngày tới hạn |
+| V41 | `plt_user_app_permissions` (quyền ứng dụng) và `plt_permission_audit_events` (nhật ký phân quyền, chỉ ghi thêm); bảng mới, không sửa bảng cũ, không FK sang `users` vì DB mới do Hibernate tạo `users` sau Flyway |
+| V42 | `plt_files`, `plt_notification_outbox` và 13 bảng `ofc_*` của Office; chỉ thêm bảng |
+| V43 | Java: đổi `notifications.type` từ MySQL ENUM sang VARCHAR(64), giữ nguyên dữ liệu |
 
 Flyway cấu hình `baseline-on-migrate` mặc định false, `clean-disabled=true`, `out-of-order=false`. Database legacy chỉ được baseline sau backup đã kiểm tra; không chạy `clean` trên dữ liệu thật.
 
@@ -453,7 +480,7 @@ Không ghi token Cloudflare, Telegram, JWT, SMTP, VAPID hay database password v�
 
 ## 13. Quy tắc bất biến khi tiếp tục phát triển
 
-1. Chỉ mở rộng HR theo roadmap; không tự khởi động lại Booking Phase 6–10.
+1. Mở rộng HR, Booking, Office theo yêu cầu người dùng; không tự thêm tính năng Booking ngoài yêu cầu.
 2. Không xóa bảng/code legacy để “dọn” repository nếu chưa có kế hoạch migration dữ liệu.
 3. Actor/approver/canceller phải lấy từ authenticated principal, không tin id do client gửi.
 4. Dữ liệu import/preview phải có pagination, retention và lý do lỗi; không làm mất dòng gốc chỉ vì thiếu giờ.
@@ -489,8 +516,8 @@ Không ghi token Cloudflare, Telegram, JWT, SMTP, VAPID hay database password v�
 ### Backend
 
 - [pom.xml](../backend/pom.xml) — phiên bản Java/Spring và dependency.
-- [SecurityConfig.java](../backend/src/main/java/com/booking/system/config/SecurityConfig.java), [JwtAuthFilter.java](../backend/src/main/java/com/booking/system/security/JwtAuthFilter.java) — auth/RBAC ở HTTP.
-- [AuthService.java](../backend/src/main/java/com/booking/system/service/AuthService.java), [UserAdminService.java](../backend/src/main/java/com/booking/system/service/UserAdminService.java) — login, role, quản trị tài khoản.
+- [SecurityConfig.java](../backend/src/main/java/com/booking/system/config/SecurityConfig.java), [JwtAuthFilter.java](../backend/src/main/java/com/booking/system/auth/security/JwtAuthFilter.java) — auth/RBAC ở HTTP.
+- [AuthService.java](../backend/src/main/java/com/booking/system/auth/service/AuthService.java), [UserAdminService.java](../backend/src/main/java/com/booking/system/account/service/UserAdminService.java) — login, role, quản trị tài khoản.
 - [HrAttendanceController.java](../backend/src/main/java/com/booking/system/hr/api/HrAttendanceController.java), [HrAttendanceService.java](../backend/src/main/java/com/booking/system/hr/service/HrAttendanceService.java) — Attendance MVP.
 - [HrOcrService.java](../backend/src/main/java/com/booking/system/hr/service/HrOcrService.java), [HrTelegramService.java](../backend/src/main/java/com/booking/system/hr/service/HrTelegramService.java) — tích hợp AI/Telegram.
 - [application.properties](../backend/src/main/resources/application.properties) và [db/migration](../backend/src/main/resources/db/migration/) — runtime defaults và schema.

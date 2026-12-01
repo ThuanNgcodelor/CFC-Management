@@ -4,7 +4,7 @@ Update this file in the same change whenever a cache, config key, or environment
 
 ## Caches
 
-Current state: **no application cache exists** (`@EnableCaching`, `@Cacheable`, `@CacheEvict` are all absent). Redis is declared in `pom.xml` but unused.
+Current state: **no application cache exists** (`@EnableCaching`, `@Cacheable`, `@CacheEvict` are all absent). Redis holds refresh-token sessions and OTP codes only (not an application cache).
 
 When you add a cache, add one row:
 
@@ -27,7 +27,7 @@ Never cache: DRAFT imports/shifts, unconfirmed qualifications, notifications, bo
 | Connection pool (HikariCP) | defaults (10 connections) | |
 | `spring.servlet.multipart.max-file-size` | 50MB | Upload limit for Excel imports |
 | Hibernate dialect | `MySQLDialect` | Tests use H2 |
-| Migrations | Flyway V1 to V33; V1–V28 SQL resources, V29 Java migration, V30–V33 SQL | Schema changes only via new migration; V31–V32 cover infrastructure inventory, IP observations, topology links, assets, and assignment history; V33 stores the singleton encrypted RouterOS connection |
+| Migrations | Flyway V1 to V43; SQL resources except V29, V37 and V43 (Java) | Schema changes only via new migration; V31–V32 cover infrastructure inventory, IP observations, topology links, assets, and assignment history; V33 stores the singleton encrypted RouterOS connection |
 | Secrets and credentials (JWT, DB, SMTP, VAPID) | set through config/env; names only in `application.properties.example` | Defaults currently committed (P0 in TECH_DEBT). Never write values here |
 | `cfc.word-editor.enabled` / `WORD_EDITOR_ENABLED` | `false` mặc định; `run.sh` ép `false` sau khi đọc `.env` và trong backend launcher | Không đăng ký API editor/kho mẫu, không chạy ONLYOFFICE; `run.sh` dừng container cũ và không tạo ingress docs. Muốn bật lại cần quyết định và sửa code triển khai. |
 | `CFC_INFRA_MONITORING_ENABLED` | `false` | Bật polling read-only RouterOS từ backend sau khi kiểm tra route/ACL và tài khoản API riêng; không tự đổi cấu hình router |
@@ -38,6 +38,9 @@ Never cache: DRAFT imports/shifts, unconfirmed qualifications, notifications, bo
 | RouterOS HTTP timeout | connect 3s, read 8s / request | Chỉ GET resource/interface/DHCP/ARP, không retry nền; kiểm tra explicit có thể đọc hai request liên tiếp. Lỗi auth/TLS/timeout dùng thông báo an toàn, không phản chiếu body RouterOS |
 | `CFC_INFRA_POLL_INTERVAL_MS` | `60000` (giới hạn 15–300 giây) | Chu kỳ lấy system resource/interfaces; chỉ truy vấn một router được cấu hình trong catalog |
 | `CFC_INFRA_LOKI_BASE_URL` | trống | URL nội bộ tới Loki; endpoint tra log giới hạn tối đa 7 ngày và 200 dòng/lần |
+| `CFC_FILES_ROOT` / `cfc.files.root` | `${user.home}/cfc-files` | Kho tệp Office. Đặt ngoài thư mục release và phải được backup cùng DB |
+| `cfc.outbox.poll-interval-ms` | `3000` | Chu kỳ gửi `plt_notification_outbox`; lô 20, lease 2 phút, tối đa 8 lần, xóa dòng DONE sau 30 ngày |
+| Giới hạn tệp Office | 25 MB/tệp, 20 tệp/văn bản | Hằng số `OfficeFileRules`; tổng request theo multipart 100 MB |
 | `NETWORK_SYSLOG_BIND_IP` / `NETWORK_SYSLOG_PORT` | `127.0.0.1` / `5514` | Bind UDP syslog Alloy; phải đổi sang IP LAN khi sẵn sàng nhận log và giới hạn bằng firewall |
 | `NETWORK_LOKI_PORT` | `3100` | Port quản trị/query Loki chỉ bind loopback trên host trong overlay compose |
 
@@ -261,3 +264,9 @@ Không thêm cache, dependency hoặc yêu cầu.env mới. Khóa không nằm t
 | Upload frontend | Mutation với QueryClient riêng, không retry tự động upload | Không thêm polling; reset file sau thành công; không lưu workbook trình duyệt lâu dài |
 
 Không thêm.env/dependency/cache. V40 nằm manifest auto-migration tương thích ngược, backup trước kích hoạt; không tự đổi các migration cũ. [Hướng dẫn](HR_LEADERSHIP_PAYROLL_IMPORT.md).
+
+### MySQL QA readiness —26/11/2026
+
+Runner health/MySQL chờ tối đa120giây bằng TCP127.0.0.1 bên trong container, đăng nhập `health_qa` vào schemaQA, không dùng socketroot để xác định sẵn sàng. ImageMySQL chính thức chạy server tạm `--skip-networking` trước khi tạo tài khoản/CSDL; SELECT1 qua socket có thể thành công quá sớm. Mỗi lệnh readiness/SQL helper giới hạn10giây, timeout probe không vượt thời gian còn lại và retry cách tối đa1giây. Tổng deadline vẫn120giây, không thêm env hoặc đổi MySQL production.
+
+Khi SQL/helper thất bại, chỉ hiện tên bước/mãMySQL/SQLSTATE hoặc exitcode/timeout; không đưa rawstderr,SQLbody/password/containerenv vào log. Testcredentials vẫn file0600 và chỉ cấp cho DBQA loopback tạm. Chỉ sau readiness đạt mới tạo schema nâng cấp/chạyMaven; failure vẫn dọncontainer/env theo flow cũ.

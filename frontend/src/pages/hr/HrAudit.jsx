@@ -139,7 +139,7 @@ export default function HrAudit() {
       <div className="hr-responsive-cards hr-responsive-cards--balanced space-y-3">
         {loading ? <div className="rounded-xl border bg-white py-10 text-center text-sm text-gray-500">Đang tải...</div> : result.content.map((event) => (
           <div key={event.id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-            <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-emerald-700">{actionLabel(event.action)}</p><p className="mt-1 text-xs text-gray-500">{formatHrDateTime(event.occurredAt)}</p></div><span className="rounded-full bg-gray-100 px-2 py-1 text-[11px] text-gray-600">{entityLabel(event.entityType)}</span></div>
+            <div className="flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-emerald-700">{actionLabel(event.action)}</p><p className="mt-1 text-xs text-gray-500">{formatHrDateTime(event.occurredAt)}</p></div><span className="rounded-full bg-gray-100 px-2 py-1 text-2xs text-gray-600">{entityLabel(event.entityType)}</span></div>
             <p className="mt-3 text-sm font-medium text-gray-900">{nonEmpty(event.actorDisplayName)}</p><p className="mt-1 text-xs text-gray-500">{nonEmpty(event.actorSubject)}</p>
             <div className="mt-3 space-y-1 border-t border-gray-100 pt-3 text-xs text-gray-500">
               <p>Đối tượng: {nonEmpty(event.entityId)}</p>

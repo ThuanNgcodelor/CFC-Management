@@ -122,15 +122,15 @@ class HrOcrCaptureTest {
     }
 
     @Test void controllerRoundTripSerializesSnapshotsAndProtectsImagesWithNoStore() throws Exception {
-        var user = new com.booking.system.entity.User();
-        user.setId("owner"); user.setStatus(com.booking.system.enums.UserStatus.ACTIVE);
-        user.setRole(com.booking.system.enums.RoleEnum.MANAGER); user.setFullName("Owner");
+        var user = new com.booking.system.account.entity.User();
+        user.setId("owner"); user.setStatus(com.booking.system.account.enums.UserStatus.ACTIVE);
+        user.setRole(com.booking.system.account.enums.RoleEnum.MANAGER); user.setFullName("Owner");
         var principal = new java.util.concurrent.atomic.AtomicReference<>(user);
         var mvc = org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup(
                 new com.booking.system.hr.api.HrOcrCaptureController(service, new com.booking.system.hr.api.HrActorResolver()))
                 .setControllerAdvice(new com.booking.system.hr.api.HrApiExceptionHandler())
                 .setCustomArgumentResolvers(new org.springframework.web.method.support.HandlerMethodArgumentResolver() {
-                    public boolean supportsParameter(org.springframework.core.MethodParameter p) { return p.getParameterType() == com.booking.system.entity.User.class; }
+                    public boolean supportsParameter(org.springframework.core.MethodParameter p) { return p.getParameterType() == com.booking.system.account.entity.User.class; }
                     public Object resolveArgument(org.springframework.core.MethodParameter p, org.springframework.web.method.support.ModelAndViewContainer m,
                                                   org.springframework.web.context.request.NativeWebRequest r, org.springframework.web.bind.support.WebDataBinderFactory b) { return principal.get(); }
                 }).build();

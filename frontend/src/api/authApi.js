@@ -55,16 +55,6 @@ export const authApi = {
     return response.data.data;
   },
 
-  requestRegisterOtp: async (email) => {
-    const response = await baseApi.post('/auth/register/request-otp', { email });
-    return response.data;
-  },
-
-  verifyRegisterOtp: async ({ email, otp, fullName, password }) => {
-    const response = await baseApi.post('/auth/register/verify', { email, otp, fullName, password });
-    return response.data;
-  },
-
   requestForgotPasswordOtp: async (email) => {
     const response = await baseApi.post('/auth/forgot-password/request-otp', { email });
     return response.data;

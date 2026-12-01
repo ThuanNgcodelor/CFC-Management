@@ -1,20 +1,26 @@
 import React, { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
-import { UserPlus, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { userApi } from '../api/userApi';
 import { Button } from '../components/ui/Button';
 import SEOHead from '../components/SEOHead';
 import AdminPendingRegistrations from '../components/admin/AdminPendingRegistrations';
 import AdminUserDirectory from '../components/admin/AdminUserDirectory';
+import AdminPermissionAudit from '../components/admin/AdminPermissionAudit';
+import AppPermissionFields from '../components/admin/AppPermissionFields';
+import { BOOKING_USER, HR_ROLE_OPTIONS } from '../utils/appAccess';
 import { useSearchParams } from 'react-router-dom';
+import { PageHeader } from '../components/ui/PageHeader';
 
 const initialForm = {
   email: '',
   fullName: '',
   password: '',
-  role: 'MANAGER',
+  // Mặc định tài khoản mới chỉ dùng Booking; Admin chọn thêm HR/quyền quản trị nếu cần.
+  role: 'EMPLOYEE',
   departmentId: '',
   jobPosition: '',
+  permissions: [BOOKING_USER],
 };
 
 export default function AdminUsers() {
@@ -47,7 +53,7 @@ export default function AdminUsers() {
 
   useEffect(() => {
     const tab = searchParams.get('tab');
-    setActiveTab(tab === 'pending' || tab === 'create' ? tab : 'all');
+    setActiveTab(['pending', 'create', 'audit'].includes(tab) ? tab : 'all');
   }, [searchParams]);
 
   const selectTab = (tab) => {
@@ -66,6 +72,10 @@ export default function AdminUsers() {
       toast.error('Mật khẩu phải có ít nhất 6 ký tự');
       return;
     }
+    if (form.role === 'EMPLOYEE' && form.permissions.length === 0) {
+      toast.error('Hãy chọn vai trò HR hoặc ít nhất một quyền ứng dụng');
+      return;
+    }
 
     const payload = {
       email: form.email.trim(),
@@ -74,6 +84,7 @@ export default function AdminUsers() {
       role: form.role,
       departmentId: form.departmentId || null,
       jobPosition: form.jobPosition.trim() || null,
+      permissions: form.permissions,
     };
 
     setLoading(true);
@@ -89,30 +100,29 @@ export default function AdminUsers() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[1600px]">
-      <SEOHead title="CFC Base | Quản lý tài khoản" url="https://cfcbooking.io.vn/admin/users" />
+    <div className="w-full">
+      <SEOHead title="CFC Base | Quản lý tài khoản" />
 
-      <div className="mb-6">
-        <div className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700">
-          <UserPlus className="h-4 w-4" />
-          Quản trị tài khoản
-        </div>
-        <h1 className="mt-3 text-2xl font-semibold text-gray-900">Quản lý tài khoản</h1>
-        <p className="mt-2 text-sm text-gray-500">
-          Admin xem mọi tài khoản, phân quyền, khóa/mở và đặt lại mật khẩu. EMPLOYEE không được đăng nhập hệ thống HR.
-        </p>
-      </div>
+      <PageHeader
+        eyebrow="Quản trị hệ thống"
+        title="Quản lý tài khoản"
+        description="Tạo tài khoản, cấp quyền từng ứng dụng (HR, Booking, Office), khóa/mở và đặt lại mật khẩu. Tài khoản chỉ đăng nhập được khi có ít nhất một quyền."
+        className="mb-6"
+      />
 
       <div className="mb-5 flex w-full flex-wrap rounded-lg border border-gray-200 bg-white p-1 shadow-sm sm:w-fit">
-        <button type="button" onClick={() => selectTab('all')} className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium ${activeTab === 'all' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-50'}`}><Users className="h-4 w-4" />Tất cả tài khoản</button>
+        <button type="button" onClick={() => selectTab('all')} className={`flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium ${activeTab === 'all' ? 'bg-[var(--cfc-emerald)] text-white' : 'text-gray-600 hover:bg-gray-50'}`}><Users className="h-4 w-4" />Tất cả tài khoản</button>
         <button type="button" onClick={() => selectTab('pending')} className={`rounded-md px-4 py-2 text-sm font-medium ${activeTab === 'pending' ? 'bg-amber-500 text-white' : 'text-gray-600 hover:bg-gray-50'}`}>Chờ phê duyệt{pendingCount > 0 ? ` (${pendingCount})` : ''}</button>
-        <button type="button" onClick={() => selectTab('create')} className={`rounded-md px-4 py-2 text-sm font-medium ${activeTab === 'create' ? 'bg-blue-600 text-white' : 'text-gray-600 hover:bg-gray-50'}`}>Tạo tài khoản</button>
+        <button type="button" onClick={() => selectTab('create')} className={`rounded-md px-4 py-2 text-sm font-medium ${activeTab === 'create' ? 'bg-[var(--cfc-emerald)] text-white' : 'text-gray-600 hover:bg-gray-50'}`}>Tạo tài khoản</button>
+        <button type="button" onClick={() => selectTab('audit')} className={`rounded-md px-4 py-2 text-sm font-medium ${activeTab === 'audit' ? 'bg-[var(--cfc-emerald)] text-white' : 'text-gray-600 hover:bg-gray-50'}`}>Nhật ký phân quyền</button>
       </div>
 
       {activeTab === 'all' ? (
-        <AdminUserDirectory departments={departments} />
+        <AdminUserDirectory />
       ) : activeTab === 'pending' ? (
         <AdminPendingRegistrations onCountChange={setPendingCount} />
+      ) : activeTab === 'audit' ? (
+        <AdminPermissionAudit />
       ) : (
         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -124,7 +134,7 @@ export default function AdminUsers() {
                   value={form.email}
                   onChange={(event) => updateField('email', event.target.value)}
                   required
-                  className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                   placeholder="staff@company.com"
                 />
               </div>
@@ -135,7 +145,7 @@ export default function AdminUsers() {
                   value={form.fullName}
                   onChange={(event) => updateField('fullName', event.target.value)}
                   required
-                  className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                   placeholder="Nguyễn Văn A"
                 />
               </div>
@@ -149,7 +159,7 @@ export default function AdminUsers() {
                   onChange={(event) => updateField('password', event.target.value)}
                   required
                   minLength={6}
-                  className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                   placeholder="123456"
                 />
               </div>
@@ -159,11 +169,9 @@ export default function AdminUsers() {
                 <select
                   value={form.role}
                   onChange={(event) => updateField('role', event.target.value)}
-                  className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                 >
-                  <option value="MANAGER">Quản lý nhân sự</option>
-                  <option value="HR_STAFF">Nhân viên nhân sự</option>
-                  <option value="ADMIN">Quản trị viên</option>
+                  {HR_ROLE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </div>
 
@@ -172,7 +180,7 @@ export default function AdminUsers() {
                 <input
                   value={form.jobPosition}
                   onChange={(event) => updateField('jobPosition', event.target.value)}
-                  className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                  className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
                   placeholder="Ví dụ: Chuyên viên tổ chức"
                 />
               </div>
@@ -183,7 +191,7 @@ export default function AdminUsers() {
                   value={form.departmentId}
                   onChange={(event) => updateField('departmentId', event.target.value)}
                   disabled={departmentLoading}
-                  className="rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-gray-50"
+                  className="h-11 rounded-lg border border-gray-300 bg-white px-3 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-gray-50"
                 >
                   <option value="">Không chọn phòng ban</option>
                   {departments.map((department) => (
@@ -195,8 +203,14 @@ export default function AdminUsers() {
               </div>
             </div>
 
+            <AppPermissionFields
+              role={form.role}
+              permissions={form.permissions}
+              onChange={(permissions) => updateField('permissions', permissions)}
+            />
+
             <div className="rounded-md border border-amber-100 bg-amber-50 px-3 py-2 text-sm text-amber-700">
-              Có thể tạo tài khoản MANAGER, HR_STAFF hoặc ADMIN. Mật khẩu được mã hóa một chiều; sau khi tạo sẽ không thể xem lại, chỉ có thể đặt mật khẩu mới.
+              Mật khẩu được mã hóa một chiều; sau khi tạo sẽ không thể xem lại, chỉ có thể đặt mật khẩu mới.
             </div>
 
             <div className="flex justify-end">

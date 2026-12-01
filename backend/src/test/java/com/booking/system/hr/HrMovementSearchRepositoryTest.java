@@ -1,6 +1,6 @@
 package com.booking.system.hr;
 
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.hr.api.HrApiException;
 import com.booking.system.hr.api.dto.HrMovementDtos;
 import com.booking.system.hr.entity.*;
@@ -155,7 +155,7 @@ class HrMovementSearchRepositoryTest {
 
     @SpringBootConfiguration
     @EnableAutoConfiguration
-    @EntityScan(basePackages = {"com.booking.system.hr.entity", "com.booking.system.entity"})
+    @EntityScan(basePackages = {"com.booking.system.hr.entity", "com.booking.system.account.entity"})
     @EnableJpaRepositories(basePackages = "com.booking.system.hr.repository")
     static class TestApplication { }
 }

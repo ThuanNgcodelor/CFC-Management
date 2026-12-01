@@ -17,7 +17,7 @@ export const Input = forwardRef(({ label, error, hint, className = '', inputClas
         className={`min-h-11 rounded-lg border bg-white px-3 py-2 text-sm text-[var(--cfc-ink)] shadow-sm transition-[border-color,box-shadow] placeholder:text-slate-400 focus:outline-none focus:ring-2
           ${error
             ? 'border-[var(--cfc-danger)] focus:border-[var(--cfc-danger)] focus:ring-red-100'
-            : 'border-[var(--cfc-border)] focus:border-[var(--cfc-cobalt)] focus:ring-blue-100'}
+            : 'border-[var(--cfc-border)] focus:border-[var(--cfc-cobalt)] focus:ring-emerald-100'}
           ${inputClassName}
         `}
         {...props}

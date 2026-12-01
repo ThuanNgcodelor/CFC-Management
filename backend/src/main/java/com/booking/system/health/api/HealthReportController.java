@@ -1,7 +1,7 @@
 package com.booking.system.health.api;
 
 import com.booking.system.dto.ApiResponse;
-import com.booking.system.entity.User;
+import com.booking.system.account.entity.User;
 import com.booking.system.health.api.HrHealthReportDtos.*;
 import com.booking.system.health.service.HealthReportService;
 import com.booking.system.hr.api.HrActorResolver;

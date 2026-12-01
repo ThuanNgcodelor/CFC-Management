@@ -376,10 +376,10 @@ export default function HrProbationCandidates() {
 
       <nav className="mb-5 flex max-w-full gap-6 overflow-x-auto border-b border-[var(--cfc-border)]" aria-label="Khu vực thử việc">
         <button type="button" onClick={() => selectTab('candidates')} className={`relative whitespace-nowrap px-1 pb-3 text-sm font-semibold transition ${activeTab === 'candidates' ? 'text-emerald-700 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-emerald-600' : 'text-[var(--cfc-muted)] hover:text-[var(--cfc-ink)]'}`}>
-          Ứng viên <span className="ml-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{result.totalElements}</span>
+          Ứng viên <span className="ml-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-2xs font-medium text-slate-600">{result.totalElements}</span>
         </button>
         <button type="button" onClick={() => selectTab('templates')} className={`relative whitespace-nowrap px-1 pb-3 text-sm font-semibold transition ${activeTab === 'templates' ? 'text-emerald-700 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-emerald-600' : 'text-[var(--cfc-muted)] hover:text-[var(--cfc-ink)]'}`}>
-          Mẫu công việc <span className="ml-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">{sortedTemplates.length}</span>
+          Mẫu công việc <span className="ml-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-2xs font-medium text-slate-600">{sortedTemplates.length}</span>
         </button>
       </nav>
 

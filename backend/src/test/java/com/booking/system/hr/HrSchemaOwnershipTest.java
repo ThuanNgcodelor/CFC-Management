@@ -33,6 +33,16 @@ class HrSchemaOwnershipTest {
 
         assertThat(provider.getCreateFilter().includeTable(legacyTable)).isTrue();
         assertThat(provider.getMigrateFilter().includeTable(legacyTable)).isTrue();
+
+        Table platformTable = new Table("orm", "plt_user_app_permissions");
+        assertThat(provider.getCreateFilter().includeTable(platformTable)).isFalse();
+        assertThat(provider.getMigrateFilter().includeTable(platformTable)).isFalse();
+        assertThat(provider.getDropFilter().includeTable(platformTable)).isFalse();
+
+        Table officeTable = new Table("orm", "ofc_documents");
+        assertThat(provider.getCreateFilter().includeTable(officeTable)).isFalse();
+        assertThat(provider.getMigrateFilter().includeTable(officeTable)).isFalse();
+        assertThat(provider.getDropFilter().includeTable(officeTable)).isFalse();
     }
 
     @Test

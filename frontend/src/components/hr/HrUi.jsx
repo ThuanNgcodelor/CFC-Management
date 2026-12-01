@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AlertCircle, ChevronLeft, ChevronRight, Inbox, LoaderCircle, X } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { PageHeader } from '../ui/PageHeader';
 import { statusLabel, statusTone } from '../../utils/hr';
 
 const TONE_CLASSES = {
@@ -14,7 +15,7 @@ const TONE_CLASSES = {
 export function HrPageShell({ children, size = 'wide', className = '' }) {
   const sizes = {
     wide: 'max-w-[1600px]',
-    standard: 'max-w-[1440px]',
+    standard: 'max-w-[1600px]',
     readable: 'max-w-6xl',
   };
   return (
@@ -25,16 +26,7 @@ export function HrPageShell({ children, size = 'wide', className = '' }) {
 }
 
 export function HrPageHeader({ eyebrow = 'Quản lý nhân sự', title, description, actions }) {
-  return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">{eyebrow}</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-gray-900">{title}</h1>
-        {description && <p className="mt-2 max-w-3xl text-sm leading-6 text-gray-500">{description}</p>}
-      </div>
-      {actions && <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row">{actions}</div>}
-    </div>
-  );
+  return <PageHeader eyebrow={eyebrow} title={title} description={description} actions={actions} className="mb-6" />;
 }
 
 export function HrDrawer({ isOpen, onClose, title, description, children, size = 'standard' }) {

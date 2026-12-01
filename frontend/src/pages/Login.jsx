@@ -55,9 +55,9 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9FAFB] flex flex-col justify-center items-center p-4 font-sans text-gray-900">
+    <div className="cfc-home-glow min-h-screen flex flex-col justify-center items-center p-4 font-sans text-gray-900">
       <SEOHead
-        title="CFC Base | Đăng nhập hệ thống đặt phòng & xe nội bộ"
+        title="CFC Base | Đăng nhập"
         description="Đăng nhập vào CFC Base — hệ thống quản lý đặt phòng họp và xe công nội bộ của CFC. Nhanh chóng, tiện lợi, bảo mật."
         url="https://cfcbooking.io.vn/login"
       />
@@ -67,7 +67,7 @@ export default function Login() {
           <div className="w-20 h-20 flex items-center justify-center mb-2">
             <img src="/logo2.png" alt="CFC Logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-2xl font-semibold text-gray-900 tracking-tight mt-2">CFC Base</h1>
+          <h1 className="text-2xl font-bold text-gray-900 tracking-tight mt-2">CFC Base</h1>
           <p className="text-sm text-gray-500 mt-2 text-center">
             Hệ thống nội bộ CFC
           </p>
@@ -88,7 +88,7 @@ export default function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-colors"
+              className="px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-600 transition-colors"
             />
           </div>
 
@@ -101,7 +101,7 @@ export default function Login() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-colors"
+                className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-emerald-100 focus:border-emerald-600 transition-colors"
               />
               <button
                 type="button"
@@ -122,13 +122,13 @@ export default function Login() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-blue-600 cursor-pointer accent-blue-600"
+                className="w-4 h-4 rounded border-gray-300 text-blue-600 cursor-pointer accent-[var(--cfc-cobalt)]"
               />
               <label htmlFor="rememberMe" className="text-sm text-gray-600 cursor-pointer select-none">
                 Nhớ email
               </label>
             </div>
-            <Link to="/forgot-password" className="text-sm font-medium text-blue-600 hover:text-blue-700">
+            <Link to="/forgot-password" className="text-sm font-medium text-[var(--cfc-cobalt)] hover:text-[var(--cfc-cobalt-dark)]">
               Quên mật khẩu?
             </Link>
           </div>
@@ -138,11 +138,8 @@ export default function Login() {
           </Button>
         </form>
 
-        <p className="text-center text-sm text-gray-600">
-          Chưa có tài khoản?{' '}
-          <Link to="/register" className="font-medium text-blue-600 hover:text-blue-700">
-            Đăng ký bằng email
-          </Link>
+        <p className="text-center text-sm text-gray-500">
+          Tài khoản do quản trị viên cấp. Liên hệ quản trị viên nếu bạn chưa có tài khoản.
         </p>
 
       </div>

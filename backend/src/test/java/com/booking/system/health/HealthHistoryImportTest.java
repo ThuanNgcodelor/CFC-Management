@@ -1,7 +1,6 @@
 package com.booking.system.health;
 
-import com.booking.system.entity.User;
-import com.booking.system.enums.*;
+import com.booking.system.account.entity.User;
 import com.booking.system.health.importer.*;
 import com.booking.system.health.importer.baseline.*;
 import com.booking.system.health.importer.history.*;
@@ -23,6 +22,8 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static com.booking.system.health.importer.baseline.HealthBaselineData.*;
+import com.booking.system.account.enums.RoleEnum;
+import com.booking.system.account.enums.UserStatus;
 
 @SpringBootTest(classes={HealthPhase2Test.Config.class,HealthHistoryImportTest.FixtureConfig.class},properties={
  "spring.datasource.url=jdbc:h2:mem:health_history_import;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1",
@@ -49,7 +50,7 @@ class HealthHistoryImportTest {
         var employee=fixture.people.findAll().stream().filter(e->e.getEmployeeCode().equals("BASEDEV01")).findFirst().orElseThrow();employee.setDateOfBirth(LocalDate.of(1990,1,2));fixture.people.saveAndFlush(employee);
         Files.deleteIfExists(directory.resolve("private/history.key"));Files.deleteIfExists(directory.resolve("private/history-import-receipt.json"));
         bundle(fixture.dataset("II"));
-        var tokens=context.getBean(com.booking.system.security.JwtUtils.class);var users=context.getBean(com.booking.system.repository.UserRepository.class);
+        var tokens=context.getBean(com.booking.system.auth.security.JwtUtils.class);var users=context.getBean(com.booking.system.account.repository.UserRepository.class);
         for(var role:List.of(RoleEnum.ADMIN,RoleEnum.MANAGER,RoleEnum.HR_STAFF)) {
             var user=new User();user.setId("history-user-"+role);user.setEmail(role+"@example.test");user.setFullName("Fixture "+role);user.setRole(role);user.setStatus(UserStatus.ACTIVE);
             when(tokens.validateJwtToken(role.name())).thenReturn(true);when(tokens.getEmailFromJwtToken(role.name())).thenReturn(user.getEmail());when(users.findByEmail(user.getEmail())).thenReturn(Optional.of(user));

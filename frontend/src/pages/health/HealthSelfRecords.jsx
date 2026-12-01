@@ -21,7 +21,7 @@ export default function HealthSelfRecords({ api, onExit }) {
   const toggle = (id) => setSelected((current) => current.includes(id) ? current.filter((value) => value !== id) : [...current, id]);
   return <main className="mx-auto min-h-screen max-w-5xl space-y-5 bg-slate-50 px-4 py-6 text-slate-900 sm:px-6">
     <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-100 bg-white p-5">
-      <div><p className="text-xs font-semibold tracking-widest text-emerald-700">CFC · SỔ SỨC KHỎE</p><h1 className="mt-1 text-2xl font-semibold">Sức khỏe của tôi</h1></div>
+      <div><p className="text-xs font-semibold tracking-widest text-emerald-700">CFC · SỔ SỨC KHỎE</p><h1 className="mt-1 text-2xl font-bold">Sức khỏe của tôi</h1></div>
       <Button variant="secondary" onClick={onExit}>Thoát tra cứu</Button>
     </header>
     <p className="text-sm text-slate-600">Chỉ hiển thị kết quả của bạn đã được công bố. Thiếu dữ liệu không đồng nghĩa chưa khám hoặc sức khỏe bình thường. Hãy thoát khi dùng xong trên máy chung.</p>
