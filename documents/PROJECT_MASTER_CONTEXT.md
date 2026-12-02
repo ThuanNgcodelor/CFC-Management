@@ -370,6 +370,8 @@ Package `office/` (api, entity, repository, service) và `platform/` (kho file, 
 
 Cần quyền ứng dụng Booking (`APP_BOOKING`): `/api/v1/bookings/rooms|cars`, `/api/v1/approvals/**` (duyệt/từ chối theo quyền quản trị phòng/xe, chỉ yêu cầu PENDING), `/api/v1/dashboard/client`, `/api/v1/resources/rooms|cars|vehicle-types` (GET cho người dùng Booking; POST/PUT phòng cho quản trị phòng, xe và loại xe cho quản trị xe; không xóa, dùng trạng thái). Xe bảo trì/ngưng sử dụng không nhận lịch mới (giống phòng). `/api/v1/dashboard/admin` chỉ ADMIN. Notifications, push subscriptions dùng chung; `GET /api/v1/departments` cho mọi tài khoản đã đăng nhập.
 
+Trang chi tiết dùng loại yêu cầu `ROOM` hoặc `CAR` để hiển thị đúng người phụ trách trong mục Lịch sử xử lý khi yêu cầu đang chờ duyệt.
+
 ## 8. Database và migrations
 
 ### 8.1 Mốc lịch sử55 bảng HR trong V1–V28

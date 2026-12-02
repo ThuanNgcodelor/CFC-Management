@@ -260,7 +260,7 @@ export default function BookingDetail() {
             <Surface className="overflow-hidden">
               <SectionHeader title="Lịch sử xử lý" description="Các mốc của yêu cầu được lưu theo thứ tự thời gian." />
               <div className="px-5 py-5 sm:px-6">
-                <ApprovalTimeline request={request} steps={approvalSteps} />
+                <ApprovalTimeline request={request} steps={approvalSteps} bookingType={type} />
               </div>
             </Surface>
           </main>
@@ -384,7 +384,7 @@ function DetailRow({ icon: Icon, label, value, secondary, multiline = false }) {
   );
 }
 
-function ApprovalTimeline({ request, steps }) {
+function ApprovalTimeline({ request, steps, bookingType }) {
   const chronologicalSteps = [...steps].reverse();
   return (
     <ol className="relative ml-2 border-l border-[var(--cfc-border)]">
@@ -409,7 +409,9 @@ function ApprovalTimeline({ request, steps }) {
         <TimelineItem
           icon={Clock}
           title="Đang chờ xử lý"
-          description={type === 'CAR' ? "Yêu cầu đang chờ người quản trị xe phê duyệt." : "Yêu cầu đang chờ người quản trị phòng họp phê duyệt."}
+          description={bookingType === 'CAR'
+            ? 'Yêu cầu đang chờ người quản trị xe phê duyệt.'
+            : 'Yêu cầu đang chờ người quản trị phòng họp phê duyệt.'}
           tone="pending"
         />
       )}
