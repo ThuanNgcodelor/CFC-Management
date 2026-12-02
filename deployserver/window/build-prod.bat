@@ -56,7 +56,7 @@ if not exist "%STAGING_JAR%" (
 echo.
 
 echo [3/4] Smoke test Web Push trong production jar...
-java -Xms32m -Xmx256m "-Dloader.path=%STAGING_DIR%\test-classes" "-Dloader.main=com.booking.system.config.WebPushExecutableJarSmoke" -cp "%STAGING_JAR%" org.springframework.boot.loader.launch.PropertiesLauncher
+java -Xms32m -Xmx256m "-Dloader.path=%STAGING_DIR%\test-classes" "-Dloader.main=com.cfc.system.config.WebPushExecutableJarSmoke" -cp "%STAGING_JAR%" org.springframework.boot.loader.launch.PropertiesLauncher
 if errorlevel 1 (
   echo [ERROR] Production jar Web Push smoke test that bai.
   echo Backend dang chay va production jar cu van duoc giu nguyen.

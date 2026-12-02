@@ -76,7 +76,7 @@ Commands (run from the matching directory):
 ### Error handling and validation
 - Never swallow exceptions: no `catch (Exception ignored) {}`. At minimum `log.warn` with context (row, id), never secrets.
 - Every `@RequestBody` on POST/PUT must use `@Valid`; put constraints on the DTO.
-- Every new controller under `com.booking.system.hr.api` must be covered by `HrApiExceptionHandler` (check its `assignableTypes`), so errors return `ApiResponse.error()` JSON.
+- Every new controller under `com.cfc.system.hr.api` must be covered by `HrApiExceptionHandler` (check its `assignableTypes`), so errors return `ApiResponse.error()` JSON.
 
 ## 6. Backend Performance Rules
 
@@ -151,7 +151,7 @@ HR has more than the two modules detailed below. Other running modules (read the
 | Import baseline | `HrBaselineWorkbookParser`, `HrBaselineImportPersistence` | |
 | Xuất Excel | `HrExcelExportService` | |
 
-Legacy feature packages (since 2026-11-30): `auth/` (login, JWT, OTP), `notification/` (in-app, push, email), `booking/` (room/car booking, approval, resources, dashboard), `account/` (users, departments, roles, profile requests, registration); shared `dto/ApiResponse` stays at the root. Backend root: `backend/src/main/java/com/booking/system/hr/` (`api/`, `api/dto/`, `service/`, `importer/`, `entity/`, `repository/`). Frontend: `frontend/src/` (`api/`, `components/{admin,hr,ui}/`, `contexts/`, `hooks/`, `layouts/`, `pages/{admin,hr}/`, `styles/`, `utils/`). Entities extend `HrBaseEntity` (has `rowVersion`).
+Legacy feature packages (since 2026-11-30): `auth/` (login, JWT, OTP), `notification/` (in-app, push, email), `booking/` (room/car booking, approval, resources, dashboard), `account/` (users, departments, roles, profile requests, registration); shared `dto/ApiResponse` stays at the root. Backend root: `backend/src/main/java/com/cfc/system` (`api/`, `api/dto/`, `service/`, `importer/`, `entity/`, `repository/`). Frontend: `frontend/src/` (`api/`, `components/{admin,hr,ui}/`, `contexts/`, `hooks/`, `layouts/`, `pages/{admin,hr}/`, `styles/`, `utils/`). Entities extend `HrBaseEntity` (has `rowVersion`).
 
 ## 10. Production Attendance And Night Rewards (detailed domain)
 

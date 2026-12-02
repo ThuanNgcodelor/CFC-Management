@@ -1,0 +1,86 @@
+package com.cfc.system.auth.controller;
+
+import com.cfc.system.dto.ApiResponse;
+import com.cfc.system.auth.dto.AuthResponse;
+import com.cfc.system.auth.dto.ForgotPasswordOtpRequest;
+import com.cfc.system.auth.dto.GoogleLoginRequest;
+import com.cfc.system.auth.dto.LoginRequest;
+import com.cfc.system.auth.dto.LogoutRequest;
+import com.cfc.system.auth.dto.RefreshTokenRequest;
+import com.cfc.system.auth.dto.ResetPasswordRequest;
+import com.cfc.system.auth.service.AuthService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
+public class AuthController {
+
+    private final AuthService authService;
+
+    // Đăng nhập bằng email và mật khẩu.
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<AuthResponse>> login(@Valid @RequestBody LoginRequest request) {
+        try {
+            AuthResponse response = authService.authenticate(request.getEmail(), request.getPassword());
+            return ResponseEntity.ok(ApiResponse.success(response, "Đăng nhập thành công"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error(401, e.getMessage()));
+        }
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<ApiResponse<AuthResponse>> googleLogin(@Valid @RequestBody GoogleLoginRequest request) {
+        try {
+            // Uncomment line below to bypass real Google Verification if you don't have Client ID configured yet
+            // AuthResponse response = authService.authenticateDummyForDev("admin@booking.com");
+
+            AuthResponse response = authService.authenticateWithGoogle(request.getIdToken());
+            return ResponseEntity.ok(ApiResponse.success(response, "Đăng nhập thành công"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error(401, e.getMessage()));
+        }
+    }
+
+    // Gửi OTP để đặt lại mật khẩu.
+    @PostMapping("/forgot-password/request-otp")
+    public ResponseEntity<ApiResponse<Void>> requestForgotPasswordOtp(@Valid @RequestBody ForgotPasswordOtpRequest request) {
+        try {
+            authService.requestForgotPasswordOtp(request.email());
+            return ResponseEntity.ok(ApiResponse.success(null, "Đã gửi mã OTP đặt lại mật khẩu tới email"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(400, e.getMessage()));
+        }
+    }
+
+    // Xác thực OTP và cập nhật mật khẩu mới.
+    @PostMapping("/forgot-password/reset")
+    public ResponseEntity<ApiResponse<Void>> resetPasswordWithOtp(@Valid @RequestBody ResetPasswordRequest request) {
+        try {
+            authService.resetPasswordWithOtp(request.email(), request.otp(), request.newPassword());
+            return ResponseEntity.ok(ApiResponse.success(null, "Đổi mật khẩu thành công"));
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(ApiResponse.error(400, e.getMessage()));
+        }
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<ApiResponse<AuthResponse>> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {
+        try {
+            AuthResponse response = authService.refreshToken(request.getRefreshToken());
+            return ResponseEntity.ok(ApiResponse.success(response, "Refresh token thành công"));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error(401, e.getMessage()));
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout(@Valid @RequestBody LogoutRequest request) {
+        authService.logout(request.getRefreshToken());
+        return ResponseEntity.ok(ApiResponse.success(null, "Đăng xuất thành công"));
+    }
+}

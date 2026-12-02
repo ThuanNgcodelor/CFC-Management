@@ -110,7 +110,7 @@ CFCBase/
 ├── backend/
 │   ├── pom.xml, mvnw, mvnw.cmd
 │   └── src/
-│       ├── main/java/com/booking/system/
+│       ├── main/java/com/cfc/system/
 │       │   ├── BookingSystemApplication.java
 │       │   ├── config/ (AsyncConfig, DataSeeder, EmployeeDataSeeder, FlywayConfig,
 │       │   │   HrProbationJobTemplateSeeder, LegacySchemaFilterProvider,
@@ -165,7 +165,7 @@ CFCBase/
 │       │   └── hr/templates/ (employment-contract-general-labor-template.docx,
 │       │       employment-contract-office-template.docx, labor-book-template.xlsx,
 │       │       probation-contract-template.docx, workforce-export-template.xlsx)
-│       └── test/java/com/booking/system/ (unit, API, schema, migration và integration tests)
+│       └── test/java/com/cfc/system/ (unit, API, schema, migration và integration tests)
 ├── deployserver/
 │   ├── linux/ (build-prod.sh, run.sh, stop-prod.sh, backup-database.sh,
 │   │   restore-database.sh, capture-legacy-table-counts.sh, verify-hr-phase1.sh,
@@ -523,10 +523,10 @@ Không ghi token Cloudflare, Telegram, JWT, SMTP, VAPID hay database password v�
 ### Backend
 
 - [pom.xml](../backend/pom.xml) — phiên bản Java/Spring và dependency.
-- [SecurityConfig.java](../backend/src/main/java/com/booking/system/config/SecurityConfig.java), [JwtAuthFilter.java](../backend/src/main/java/com/booking/system/auth/security/JwtAuthFilter.java) — auth/RBAC ở HTTP.
-- [AuthService.java](../backend/src/main/java/com/booking/system/auth/service/AuthService.java), [UserAdminService.java](../backend/src/main/java/com/booking/system/account/service/UserAdminService.java) — login, role, quản trị tài khoản.
-- [HrAttendanceController.java](../backend/src/main/java/com/booking/system/hr/api/HrAttendanceController.java), [HrAttendanceService.java](../backend/src/main/java/com/booking/system/hr/service/HrAttendanceService.java) — Attendance MVP.
-- [HrOcrService.java](../backend/src/main/java/com/booking/system/hr/service/HrOcrService.java), [HrTelegramService.java](../backend/src/main/java/com/booking/system/hr/service/HrTelegramService.java) — tích hợp AI/Telegram.
+- [SecurityConfig.java](../backend/src/main/java/com/cfc/system/config/SecurityConfig.java), [JwtAuthFilter.java](../backend/src/main/java/com/cfc/system/auth/security/JwtAuthFilter.java) — auth/RBAC ở HTTP.
+- [AuthService.java](../backend/src/main/java/com/cfc/system/auth/service/AuthService.java), [UserAdminService.java](../backend/src/main/java/com/cfc/system/account/service/UserAdminService.java) — login, role, quản trị tài khoản.
+- [HrAttendanceController.java](../backend/src/main/java/com/cfc/system/hr/api/HrAttendanceController.java), [HrAttendanceService.java](../backend/src/main/java/com/cfc/system/hr/service/HrAttendanceService.java) — Attendance MVP.
+- [HrOcrService.java](../backend/src/main/java/com/cfc/system/hr/service/HrOcrService.java), [HrTelegramService.java](../backend/src/main/java/com/cfc/system/hr/service/HrTelegramService.java) — tích hợp AI/Telegram.
 - [application.properties](../backend/src/main/resources/application.properties) và [db/migration](../backend/src/main/resources/db/migration/) — runtime defaults và schema.
 
 ### Frontend

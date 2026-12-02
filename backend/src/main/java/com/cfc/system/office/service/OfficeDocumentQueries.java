@@ -1,0 +1,176 @@
+package com.cfc.system.office.service;
+
+import com.cfc.system.office.entity.OfficeDocument;
+import com.cfc.system.office.entity.OfficeTypes.Kind;
+import com.cfc.system.office.entity.OfficeTypes.ParticipantRole;
+import com.cfc.system.office.entity.OfficeTypes.Status;
+import com.cfc.system.office.service.OfficeAccess.Viewer;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The only place that decides who may see a document. Listing and opening one document share the
+ * same predicate, so a document can never be opened by someone who would not find it in the list.
+ */
+@Component
+@RequiredArgsConstructor
+public class OfficeDocumentQueries {
+
+    public enum Queue { ALL, AWAITING_ME, RECEIVED, FOLLOWING, CREATED_BY_ME, FAVORITES }
+
+    public record Filter(Queue queue, Set<String> storageIds, Kind kind, Status status, String typeId, String keyword) {
+        static Filter none() {
+            return new Filter(Queue.ALL, null, null, null, null, null);
+        }
+    }
+
+    public record Result(List<OfficeDocument> content, long total) {
+    }
+
+    private static final String ACTIVE_DELEGATION = "exists (select 1 from OfficeDelegation g"
+            + " where g.delegateUserId = :me and g.delegatorUserId = d.approverUserId and g.revokedAt is null"
+            + " and g.startDate <= :today and g.endDate >= :today)";
+    private static final String DECIDES_FOR = "(d.approverUserId = :me or " + ACTIVE_DELEGATION + ")";
+    private static final String MAY_DECIDE = "d.status = :pending and " + DECIDES_FOR;
+
+    private final EntityManager entityManager;
+
+    @Transactional(readOnly = true)
+    public Result search(Viewer viewer, Filter filter, int page, int size) {
+        Map<String, Object> parameters = new HashMap<>();
+        String where = where(viewer, filter, parameters);
+        long total = bind(entityManager.createQuery("select count(d) from OfficeDocument d" + where, Long.class),
+                parameters).getSingleResult();
+        List<OfficeDocument> content = total == 0 ? List.of() : bind(entityManager.createQuery(
+                "select d from OfficeDocument d" + where + " order by d.createdAt desc, d.id", OfficeDocument.class),
+                parameters).setFirstResult(page * size).setMaxResults(size).getResultList();
+        return new Result(content, total);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean canView(Viewer viewer, String documentId) {
+        Map<String, Object> parameters = new HashMap<>();
+        String where = where(viewer, Filter.none(), parameters) + " and d.id = :documentId";
+        parameters.put("documentId", documentId);
+        return bind(entityManager.createQuery("select count(d) from OfficeDocument d" + where, Long.class), parameters)
+                .getSingleResult() > 0;
+    }
+
+    /** The assigned approver, or a delegate whose delegation is active today. */
+    @Transactional(readOnly = true)
+    public boolean mayDecide(Viewer viewer, String documentId) {
+        return entityManager.createQuery("select count(d) from OfficeDocument d where d.id = :documentId and "
+                        + MAY_DECIDE, Long.class)
+                .setParameter("documentId", documentId).setParameter("me", viewer.userId())
+                .setParameter("today", viewer.today()).setParameter("pending", Status.PENDING_APPROVAL)
+                .getSingleResult() > 0;
+    }
+
+    /** Same person check without the status, to tell a late decider that someone else was faster. */
+    @Transactional(readOnly = true)
+    public boolean decidesFor(Viewer viewer, String documentId) {
+        return entityManager.createQuery("select count(d) from OfficeDocument d where d.id = :documentId and "
+                        + DECIDES_FOR, Long.class)
+                .setParameter("documentId", documentId).setParameter("me", viewer.userId())
+                .setParameter("today", viewer.today()).getSingleResult() > 0;
+    }
+
+    private String where(Viewer viewer, Filter filter, Map<String, Object> parameters) {
+        StringBuilder where = new StringBuilder(" where ").append(visible(viewer, parameters));
+        appendQueue(filter.queue(), viewer, where, parameters);
+        if (filter.storageIds() != null) {
+            append(where, parameters, " and d.storageId in :storageIds", "storageIds", filter.storageIds());
+        }
+        if (filter.kind() != null) {
+            append(where, parameters, " and d.kind = :kind", "kind", filter.kind());
+        }
+        if (filter.status() != null) {
+            append(where, parameters, " and d.status = :status", "status", filter.status());
+        }
+        if (filter.typeId() != null && !filter.typeId().isBlank()) {
+            append(where, parameters, " and d.typeId = :typeId", "typeId", filter.typeId());
+        }
+        if (filter.keyword() != null && !filter.keyword().isBlank()) {
+            append(where, parameters, " and (lower(d.title) like :q escape '!' or lower(d.documentNumber) like :q escape '!'"
+                            + " or lower(d.senderUnit) like :q escape '!')",
+                    "q", "%" + OfficeDirectory.escapeLike(filter.keyword().trim().toLowerCase()) + "%");
+        }
+        return where.toString();
+    }
+
+    private static String visible(Viewer viewer, Map<String, Object> parameters) {
+        if (viewer.admin()) {
+            return "1 = 1";
+        }
+        me(viewer, parameters);
+        pending(viewer, parameters);
+        parameters.put("published", List.of(Status.ISSUED, Status.REVOKED));
+        // Người nhận/theo dõi chỉ thấy sau khi ban hành; người soạn và người duyệt thấy từ đầu.
+        parameters.put("insiderRoles", List.of(ParticipantRole.DRAFTER, ParticipantRole.APPROVER));
+        StringBuilder rule = new StringBuilder("(exists (select 1 from OfficeParticipant p where p.documentId = d.id"
+                + " and p.userId = :me and (p.role in :insiderRoles or d.status in :published)) or (" + MAY_DECIDE + ")");
+        if (!viewer.visibleStorageIds().isEmpty()) {
+            append(rule, parameters, " or (d.confidential = false and d.status in :published and d.storageId in :visibleIds)",
+                    "visibleIds", viewer.visibleStorageIds());
+        }
+        if (viewer.clerk() && !viewer.managedStorageIds().isEmpty()) {
+            append(rule, parameters, " or (d.confidential = false and d.storageId in :managedIds)",
+                    "managedIds", viewer.managedStorageIds());
+        }
+        return rule.append(")").toString();
+    }
+
+    private static void appendQueue(Queue queue, Viewer viewer, StringBuilder where, Map<String, Object> parameters) {
+        if (queue == null || queue == Queue.ALL) {
+            return;
+        }
+        me(viewer, parameters);
+        switch (queue) {
+            case AWAITING_ME -> {
+                pending(viewer, parameters);
+                where.append(" and ").append(MAY_DECIDE);
+            }
+            case RECEIVED -> participantQueue(where, parameters,
+                    List.of(ParticipantRole.RECIPIENT, ParticipantRole.ASSIGNEE));
+            case FOLLOWING -> participantQueue(where, parameters, List.of(ParticipantRole.FOLLOWER));
+            case CREATED_BY_ME -> where.append(" and d.createdBy = :me");
+            case FAVORITES -> where.append(" and exists (select 1 from OfficeFavorite f"
+                    + " where f.documentId = d.id and f.userId = :me)");
+            default -> throw new IllegalArgumentException("Unsupported queue");
+        }
+    }
+
+    private static void participantQueue(StringBuilder where, Map<String, Object> parameters,
+                                         List<ParticipantRole> roles) {
+        append(where, parameters, " and exists (select 1 from OfficeParticipant q where q.documentId = d.id"
+                + " and q.userId = :me and q.role in :queueRoles)", "queueRoles", roles);
+    }
+
+    private static void me(Viewer viewer, Map<String, Object> parameters) {
+        parameters.put("me", viewer.userId());
+    }
+
+    private static void pending(Viewer viewer, Map<String, Object> parameters) {
+        parameters.put("pending", Status.PENDING_APPROVAL);
+        parameters.put("today", viewer.today());
+    }
+
+    private static void append(StringBuilder target, Map<String, Object> parameters, String condition, String name,
+                               Object value) {
+        target.append(condition);
+        parameters.put(name, value);
+    }
+
+    private static <T> TypedQuery<T> bind(TypedQuery<T> query, Map<String, Object> parameters) {
+        parameters.forEach(query::setParameter);
+        return query;
+    }
+}

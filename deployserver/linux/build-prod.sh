@@ -110,7 +110,7 @@ rm -rf -- "$STAGING_DIR"
 log "[3/4] Smoke-test Web Push trong production JAR..."
 java -Xms32m -Xmx256m \
   -Dloader.path="$STAGING_DIR/test-classes" \
-  -Dloader.main=com.booking.system.config.WebPushExecutableJarSmoke \
+  -Dloader.main=com.cfc.system.config.WebPushExecutableJarSmoke \
   -cp "$STAGING_JAR" \
   org.springframework.boot.loader.launch.PropertiesLauncher
 
