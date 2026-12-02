@@ -8,7 +8,7 @@
 		<version>4.0.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.booking</groupId>
+	<groupId>com.cfc</groupId>
 	<artifactId>booking-system</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>booking-system</name>

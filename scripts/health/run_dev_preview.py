@@ -39,11 +39,11 @@ def main():
             subprocess.run([args.maven, '--offline', '-B', '-ntp', '-f', str(ROOT / 'backend/pom.xml'),
                             f'-Dbooking.build.directory={folder / "target"}', '-Dtest=Health2026ReadinessTest', 'test'],
                            cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-        report = folder / 'target/surefire-reports/TEST-com.booking.system.health.Health2026ReadinessTest.xml'
+        report = folder / 'target/surefire-reports/TEST-com.cfc.system.health.Health2026ReadinessTest.xml'
         classpath = ET.parse(report).find(".//property[@name='java.class.path']").get('value')
         with (folder / 'backend.log').open('w') as log:
             (folder / 'backend.log').chmod(0o600)
-            backend = subprocess.Popen([java, '-cp', classpath, 'com.booking.system.health.Health2026Preview', str(folder)],
+            backend = subprocess.Popen([java, '-cp', classpath, 'com.cfc.system.health.Health2026Preview', str(folder)],
                                        cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
             processes.append(backend)
         deadline = time.monotonic() + 120

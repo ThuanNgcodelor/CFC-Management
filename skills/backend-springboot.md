@@ -19,12 +19,12 @@ Tài liệu này cung cấp cho AI ngữ cảnh quan trọng về kiến trúc B
 - **Tên biến/Hàm/Lớp:** Tiếng Anh chuẩn (camelCase, PascalCase).
 - **Bình luận (Comments):** BẮT BUỘC sử dụng Tiếng Việt, ngắn gọn trên đầu các hàm cốt lõi, endpoint Controller hoặc logic phức tạp.
 - **Cấu trúc gói (Packages):**
-  - `com.booking.system.config`: Các cấu hình hệ thống (Security, Redis, Cors).
-  - `com.booking.system.controller`: Tầng API Endpoints (Nhận request và trả về `ResponseEntity`).
-  - `com.booking.system.dto`: Object truyền dữ liệu (Request/Response). Luôn dùng DTO, KHÔNG bao giờ ném trực tiếp Entity ra ngoài.
-  - `com.booking.system.entity`: Lớp Map với DB (Dùng `@Entity`). ID luôn dùng UUID (chuỗi string tự generate).
-  - `com.booking.system.repository`: Tầng truy xuất DB.
-  - `com.booking.system.service`: Tầng Business Logic. Business logic không bao giờ được nằm trên Controller.
+  - `com.cfc.system.config`: Các cấu hình hệ thống (Security, Redis, Cors).
+  - `com.cfc.system.controller`: Tầng API Endpoints (Nhận request và trả về `ResponseEntity`).
+  - `com.cfc.system.dto`: Object truyền dữ liệu (Request/Response). Luôn dùng DTO, KHÔNG bao giờ ném trực tiếp Entity ra ngoài.
+  - `com.cfc.system.entity`: Lớp Map với DB (Dùng `@Entity`). ID luôn dùng UUID (chuỗi string tự generate).
+  - `com.cfc.system.repository`: Tầng truy xuất DB.
+  - `com.cfc.system.service`: Tầng Business Logic. Business logic không bao giờ được nằm trên Controller.
 
 ## 3. Kiến trúc Cốt lõi (Domain Logic)
 - **Response Format:** Bắt buộc sử dụng `ApiResponse<T>` chuẩn hoá:

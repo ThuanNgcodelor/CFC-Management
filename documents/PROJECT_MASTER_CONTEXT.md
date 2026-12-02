@@ -110,7 +110,7 @@ CFCBase/
 ├── backend/
 │   ├── pom.xml, mvnw, mvnw.cmd
 │   └── src/
-│       ├── main/java/com/booking/system/
+│       ├── main/java/com/cfc/system/
 │       │   ├── BookingSystemApplication.java
 │       │   ├── config/ (AsyncConfig, DataSeeder, EmployeeDataSeeder, FlywayConfig,
 │       │   │   HrProbationJobTemplateSeeder, LegacySchemaFilterProvider,
@@ -165,7 +165,7 @@ CFCBase/
 │       │   └── hr/templates/ (employment-contract-general-labor-template.docx,
 │       │       employment-contract-office-template.docx, labor-book-template.xlsx,
 │       │       probation-contract-template.docx, workforce-export-template.xlsx)
-│       └── test/java/com/booking/system/ (unit, API, schema, migration và integration tests)
+│       └── test/java/com/cfc/system/ (unit, API, schema, migration và integration tests)
 ├── deployserver/
 │   ├── linux/ (build-prod.sh, run.sh, stop-prod.sh, backup-database.sh,
 │   │   restore-database.sh, capture-legacy-table-counts.sh, verify-hr-phase1.sh,
@@ -370,6 +370,8 @@ Package `office/` (api, entity, repository, service) và `platform/` (kho file, 
 
 Cần quyền ứng dụng Booking (`APP_BOOKING`): `/api/v1/bookings/rooms|cars`, `/api/v1/approvals/**` (duyệt/từ chối theo quyền quản trị phòng/xe, chỉ yêu cầu PENDING), `/api/v1/dashboard/client`, `/api/v1/resources/rooms|cars|vehicle-types` (GET cho người dùng Booking; POST/PUT phòng cho quản trị phòng, xe và loại xe cho quản trị xe; không xóa, dùng trạng thái). Xe bảo trì/ngưng sử dụng không nhận lịch mới (giống phòng). `/api/v1/dashboard/admin` chỉ ADMIN. Notifications, push subscriptions dùng chung; `GET /api/v1/departments` cho mọi tài khoản đã đăng nhập.
 
+Trang chi tiết dùng loại yêu cầu `ROOM` hoặc `CAR` để hiển thị đúng người phụ trách trong mục Lịch sử xử lý khi yêu cầu đang chờ duyệt.
+
 ## 8. Database và migrations
 
 ### 8.1 Mốc lịch sử55 bảng HR trong V1–V28
@@ -523,10 +525,10 @@ Không ghi token Cloudflare, Telegram, JWT, SMTP, VAPID hay database password v�
 ### Backend
 
 - [pom.xml](../backend/pom.xml) — phiên bản Java/Spring và dependency.
-- [SecurityConfig.java](../backend/src/main/java/com/booking/system/config/SecurityConfig.java), [JwtAuthFilter.java](../backend/src/main/java/com/booking/system/auth/security/JwtAuthFilter.java) — auth/RBAC ở HTTP.
-- [AuthService.java](../backend/src/main/java/com/booking/system/auth/service/AuthService.java), [UserAdminService.java](../backend/src/main/java/com/booking/system/account/service/UserAdminService.java) — login, role, quản trị tài khoản.
-- [HrAttendanceController.java](../backend/src/main/java/com/booking/system/hr/api/HrAttendanceController.java), [HrAttendanceService.java](../backend/src/main/java/com/booking/system/hr/service/HrAttendanceService.java) — Attendance MVP.
-- [HrOcrService.java](../backend/src/main/java/com/booking/system/hr/service/HrOcrService.java), [HrTelegramService.java](../backend/src/main/java/com/booking/system/hr/service/HrTelegramService.java) — tích hợp AI/Telegram.
+- [SecurityConfig.java](../backend/src/main/java/com/cfc/system/config/SecurityConfig.java), [JwtAuthFilter.java](../backend/src/main/java/com/cfc/system/auth/security/JwtAuthFilter.java) — auth/RBAC ở HTTP.
+- [AuthService.java](../backend/src/main/java/com/cfc/system/auth/service/AuthService.java), [UserAdminService.java](../backend/src/main/java/com/cfc/system/account/service/UserAdminService.java) — login, role, quản trị tài khoản.
+- [HrAttendanceController.java](../backend/src/main/java/com/cfc/system/hr/api/HrAttendanceController.java), [HrAttendanceService.java](../backend/src/main/java/com/cfc/system/hr/service/HrAttendanceService.java) — Attendance MVP.
+- [HrOcrService.java](../backend/src/main/java/com/cfc/system/hr/service/HrOcrService.java), [HrTelegramService.java](../backend/src/main/java/com/cfc/system/hr/service/HrTelegramService.java) — tích hợp AI/Telegram.
 - [application.properties](../backend/src/main/resources/application.properties) và [db/migration](../backend/src/main/resources/db/migration/) — runtime defaults và schema.
 
 ### Frontend

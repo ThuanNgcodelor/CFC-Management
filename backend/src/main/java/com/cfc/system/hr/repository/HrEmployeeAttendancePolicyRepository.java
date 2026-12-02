@@ -1,0 +1,42 @@
+package com.cfc.system.hr.repository;
+
+import com.cfc.system.hr.entity.HrEmployeeAttendancePolicy;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Collection;
+
+public interface HrEmployeeAttendancePolicyRepository extends HrRepository<HrEmployeeAttendancePolicy, String> {
+    List<HrEmployeeAttendancePolicy> findByEmployeeIdOrderByValidFromDesc(String employeeId);
+    @Query("""
+            select policy from HrEmployeeAttendancePolicy policy
+            where policy.employeeId = :employeeId
+              and policy.validFrom <= :date
+              and (policy.validTo is null or policy.validTo >= :date)
+            order by policy.validFrom desc
+            """)
+    List<HrEmployeeAttendancePolicy> findEffective(@Param("employeeId") String employeeId,
+                                                   @Param("date") LocalDate date);
+
+    @Query("""
+            select policy from HrEmployeeAttendancePolicy policy
+            where policy.employeeId in :employeeIds
+              and policy.validFrom <= :toDate
+              and (policy.validTo is null or policy.validTo >= :fromDate)
+            order by policy.validFrom desc
+            """)
+    List<HrEmployeeAttendancePolicy> findEffectiveForEmployees(@Param("employeeIds") Collection<String> employeeIds,
+            @Param("fromDate") LocalDate fromDate, @Param("toDate") LocalDate toDate);
+
+    @Query("""
+            select policy from HrEmployeeAttendancePolicy policy
+            where policy.employeeId = :employeeId
+              and (:validTo is null or policy.validFrom <= :validTo)
+              and (policy.validTo is null or policy.validTo >= :validFrom)
+            """)
+    List<HrEmployeeAttendancePolicy> findOverlapping(@Param("employeeId") String employeeId,
+                                                     @Param("validFrom") LocalDate validFrom,
+                                                     @Param("validTo") LocalDate validTo);
+}
