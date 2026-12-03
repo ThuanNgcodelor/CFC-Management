@@ -11,7 +11,7 @@ Một ứng dụng web nội bộ, đăng nhập một lần rồi chọn ứng 
 | Trang chủ | `/` | Chọn ứng dụng | Dev |
 | Nhân sự (HR) | `/manager/hr` | Hồ sơ, thử việc, LĐ phổ thông, tăng/giảm, nâng lương, chấm công, thưởng ca đêm, phiếu lương Telegram, sổ sức khỏe, báo cáo | Production (bản trước 30/11) |
 | Booking | `/booking`, `/rooms`, `/cars` | Đặt phòng họp, xe; duyệt; quản lý phòng và xe | Mở lại, dev |
-| Office | `/office` | Công văn: soạn, duyệt, ủy quyền, ban hành, gắn người, thảo luận, giao việc | MVP, dev |
+| Office | `/office` | Công văn: soạn, duyệt, ủy quyền, ban hành, gắn người, thảo luận, giao việc, lịch công văn, nhắc hạn email, xuất/nhập hàng loạt | MVP, dev |
 | Quản trị hệ thống | `/admin/users` | Tài khoản, phân quyền, nhật ký phân quyền, duyệt hồ sơ, hạ tầng mạng | Dev (phân quyền mới) |
 
 **Chưa commit, chưa push, chưa deploy:** Trang chủ, phân quyền theo ứng dụng, Booking mở lại, Office và giao diện mới. Trạng thái production đã xác nhận gần nhất (23/11) ghi ở [mục lục](README.md).
@@ -85,5 +85,6 @@ Lần chạy gần nhất (dev, 30/11/2026): backend 528 test, 0 lỗi, 59 bỏ 
 ## 7. Việc còn lại
 
 - Chuyển sang `home|hr|booking|office.cfc.io.vn` (cần domain nằm trên Cloudflare), rồi bỏ `cfcbooking.io.vn`.
-- Office giai đoạn sau: sổ và cấp số, phiên bản, liên kết văn bản, nhắc hạn, quét/OCR, chữ ký số.
+- Office giai đoạn sau: tích hợp máy quét vật lý (TWAIN/WIA — chụp qua điện thoại đã có), chữ ký số, giao diện máy tính cho phiên chụp QR.
+- Báo cáo nhắc nhở công văn quá hạn/sắp đến hạn gửi qua **email** cho nhiều người nhận có cấu hình (ADMIN nhận toàn bộ, từng trưởng phòng nhận theo phạm vi riêng) — chưa làm; hạ tầng `OfficeExpiryReminderJob`/`OfficeNotifier` hiện tại gửi email theo participant của từng văn bản, chưa có báo cáo tổng hợp định kỳ kiểu sheet theo nhóm người nhận cấu hình được.
 - Nợ kỹ thuật và bảo mật: [TECH_DEBT](TECH_DEBT.md). Quyết định đã chốt: [DECISIONS](DECISIONS.md).

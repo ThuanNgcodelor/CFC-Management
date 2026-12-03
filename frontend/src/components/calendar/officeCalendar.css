@@ -1,0 +1,144 @@
+/* Office's calendar only ever plots all-day events (issue/expiry dates have no time-of-day),
+   unlike Booking's calendar which plots timed room/car reservations. Do not reuse
+   bookingCalendar.css here: it hides .rbc-allday-cell (correct for Booking's timed grid, but it is
+   exactly the row Office's all-day events render into — hiding it made every event invisible). */
+.office-calendar {
+  --calendar-border: var(--cfc-border);
+  --calendar-soft-border: #e9eef2;
+  --calendar-muted: var(--cfc-muted);
+  min-height: 620px;
+}
+
+.office-calendar .rbc-time-view,
+.office-calendar .rbc-month-view {
+  border: none;
+  background: #ffffff;
+  min-height: 620px;
+}
+
+.office-calendar .rbc-time-header {
+  border-bottom: none;
+}
+
+/* No timed events ever exist here: hide the empty hour grid instead of the all-day row. */
+.office-calendar .rbc-time-content {
+  display: none;
+}
+
+.office-calendar .rbc-allday-cell {
+  min-height: 560px;
+}
+
+.office-calendar .rbc-event {
+  min-height: 18px;
+  padding: 0 3px 0 0 !important;
+  border: none !important;
+  border-radius: 4px !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.office-calendar .rbc-event:focus {
+  outline: none !important;
+}
+
+.office-calendar .rbc-event-content {
+  height: 100% !important;
+}
+
+.office-calendar .rbc-header {
+  min-height: 58px;
+  padding: 0;
+  border-bottom: none;
+  border-left: 1px solid var(--calendar-soft-border);
+}
+
+.office-calendar .rbc-header + .rbc-header,
+.office-calendar .rbc-day-bg + .rbc-day-bg {
+  border-left: 1px solid var(--calendar-soft-border);
+}
+
+.office-calendar .rbc-today {
+  background-color: #f6fbf8;
+}
+
+.office-calendar .rbc-label {
+  padding: 0 10px;
+  color: var(--calendar-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.office-calendar .rbc-time-header-content {
+  border-left: 1px solid var(--calendar-soft-border);
+}
+
+.office-calendar .rbc-month-view {
+  min-height: 560px;
+  border-top: 1px solid var(--calendar-soft-border);
+}
+
+.office-calendar .rbc-month-row {
+  min-height: 92px;
+  overflow: visible;
+}
+
+.office-calendar .rbc-date-cell {
+  padding: 4px 6px 2px;
+  color: #0f172a;
+  font-size: 0.75rem;
+}
+
+.office-calendar .rbc-off-range-bg {
+  background: #f3f4f6;
+}
+
+.office-calendar .rbc-row-segment {
+  padding: 1px 2px;
+}
+
+.office-calendar .rbc-show-more {
+  display: inline-flex;
+  margin-top: 2px;
+  padding: 1px 4px;
+  border-radius: 999px;
+  color: #2563eb;
+  background: #eff6ff;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.office-calendar .rbc-overlay {
+  border-radius: 8px;
+  border-color: var(--calendar-border);
+  box-shadow: 0 18px 40px rgb(15 23 42 / 18%);
+}
+
+@media (max-width: 768px) {
+  .office-calendar,
+  .office-calendar .rbc-time-view,
+  .office-calendar .rbc-month-view {
+    min-height: 480px;
+  }
+
+  .office-calendar .rbc-month-view {
+    min-height: 420px;
+  }
+
+  .office-calendar .rbc-month-row {
+    min-height: 72px;
+  }
+
+  .office-calendar .rbc-date-cell {
+    padding: 3px 4px 1px;
+    font-size: 10px;
+  }
+
+  .office-calendar .rbc-row-segment {
+    padding: 1px;
+  }
+
+  .office-calendar .rbc-header {
+    min-height: 52px;
+  }
+}

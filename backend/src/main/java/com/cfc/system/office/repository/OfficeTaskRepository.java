@@ -9,4 +9,6 @@ public interface OfficeTaskRepository extends JpaRepository<OfficeTask, String> 
     List<OfficeTask> findByDocumentIdOrderByCreatedAtAsc(String documentId);
 
     long countByDocumentId(String documentId);
+
+    void deleteByDocumentId(String documentId);
 }

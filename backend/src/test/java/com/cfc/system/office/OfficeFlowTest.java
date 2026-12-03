@@ -16,7 +16,6 @@ import com.cfc.system.office.api.OfficeDocumentDtos.*;
 import com.cfc.system.office.api.OfficeException;
 import com.cfc.system.office.entity.OfficeTypes.*;
 import com.cfc.system.office.service.*;
-import com.cfc.system.office.service.*;
 import com.cfc.system.office.service.OfficeDocumentQueries.Queue;
 import com.cfc.system.platform.outbox.NotificationOutboxDispatcher;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,6 +32,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -48,7 +48,6 @@ import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /** Business rules against the real Flyway schema. */
@@ -79,7 +78,9 @@ class OfficeFlowTest {
     @Autowired
     OfficeDelegationService delegations;
     @Autowired OfficeInteractionService interactions;
+    @Autowired OfficeLifecycleService lifecycle;
     @Autowired OfficeAttachmentService attachments;
+    @Autowired OfficeCaptureService captures;
     @Autowired NotificationOutboxDispatcher dispatcher;
     @Autowired NotificationDelivery delivery;
     @Autowired UserRepository users;
@@ -92,8 +93,10 @@ class OfficeFlowTest {
     @BeforeEach
     void setUp() {
         for (String table : List.of("ofc_audit_events", "ofc_favorites", "ofc_document_views", "ofc_tasks", "ofc_comments",
-                "ofc_document_attachments", "plt_files", "ofc_document_participants", "ofc_documents",
-                "ofc_approval_delegations", "ofc_approval_policies", "ofc_catalogs", "ofc_storage_members")) {
+                "ofc_document_attachments", "plt_files", "ofc_document_participants",
+                "ofc_capture_images", "ofc_capture_sessions", "ofc_documents", "ofc_document_books",
+                "ofc_approval_delegations", "ofc_approval_policies", "ofc_catalog_members", "ofc_catalogs",
+                "ofc_storage_members")) {
             jdbc.update("delete from " + table);
         }
         jdbc.update("update ofc_storages set parent_id = null");
@@ -108,9 +111,9 @@ class OfficeFlowTest {
         member = user("member", RoleEnum.EMPLOYEE, AppPermission.OFFICE_USER);
         outsider = user("outsider", RoleEnum.EMPLOYEE, AppPermission.OFFICE_USER);
         stranger = user("stranger", RoleEnum.MANAGER);
-        root = config.saveStorage(admin, null, new StorageRequest("VP CFC", null, true, null)).id();
-        child = config.saveStorage(admin, null, new StorageRequest("Phòng Tổ chức", root, true, null)).id();
-        type = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE, "Công văn", true, null)).id();
+        root = config.saveStorage(admin, null, new StorageRequest("VP CFC", null, true, null, null)).id();
+        child = config.saveStorage(admin, null, new StorageRequest("Phòng Tổ chức", root, true, null, null)).id();
+        type = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE, "Công văn", true, null, false, null, true, null)).id();
         config.replaceMembers(admin, root, new MembersRequest(List.of(
                 new MemberRequest(clerk.getId(), AccessLevel.MANAGE), new MemberRequest(member.getId(), AccessLevel.VIEW))));
     }
@@ -302,6 +305,190 @@ class OfficeFlowTest {
     }
 
     @Test
+    void archiveAndUnarchiveHideAndRestoreListVisibilityWithoutAffectingDetail() {
+        policy(director);
+        String id = submitted();
+        approve(director, id);
+        assertThat(list(clerk, Queue.ALL)).contains(id);
+
+        lifecycle.archive(clerk, id, version(clerk, id));
+        assertThat(list(clerk, Queue.ALL)).doesNotContain(id);
+        assertThat(list(clerk, Queue.ARCHIVED)).containsExactly(id);
+        assertThat(canView(clerk, id)).isTrue();
+        assertThat(details.detail(clerk, id).archived()).isTrue();
+
+        lifecycle.unarchive(clerk, id, version(clerk, id));
+        assertThat(list(clerk, Queue.ALL)).contains(id);
+        assertThat(list(clerk, Queue.ARCHIVED)).isEmpty();
+    }
+
+    @Test
+    void trashingADraftPurgesItButTrashingAnIssuedDocumentOnlySoftDeletesAndCanBeRestored() {
+        policy(director);
+        String draftId = draft(null, List.of(), false);
+        lifecycle.trash(clerk, draftId, version(clerk, draftId));
+        assertThat(canView(clerk, draftId)).isFalse();
+
+        String issuedId = submitted();
+        approve(director, issuedId);
+        lifecycle.trash(clerk, issuedId, version(clerk, issuedId));
+        assertThat(list(clerk, Queue.ALL)).doesNotContain(issuedId);
+        assertThat(list(clerk, Queue.TRASH)).containsExactly(issuedId);
+        assertThat(details.detail(clerk, issuedId).deletedAt()).isNotNull();
+        assertThat(details.detail(clerk, issuedId).status()).isEqualTo(Status.ISSUED);
+
+        lifecycle.restore(clerk, issuedId, version(clerk, issuedId));
+        assertThat(list(clerk, Queue.ALL)).contains(issuedId);
+        assertThat(list(clerk, Queue.TRASH)).isEmpty();
+    }
+
+    @Test
+    void expiredQueueOnlyListsIssuedDocumentsPastTheirExpiryDate() {
+        policy(director);
+        String expired = documents.create(clerk, new DocumentRequest(Kind.INCOMING, type, root, null, "Hết hạn",
+                "02/CV", null, "Sở A", null, null, null, null, null, null, null, null, "Nội dung", null, null,
+                LocalDate.now().minusDays(1), false, false, false, director.getId(), List.of(), List.of(), null));
+        workflow.submit(clerk, expired, version(clerk, expired));
+        approve(director, expired);
+        String current = submitted();
+        approve(director, current);
+
+        assertThat(list(clerk, Queue.EXPIRED)).containsExactly(expired);
+    }
+
+    @Test
+    void contentGroupTreeRejectsCyclesAndRestrictedFolderHidesDocumentsFromNonMembers() {
+        String parent = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.CONTENT_GROUP,
+                "Nhóm cha", true, null, false, null, true, null)).id();
+        CatalogResponse childGroup = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.CONTENT_GROUP,
+                "Nhóm con", true, parent, true, null, true, null));
+        assertThatThrownBy(() -> config.saveCatalog(admin, parent, new CatalogRequest(CatalogCategory.CONTENT_GROUP,
+                "Nhóm cha", true, childGroup.id(), false, null, true, 0L))).isInstanceOf(OfficeException.class);
+
+        config.replaceCatalogMembers(admin, childGroup.id(), new CatalogMembersRequest(List.of(
+                new CatalogMemberRequest(member.getId()))));
+
+        String id = documents.create(clerk, new DocumentRequest(Kind.INCOMING, type, root, childGroup.id(),
+                "Tài liệu nhóm hạn chế", "03/CV", null, "Sở A", null, null, null, null, null, null, null, null,
+                "Nội dung", null, null, null, false, false, false, director.getId(), List.of(), List.of(), null));
+        workflow.submit(admin, id, version(admin, id));
+        approve(director, id);
+
+        assertThat(canView(member, id)).isTrue();
+        assertThat(canView(outsider, id)).isFalse();
+    }
+
+    @Test
+    void senderGroupCatalogIsSeparateFromContentGroupAndFiltersTheList() {
+        String senderGroup = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.SENDER_GROUP,
+                "Chi nhánh A", true, null, false, null, true, null)).id();
+        String id = documents.create(clerk, new DocumentRequest(Kind.INCOMING, type, root, null, "Văn bản chi nhánh A",
+                "04/CV", null, "Sở A", null, senderGroup, null, null, null, null, null, null, "Nội dung", null, null, null,
+                false, false, false, null, List.of(), List.of(), null));
+        String other = draft(null, List.of(), false);
+
+        assertThat(details.detail(clerk, id).senderGroupId()).isEqualTo(senderGroup);
+        assertThat(documents.list(clerk, Queue.ALL, null, null, null, null, null, senderGroup, null, null, null, 0, 100)
+                .content().stream().map(DocumentRow::id).toList()).containsExactly(id);
+        assertThat(other).isNotBlank();
+    }
+
+    @Test
+    void listFiltersByCalendarDateFallingBackFromIssueDateToExpiryDate() {
+        LocalDate inRange = LocalDate.of(2026, 6, 15);
+        LocalDate outOfRange = LocalDate.of(2026, 7, 1);
+        String withIssueDate = documents.create(clerk, new DocumentRequest(Kind.INCOMING, type, root, null,
+                "Có ngày ban hành", "02/CV", null, "Sở A", null, null, null, null, null, null, null, null, "Nội dung",
+                inRange, null, null, false, false, false, null, List.of(), List.of(), null));
+        String withOnlyExpiry = documents.create(clerk, new DocumentRequest(Kind.INCOMING, type, root, null,
+                "Chỉ có hạn dùng", "03/CV", null, "Sở A", null, null, null, null, null, null, null, null, "Nội dung",
+                null, null, inRange, false, false, false, null, List.of(), List.of(), null));
+        String outside = documents.create(clerk, new DocumentRequest(Kind.INCOMING, type, root, null,
+                "Ngoài khoảng", "04/CV", null, "Sở A", null, null, null, null, null, null, null, null, "Nội dung",
+                outOfRange, null, null, false, false, false, null, List.of(), List.of(), null));
+
+        List<String> ids = documents.list(clerk, Queue.ALL, null, null, null, null, null, null, null,
+                        LocalDate.of(2026, 6, 1), LocalDate.of(2026, 6, 30), 0, 100)
+                .content().stream().map(DocumentRow::id).toList();
+
+        assertThat(ids).contains(withIssueDate, withOnlyExpiry).doesNotContain(outside);
+    }
+
+    @Test
+    void documentNumberStaysManualUnlessTypeHasATemplate() {
+        // Mặc định tắt: type có sẵn (tạo trong setUp) không có numberingTemplate.
+        String id = draft(null, List.of(), false);
+        assertThat(documents.list(clerk, Queue.ALL, null, null, null, null, null, null, null, null, null, 0, 100).content()
+                .stream().filter(row -> row.id().equals(id)).findFirst().get().documentNumber()).isEqualTo("01/CV");
+    }
+
+    @Test
+    void numberingTemplateGeneratesAndIncrementsPerBookWhenEnabled() {
+        CatalogResponse numberedType = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE,
+                "Quyết định", true, null, false, "QD-{counter}/{year}-{publisher}", false, null));
+        config.saveStorage(admin, root, new StorageRequest("VP CFC", null, true, "CFC", 0L));
+        BookResponse book = config.saveBook(admin, null, new BookRequest(root, numberedType.id(), "Sổ quyết định 2026", true, null));
+
+        String firstId = documents.create(clerk, new DocumentRequest(Kind.INCOMING, numberedType.id(), root, null,
+                "Quyết định 1", "tự gõ bị bỏ qua", book.id(), "Sở A", null, null, null, null, null, null, null, null,
+                "Nội dung", LocalDate.of(2026, 1, 15), null, null, false, false, false, null, List.of(), List.of(), null));
+        String secondId = documents.create(clerk, new DocumentRequest(Kind.INCOMING, numberedType.id(), root, null,
+                "Quyết định 2", null, book.id(), "Sở A", null, null, null, null, null, null, null, null,
+                "Nội dung", LocalDate.of(2026, 1, 16), null, null, false, false, false, null, List.of(), List.of(), null));
+
+        assertThat(details.detail(clerk, firstId).documentNumber()).isEqualTo("QD-1/2026-CFC");
+        assertThat(details.detail(clerk, firstId).bookName()).isEqualTo("Sổ quyết định 2026");
+        assertThat(details.detail(clerk, secondId).documentNumber()).isEqualTo("QD-2/2026-CFC");
+    }
+
+    @Test
+    void manualOverrideAllowedLetsClerkKeepTheirOwnNumberWhileStillAdvancingTheCounter() {
+        CatalogResponse numberedType = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE,
+                "Thông báo", true, null, false, "TB-{counter}/{year}", true, null));
+        BookResponse book = config.saveBook(admin, null, new BookRequest(root, numberedType.id(), "Sổ thông báo", true, null));
+
+        String overridden = documents.create(clerk, new DocumentRequest(Kind.INCOMING, numberedType.id(), root, null,
+                "Thông báo A", "TB-số-riêng", book.id(), "Sở A", null, null, null, null, null, null, null, null,
+                "Nội dung", null, null, null, false, false, false, null, List.of(), List.of(), null));
+        String generated = documents.create(clerk, new DocumentRequest(Kind.INCOMING, numberedType.id(), root, null,
+                "Thông báo B", null, book.id(), "Sở A", null, null, null, null, null, null, null, null,
+                "Nội dung", null, null, null, false, false, false, null, List.of(), List.of(), null));
+
+        assertThat(details.detail(clerk, overridden).documentNumber()).isEqualTo("TB-số-riêng");
+        assertThat(details.detail(clerk, generated).documentNumber()).isEqualTo("TB-2/" + LocalDate.now().getYear());
+    }
+
+    @Test
+    void captureSessionPromotesConfirmedPhotosIntoRealAttachments() throws Exception {
+        String id = draft(null, List.of(), false);
+
+        var opened = captures.open(clerk, id);
+        assertThat(opened.documentId()).isEqualTo(id);
+        assertThat(opened.images()).isEmpty();
+
+        var reopened = captures.open(clerk, id);
+        assertThat(reopened.id()).isEqualTo(opened.id());
+
+        var afterUpload = captures.upload(clerk, opened.id(), java.util.UUID.randomUUID().toString(), jpg());
+        assertThat(afterUpload.images()).hasSize(1);
+        assertThat(details.detail(clerk, id).attachments()).isEmpty();
+
+        String imageId = afterUpload.images().get(0).id();
+        var afterConfirm = captures.confirm(clerk, opened.id(), List.of(imageId));
+        assertThat(afterConfirm.images()).isEmpty();
+        assertThat(details.detail(clerk, id).attachments()).hasSize(1);
+
+        assertThatThrownBy(() -> captures.get(outsider, opened.id())).isInstanceOf(OfficeException.class);
+    }
+
+    private static MockMultipartFile jpg() throws java.io.IOException {
+        var image = new java.awt.image.BufferedImage(2, 2, java.awt.image.BufferedImage.TYPE_INT_RGB);
+        var output = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image, "jpg", output);
+        return new MockMultipartFile("file", "scan.jpg", "image/jpeg", output.toByteArray());
+    }
+
+    @Test
     void onlyPeopleGrantedOfficeCanBeTagged() {
         assertThatThrownBy(() -> draft(null, List.of(stranger.getId()), false)).hasMessageContaining("chưa được cấp quyền Office");
         policy(director);
@@ -374,17 +561,17 @@ class OfficeFlowTest {
         assertThat(details.detail(clerk, id).viewers()).hasSize(1);
         details.setFavorite(clerk, id, false);
         assertThat(list(clerk, Queue.FAVORITES)).isEmpty();
-        assertThat(documents.list(clerk, Queue.ALL, root, null, null, null, "100%", 0, 20).content()).isEmpty();
-        assertThat(documents.list(clerk, Queue.ALL, root, Kind.INCOMING, Status.DRAFT, type, "tiêu đề", 0, 20).content()).hasSize(1);
+        assertThat(documents.list(clerk, Queue.ALL, root, null, null, null, null, null, "100%", null, null, 0, 20).content()).isEmpty();
+        assertThat(documents.list(clerk, Queue.ALL, root, Kind.INCOMING, Status.DRAFT, type, null, null, "tiêu đề", null, null, 0, 20).content()).hasSize(1);
     }
 
     @Test
     void configurationIsForOfficeAdminsAndRejectsStorageCycles() {
-        assertThatThrownBy(() -> config.saveStorage(clerk, null, new StorageRequest("X", null, true, null))).isInstanceOf(OfficeException.class);
+        assertThatThrownBy(() -> config.saveStorage(clerk, null, new StorageRequest("X", null, true, null, null))).isInstanceOf(OfficeException.class);
         assertThatThrownBy(() -> config.savePolicy(director, new PolicyRequest(null, null, director.getId()))).isInstanceOf(OfficeException.class);
         long version = config.config(admin).storages().stream().filter(s -> s.id().equals(root)).findFirst().orElseThrow().rowVersion();
-        assertThatThrownBy(() -> config.saveStorage(admin, root, new StorageRequest("VP", child, true, version))).hasMessageContaining("kho con");
-        assertThatThrownBy(() -> config.saveStorage(admin, root, new StorageRequest("VP", null, true, version + 1))).hasMessageContaining("tải lại");
+        assertThatThrownBy(() -> config.saveStorage(admin, root, new StorageRequest("VP", child, true, null, version))).hasMessageContaining("kho con");
+        assertThatThrownBy(() -> config.saveStorage(admin, root, new StorageRequest("VP", null, true, null, version + 1))).hasMessageContaining("tải lại");
         assertThat(config.config(member).storages()).extracting(StorageResponse::id).containsExactlyInAnyOrder(root, child);
         assertThat(config.config(outsider).storages()).isEmpty();
     }
@@ -483,8 +670,8 @@ class OfficeFlowTest {
     }
 
     private DocumentRequest request(User approver, List<String> recipients, boolean confidential, Long version, String storage) {
-        return new DocumentRequest(Kind.INCOMING, type, storage, null, "Tiêu đề thử", "01/CV", "Sở A", null, null, null,
-                null, null, null, null, "Nội dung", null, null, null, false, confidential, true,
+        return new DocumentRequest(Kind.INCOMING, type, storage, null, "Tiêu đề thử", "01/CV", null, "Sở A", null, null,
+                null, null, null, null, null, null, "Nội dung", null, null, null, false, confidential, true,
                 approver == null ? null : approver.getId(), recipients, List.of(), version);
     }
 
@@ -507,7 +694,7 @@ class OfficeFlowTest {
     }
 
     private List<String> list(User viewer, Queue queue) {
-        return documents.list(viewer, queue, null, null, null, null, null, 0, 100).content().stream().map(DocumentRow::id).toList();
+        return documents.list(viewer, queue, null, null, null, null, null, null, null, null, null, 0, 100).content().stream().map(DocumentRow::id).toList();
     }
 
     private List<String> outbox(String notificationType) {
@@ -541,6 +728,11 @@ class OfficeFlowTest {
         @Bean
         NotificationDelivery delivery() {
             return mock(NotificationDelivery.class);
+        }
+
+        @Bean
+        SimpMessagingTemplate messaging() {
+            return mock(SimpMessagingTemplate.class);
         }
     }
 }

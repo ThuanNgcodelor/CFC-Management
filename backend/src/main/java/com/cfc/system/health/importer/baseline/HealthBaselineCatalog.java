@@ -1,8 +1,5 @@
 package com.cfc.system.health.importer.baseline;
 
-import com.cfc.system.health.entity.*;
-import com.cfc.system.health.repository.*;
-import com.cfc.system.health.service.*;
 import com.cfc.system.health.entity.HealthCampaign;
 import com.cfc.system.health.entity.HealthIndicator;
 import com.cfc.system.health.entity.HealthTypes;

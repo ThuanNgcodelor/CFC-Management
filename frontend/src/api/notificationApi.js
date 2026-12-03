@@ -1,9 +1,9 @@
 import { baseApi } from './baseApi';
 
 export const notificationApi = {
-  getNotifications: async (page = 0, size = 10, unreadOnly = false) => {
+  getNotifications: async (page = 0, size = 10, unreadOnly = false, sort = 'DATE_DESC', category = 'ALL') => {
     const response = await baseApi.get('/notifications', {
-      params: { page, size, unreadOnly },
+      params: { page, size, unreadOnly, sort, category },
       _silent: true,
     });
     return response.data.data;

@@ -7,4 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OfficeCommentRepository extends JpaRepository<OfficeComment, String> {
     Page<OfficeComment> findByDocumentIdOrderByCreatedAtDesc(String documentId, Pageable pageable);
+
+    void deleteByDocumentId(String documentId);
 }

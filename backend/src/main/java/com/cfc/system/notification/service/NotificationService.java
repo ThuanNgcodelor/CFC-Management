@@ -62,9 +62,12 @@ public class NotificationService {
     }
 
     public Page<NotificationResponse> getNotificationsForUserPaged(String recipientId, boolean unreadOnly, Pageable pageable) {
-        Page<Notification> page = unreadOnly
-                ? notificationRepository.findByRecipientIdAndIsReadFalseOrderByCreatedAtDesc(recipientId, pageable)
-                : notificationRepository.findByRecipientIdOrderByCreatedAtDesc(recipientId, pageable);
+        return getNotificationsForUserPaged(recipientId, unreadOnly, null, pageable);
+    }
+
+    public Page<NotificationResponse> getNotificationsForUserPaged(String recipientId, boolean unreadOnly,
+                                                                     List<NotificationType> types, Pageable pageable) {
+        Page<Notification> page = notificationRepository.search(recipientId, types, unreadOnly, pageable);
         return page.map(NotificationResponse::from);
     }
 

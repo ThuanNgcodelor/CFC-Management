@@ -74,6 +74,31 @@ public class OfficeConfigController {
         return ok(config.saveCatalog(user, id, request));
     }
 
+    @GetMapping("/catalogs/{id}/members")
+    public ApiResponse<List<CatalogMemberResponse>> catalogMembers(@AuthenticationPrincipal User user,
+                                                                    @PathVariable String id) {
+        return ok(config.catalogMembers(user, id));
+    }
+
+    @PutMapping("/catalogs/{id}/members")
+    public ApiResponse<List<CatalogMemberResponse>> replaceCatalogMembers(@AuthenticationPrincipal User user,
+                                                                          @PathVariable String id,
+                                                                          @Valid @RequestBody CatalogMembersRequest request) {
+        return ok(config.replaceCatalogMembers(user, id, request));
+    }
+
+    @PostMapping("/books")
+    public ApiResponse<BookResponse> createBook(@AuthenticationPrincipal User user,
+                                                @Valid @RequestBody BookRequest request) {
+        return ok(config.saveBook(user, null, request));
+    }
+
+    @PutMapping("/books/{id}")
+    public ApiResponse<BookResponse> updateBook(@AuthenticationPrincipal User user, @PathVariable String id,
+                                                @Valid @RequestBody BookRequest request) {
+        return ok(config.saveBook(user, id, request));
+    }
+
     @GetMapping("/approval-policies")
     public ApiResponse<List<PolicyResponse>> policies(@AuthenticationPrincipal User user) {
         return ok(config.policies(user));

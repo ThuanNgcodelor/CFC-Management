@@ -5,12 +5,16 @@ import com.cfc.system.office.api.OfficeConfigDtos.*;
 import com.cfc.system.office.api.OfficeException;
 import com.cfc.system.office.entity.OfficeApprovalPolicy;
 import com.cfc.system.office.entity.OfficeCatalog;
+import com.cfc.system.office.entity.OfficeCatalogMember;
+import com.cfc.system.office.entity.OfficeDocumentBook;
 import com.cfc.system.office.entity.OfficeStorage;
 import com.cfc.system.office.entity.OfficeStorageMember;
 import com.cfc.system.office.entity.OfficeTypes.CatalogCategory;
 import com.cfc.system.office.entity.OfficeTypes.EntityType;
 import com.cfc.system.office.repository.OfficeApprovalPolicyRepository;
+import com.cfc.system.office.repository.OfficeCatalogMemberRepository;
 import com.cfc.system.office.repository.OfficeCatalogRepository;
+import com.cfc.system.office.repository.OfficeDocumentBookRepository;
 import com.cfc.system.office.repository.OfficeStorageMemberRepository;
 import com.cfc.system.office.repository.OfficeStorageRepository;
 import com.cfc.system.office.service.OfficeAccess.Viewer;
@@ -38,7 +42,9 @@ public class OfficeConfigService {
     private final OfficeStorageRepository storages;
     private final OfficeStorageMemberRepository members;
     private final OfficeCatalogRepository catalogs;
+    private final OfficeCatalogMemberRepository catalogMembers;
     private final OfficeApprovalPolicyRepository policies;
+    private final OfficeDocumentBookRepository books;
 
     /** Members see their own storages; ADMIN sees the whole tree. */
     @Transactional(readOnly = true)
@@ -47,8 +53,11 @@ public class OfficeConfigService {
         List<StorageResponse> visible = storages.findAllByOrderByNameAsc().stream()
                 .filter(storage -> viewer.admin() || viewer.visibleStorageIds().contains(storage.getId()))
                 .map(storage -> response(storage, viewer)).toList();
+        List<OfficeDocumentBook> visibleBooks = books.findAllByOrderByNameAsc().stream()
+                .filter(book -> viewer.admin() || viewer.visibleStorageIds().contains(book.getStorageId())).toList();
         return new ConfigResponse(visible,
                 catalogs.findAllByOrderByCategoryAscNameAsc().stream().map(CatalogResponse::from).toList(),
+                visibleBooks.stream().map(OfficeConfigService::bookResponse).toList(),
                 visible.stream().anyMatch(storage -> storage.active() && storage.manageable()), viewer.admin());
     }
 
@@ -69,10 +78,34 @@ public class OfficeConfigService {
         storage.setName(request.name().trim());
         storage.setParentId(parentId);
         storage.setActive(request.active());
+        storage.setIssuingUnitCode(blankToNull(request.issuingUnitCode()));
         storage = storages.saveAndFlush(storage);
         history.record(EntityType.STORAGE, storage.getId(), id == null ? "CREATED" : "UPDATED", viewer.userId(), null,
                 storage.getName());
         return response(storage, viewer);
+    }
+
+    @Transactional
+    public BookResponse saveBook(User user, String id, BookRequest request) {
+        Viewer viewer = admin(user);
+        OfficeDocumentBook book = id == null ? new OfficeDocumentBook() : books.findById(id)
+                .orElseThrow(() -> OfficeException.notFound("Không tìm thấy sổ văn bản."));
+        if (id != null) {
+            requireVersion(book.getRowVersion(), request.rowVersion());
+        }
+        requireStorage(request.storageId());
+        String typeId = blankToNull(request.typeId());
+        if (typeId != null) {
+            requireCatalog(typeId, CatalogCategory.DOCUMENT_TYPE);
+        }
+        book.setStorageId(request.storageId());
+        book.setTypeId(typeId);
+        book.setName(request.name().trim());
+        book.setActive(request.active());
+        book = books.saveAndFlush(book);
+        history.record(EntityType.STORAGE, book.getStorageId(),
+                id == null ? "BOOK_CREATED" : "BOOK_UPDATED", viewer.userId(), null, book.getName());
+        return bookResponse(book);
     }
 
     @Transactional(readOnly = true)
@@ -123,10 +156,70 @@ public class OfficeConfigService {
         }
         catalog.setName(request.name().trim());
         catalog.setActive(request.active());
+        String parentId = blankToNull(request.parentId());
+        if (catalog.getCategory() == CatalogCategory.CONTENT_GROUP && parentId != null) {
+            requireCatalog(parentId, CatalogCategory.CONTENT_GROUP);
+            if (id != null && catalogDescendants(Set.of(id)).contains(parentId)) {
+                throw OfficeException.badRequest("Thư mục cha không được là chính thư mục này hoặc thư mục con của nó.");
+            }
+        }
+        catalog.setParentId(catalog.getCategory() == CatalogCategory.CONTENT_GROUP ? parentId : null);
+        catalog.setRestricted(catalog.getCategory() == CatalogCategory.CONTENT_GROUP && request.restricted());
+        // Mặc định tắt đánh số tự động với mọi loại trừ DOCUMENT_TYPE; admin phải chủ động điền mẫu.
+        boolean isDocType = catalog.getCategory() == CatalogCategory.DOCUMENT_TYPE;
+        catalog.setNumberingTemplate(isDocType ? blankToNull(request.numberingTemplate()) : null);
+        catalog.setManualOverrideAllowed(!isDocType || request.manualOverrideAllowed());
         catalog = catalogs.saveAndFlush(catalog);
         history.record(EntityType.CATALOG, catalog.getId(), id == null ? "CREATED" : "UPDATED", viewer.userId(), null,
                 catalog.getName());
         return CatalogResponse.from(catalog);
+    }
+
+    @Transactional(readOnly = true)
+    public List<CatalogMemberResponse> catalogMembers(User user, String catalogId) {
+        admin(user);
+        requireCatalog(catalogId, CatalogCategory.CONTENT_GROUP);
+        List<OfficeCatalogMember> rows = catalogMembers.findByCatalogId(catalogId);
+        Map<String, Person> people = directory.byIds(rows.stream().map(OfficeCatalogMember::getUserId).toList());
+        return rows.stream().filter(row -> people.containsKey(row.getUserId()))
+                .map(row -> new CatalogMemberResponse(people.get(row.getUserId()))).toList();
+    }
+
+    @Transactional
+    public List<CatalogMemberResponse> replaceCatalogMembers(User user, String catalogId, CatalogMembersRequest request) {
+        Viewer viewer = admin(user);
+        requireCatalog(catalogId, CatalogCategory.CONTENT_GROUP);
+        Set<String> wanted = request.members().stream().map(CatalogMemberRequest::userId).collect(Collectors.toSet());
+        Map<String, OfficeCatalogMember> current = catalogMembers.findByCatalogId(catalogId).stream()
+                .collect(Collectors.toMap(OfficeCatalogMember::getUserId, Function.identity()));
+        directory.requireOfficeUsers(wanted.stream().filter(id -> !current.containsKey(id)).toList());
+        catalogMembers.deleteAll(current.values().stream().filter(row -> !wanted.contains(row.getUserId())).toList());
+        List<OfficeCatalogMember> saved = wanted.stream().map(userId -> {
+            OfficeCatalogMember row = current.getOrDefault(userId, new OfficeCatalogMember());
+            row.setCatalogId(catalogId);
+            row.setUserId(userId);
+            return row;
+        }).collect(Collectors.toList());
+        catalogMembers.saveAll(saved);
+        catalogMembers.flush();
+        history.record(EntityType.CATALOG, catalogId, "MEMBERS_REPLACED", viewer.userId(), null,
+                String.join(",", wanted));
+        return catalogMembers(user, catalogId);
+    }
+
+    /** Same idea as OfficeAccess.withDescendants, kept local since it only ever runs for catalogs here. */
+    private Set<String> catalogDescendants(Set<String> roots) {
+        List<OfficeCatalog> tree = catalogs.findAll();
+        java.util.ArrayDeque<String> pending = new java.util.ArrayDeque<>(roots);
+        Set<String> result = new java.util.HashSet<>();
+        while (!pending.isEmpty()) {
+            String current = pending.pop();
+            if (result.add(current)) {
+                tree.stream().filter(row -> current.equals(row.getParentId()))
+                        .forEach(row -> pending.push(row.getId()));
+            }
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -213,7 +306,12 @@ public class OfficeConfigService {
 
     private static StorageResponse response(OfficeStorage storage, Viewer viewer) {
         return new StorageResponse(storage.getId(), storage.getParentId(), storage.getName(), storage.isActive(),
-                viewer.manages(storage.getId()), storage.getRowVersion());
+                viewer.manages(storage.getId()), storage.getIssuingUnitCode(), storage.getRowVersion());
+    }
+
+    private static BookResponse bookResponse(OfficeDocumentBook book) {
+        return new BookResponse(book.getId(), book.getStorageId(), book.getTypeId(), book.getName(),
+                book.getCounter(), book.isActive(), book.getRowVersion());
     }
 
     private Viewer admin(User user) {

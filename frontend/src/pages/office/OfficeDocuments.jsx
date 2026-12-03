@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { Eye, Plus, Star } from 'lucide-react';
+import { Download, Eye, Plus, Star } from 'lucide-react';
 import { officeApi } from '../../api/officeApi';
 import SEOHead from '../../components/SEOHead';
 import { BookingPageHeader } from '../../components/booking/BookingPageHeader';
@@ -9,7 +9,8 @@ import { HrEmpty, HrError, HrLoading, HrPagination } from '../../components/hr/H
 import { Flag, OfficeScreen, Panel, StatusPill } from '../../components/office/OfficeUi';
 import { Button } from '../../components/ui/Button';
 import { useDebouncedHrSearchValue } from '../../hooks/useDebouncedHrSearchValue';
-import { KIND_OPTIONS, STATUS_OPTIONS, formatDate, inputClass, isExpired, kindLabel, officeError, storageOptionLabel, storageTree } from '../../utils/office';
+import { downloadResponseBlob } from '../../utils/downloadResponseBlob';
+import { KIND_OPTIONS, STATUS_OPTIONS, catalogOptionLabel, catalogTree, formatDate, inputClass, isExpired, kindLabel, officeError, storageOptionLabel, storageTree } from '../../utils/office';
 
 const PAGE_SIZE = 20;
 const QUEUES = {
@@ -19,6 +20,9 @@ const QUEUES = {
   '/office/following': { queue: 'FOLLOWING', title: 'Đang theo dõi' },
   '/office/created': { queue: 'CREATED_BY_ME', title: 'Tạo bởi tôi' },
   '/office/favorites': { queue: 'FAVORITES', title: 'Yêu thích' },
+  '/office/expired': { queue: 'EXPIRED', title: 'Hết hiệu lực' },
+  '/office/archived': { queue: 'ARCHIVED', title: 'Cất giữ' },
+  '/office/trash': { queue: 'TRASH', title: 'Thùng rác' },
 };
 
 export default function OfficeDocuments() {
@@ -39,9 +43,12 @@ function DocumentsScreen() {
     return next;
   }, { replace: true });
   const [draft, setDraft] = useDebouncedHrSearchValue(filter('q'), (value) => setFilter('q', value));
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [selectAllByFilter, setSelectAllByFilter] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const request = { queue, page, size: PAGE_SIZE };
-  ['storageId', 'kind', 'status', 'q'].forEach((name) => { if (filter(name)) request[name] = filter(name); });
+  ['storageId', 'kind', 'status', 'groupId', 'senderGroupId', 'q'].forEach((name) => { if (filter(name)) request[name] = filter(name); });
   const config = useQuery({ queryKey: ['office', 'config'], queryFn: ({ signal }) => officeApi.config({ signal }) });
   const list = useQuery({
     queryKey: ['office', 'documents', request],
@@ -49,13 +56,47 @@ function DocumentsScreen() {
     placeholderData: keepPreviousData,
   });
 
+  const toggleRow = (id) => setSelectedIds((current) => (
+    current.includes(id) ? current.filter((value) => value !== id) : [...current, id]
+  ));
+  const toggleAllOnPage = (rows) => setSelectedIds((current) => (
+    rows.every((row) => current.includes(row.id))
+      ? current.filter((id) => !rows.some((row) => row.id === id))
+      : [...new Set([...current, ...rows.map((row) => row.id)])]
+  ));
+  const handleExport = async (mode) => {
+    setExporting(true);
+    try {
+      const body = selectAllByFilter
+        ? { queue, storageId: filter('storageId') || undefined, kind: filter('kind') || undefined, status: filter('status') || undefined, groupId: filter('groupId') || undefined, senderGroupId: filter('senderGroupId') || undefined, q: filter('q') || undefined, mode }
+        : { documentIds: selectedIds, mode };
+      const ext = mode === 'ZIP' ? 'zip' : 'xlsx';
+      downloadResponseBlob(await officeApi.exportDocuments(body), `van-ban-${new Date().toISOString().slice(0, 10)}.${ext}`);
+    } catch (error) {
+      window.alert(officeError(error, 'Không xuất được danh sách văn bản.'));
+    } finally {
+      setExporting(false);
+    }
+  };
+  const canExport = selectAllByFilter || selectedIds.length > 0;
+
   return (
     <div className="space-y-5">
       <SEOHead title={`CFC Office | ${title}`} />
       <BookingPageHeader
         eyebrow="Công văn"
         title={title}
-        actions={config.data?.canDraft && <Button onClick={() => navigate('/office/documents/new')}><Plus className="h-4 w-4" /> Tạo văn bản</Button>}
+        actions={(
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" disabled={!canExport || exporting} onClick={() => handleExport('EXCEL')}>
+              <Download className="h-4 w-4" /> {exporting ? 'Đang xuất...' : 'Xuất Excel'}
+            </Button>
+            <Button variant="secondary" disabled={!canExport || exporting} onClick={() => handleExport('ZIP')}>
+              <Download className="h-4 w-4" /> Xuất kèm file (zip)
+            </Button>
+            {config.data?.canDraft && <Button onClick={() => navigate('/office/documents/new')}><Plus className="h-4 w-4" /> Tạo văn bản</Button>}
+          </div>
+        )}
       />
       {config.data?.canConfigure && config.data.storages.length === 0 && (
         <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
@@ -77,7 +118,7 @@ function DocumentsScreen() {
             </button>
           ))}
         </div>
-        <div className="mb-4 grid gap-3 md:grid-cols-3">
+        <div className="mb-4 grid gap-3 md:grid-cols-3 lg:grid-cols-5">
           <input type="search" className={inputClass} aria-label="Tìm văn bản" placeholder="Tìm tiêu đề, mã số, đơn vị gửi" value={draft} onChange={(event) => setDraft(event.target.value)} />
           <select className={inputClass} aria-label="Kho văn bản" value={filter('storageId')} onChange={(event) => setFilter('storageId', event.target.value)}>
             <option value="">Mọi kho</option>
@@ -87,16 +128,40 @@ function DocumentsScreen() {
             <option value="">Mọi trạng thái</option>
             {STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
+          <select className={inputClass} aria-label="Nhóm nội dung" value={filter('groupId')} onChange={(event) => setFilter('groupId', event.target.value)}>
+            <option value="">Mọi nhóm nội dung</option>
+            {catalogTree(config.data?.catalogs, 'CONTENT_GROUP').map((item) => <option key={item.id} value={item.id}>{catalogOptionLabel(item)}</option>)}
+          </select>
+          <select className={inputClass} aria-label="Gửi bởi" value={filter('senderGroupId')} onChange={(event) => setFilter('senderGroupId', event.target.value)}>
+            <option value="">Mọi nơi gửi</option>
+            {catalogTree(config.data?.catalogs, 'SENDER_GROUP').map((item) => <option key={item.id} value={item.id}>{catalogOptionLabel(item)}</option>)}
+          </select>
         </div>
         {list.isLoading && <HrLoading label="Đang tải văn bản..." />}
         {list.isError && <HrError message={officeError(list.error, 'Không tải được danh sách.')} onRetry={() => list.refetch()} />}
         {list.isSuccess && list.data.content.length === 0 && <HrEmpty title="Không có văn bản nào" description="Bạn chỉ thấy văn bản mình tham gia hoặc thuộc kho được cấp." />}
         {list.isSuccess && list.data.content.length > 0 && (
           <div className={list.isPlaceholderData ? 'opacity-60' : ''}>
+            <label className="mb-2 flex items-center gap-2 text-xs text-[var(--cfc-muted)]">
+              <input
+                type="checkbox"
+                checked={selectAllByFilter}
+                onChange={(event) => { setSelectAllByFilter(event.target.checked); setSelectedIds([]); }}
+              />
+              Chọn tất cả văn bản theo bộ lọc hiện tại (để xuất)
+            </label>
             <div className="cfc-scrollbar hidden overflow-x-auto rounded-xl border border-[var(--cfc-border)] md:block">
               <table className="w-full min-w-[900px] divide-y divide-[var(--cfc-border)]">
                 <thead className="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
                   <tr>
+                    <th className="px-4 py-3">
+                      <input
+                        type="checkbox"
+                        disabled={selectAllByFilter}
+                        checked={!selectAllByFilter && list.data.content.every((row) => selectedIds.includes(row.id))}
+                        onChange={() => toggleAllOnPage(list.data.content)}
+                      />
+                    </th>
                     <th className="px-4 py-3">Văn bản</th>
                     <th className="px-4 py-3">Kiểu / loại</th>
                     <th className="px-4 py-3">Kho</th>
@@ -106,7 +171,15 @@ function DocumentsScreen() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100 text-sm">
-                  {list.data.content.map((row) => <DocumentTableRow key={row.id} row={row} />)}
+                  {list.data.content.map((row) => (
+                    <DocumentTableRow
+                      key={row.id}
+                      row={row}
+                      selected={selectAllByFilter || selectedIds.includes(row.id)}
+                      selectDisabled={selectAllByFilter}
+                      onToggle={() => toggleRow(row.id)}
+                    />
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -135,9 +208,12 @@ function TitleLine({ row }) {
   );
 }
 
-function DocumentTableRow({ row }) {
+function DocumentTableRow({ row, selected, selectDisabled, onToggle }) {
   return (
     <tr className="hover:bg-gray-50/70">
+      <td className="px-4 py-3">
+        <input type="checkbox" disabled={selectDisabled} checked={selected} onChange={onToggle} />
+      </td>
       <td className="max-w-md px-4 py-3">
         <Link to={`/office/documents/${row.id}`} className="block hover:underline"><TitleLine row={row} /></Link>
         <p className="mt-1 flex items-center gap-2 text-xs text-[var(--cfc-muted)]">

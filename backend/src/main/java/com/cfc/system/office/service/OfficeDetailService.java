@@ -12,6 +12,7 @@ import com.cfc.system.office.entity.OfficeTypes.EntityType;
 import com.cfc.system.office.entity.OfficeTypes.Status;
 import com.cfc.system.office.repository.OfficeAttachmentRepository;
 import com.cfc.system.office.repository.OfficeCatalogRepository;
+import com.cfc.system.office.repository.OfficeDocumentBookRepository;
 import com.cfc.system.office.repository.OfficeParticipantRepository;
 import com.cfc.system.office.repository.OfficeStorageRepository;
 import com.cfc.system.office.repository.OfficeTaskRepository;
@@ -45,6 +46,7 @@ public class OfficeDetailService {
     private final OfficeStorageRepository storages;
     private final OfficeCatalogRepository catalogs;
     private final PlatformFileRepository files;
+    private final OfficeDocumentBookRepository books;
 
     @Transactional
     public void recordView(User user, String id) {
@@ -71,12 +73,15 @@ public class OfficeDetailService {
         boolean manages = guard.manages(document, viewer);
         return new DocumentDetail(id, document.getKind(), document.getTypeId(), catalogName(document.getTypeId()),
                 document.getStorageId(), storages.findById(document.getStorageId()).map(s -> s.getName()).orElse(null),
-                document.getGroupId(), catalogName(document.getGroupId()), document.getTitle(),
-                document.getDocumentNumber(), document.getSenderUnit(), document.getSenderDepartment(),
+                document.getGroupId(), catalogName(document.getGroupId()), document.getSenderGroupId(),
+                catalogName(document.getSenderGroupId()), document.getTitle(),
+                document.getDocumentNumber(), document.getBookId(), bookName(document.getBookId()),
+                document.getSenderUnit(), document.getSenderDepartment(),
                 document.getSenderDate(), document.getSenderPhone(), document.getSenderEmail(),
                 document.getSenderAddress(), document.getSourceNumber(), document.getNote(), document.getContent(),
                 document.getIssueDate(), document.getEffectiveDate(), document.getExpiryDate(), document.isUrgent(),
-                document.isConfidential(), document.isNotifyEmail(), document.getStatus(),
+                document.isConfidential(), document.isNotifyEmail(), document.getStatus(), document.isArchived(),
+                document.getDeletedAt(),
                 names.get(document.getApproverUserId()), names.get(document.getCreatedBy()), document.getCreatedAt(),
                 !personal.favorites(List.of(id), viewer.userId()).isEmpty(), document.getRowVersion(),
                 people.stream().map(row -> new ParticipantResponse(names.get(row.getUserId()), row.getRole(),
@@ -95,9 +100,12 @@ public class OfficeDetailService {
     private Actions actions(OfficeDocument document, Viewer viewer, boolean manages) {
         Status status = document.getStatus();
         boolean edit = guard.canEdit(document, viewer);
+        boolean trashed = document.getDeletedAt() != null;
         return new Actions(edit, edit, status == Status.PENDING_APPROVAL && manages,
                 queries.mayDecide(viewer, document.getId()), guard.canTag(document, viewer),
-                status == Status.ISSUED && manages);
+                status == Status.ISSUED && manages,
+                manages && !trashed && !document.isArchived(), manages && !trashed && document.isArchived(),
+                manages && !trashed, manages && trashed);
     }
 
     private List<AttachmentResponse> attachmentResponses(String documentId) {
@@ -112,6 +120,10 @@ public class OfficeDetailService {
 
     private String catalogName(String id) {
         return id == null ? null : catalogs.findById(id).map(value -> value.getName()).orElse(null);
+    }
+
+    private String bookName(String id) {
+        return id == null ? null : books.findById(id).map(value -> value.getName()).orElse(null);
     }
 
     private static Set<String> personIds(OfficeDocument document, List<OfficeParticipant> people,

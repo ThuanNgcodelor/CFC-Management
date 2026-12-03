@@ -23,12 +23,14 @@ public final class OfficeConfigDtos {
 
     public record StorageRequest(
             @NotBlank(message = "Tên kho không được để trống.") @Size(max = 160, message = "Tên kho tối đa 160 ký tự.") String name,
-            String parentId, boolean active, Long rowVersion) {
+            String parentId, boolean active,
+            @Size(max = 50, message = "Mã đơn vị ban hành tối đa 50 ký tự.") String issuingUnitCode,
+            Long rowVersion) {
     }
 
     /** manageable: the current user may draft documents in this storage. */
     public record StorageResponse(String id, String parentId, String name, boolean active, boolean manageable,
-                                  long rowVersion) {
+                                  String issuingUnitCode, long rowVersion) {
     }
 
     public record MemberRequest(@NotBlank(message = "Chưa chọn người dùng.") String userId,
@@ -44,14 +46,33 @@ public final class OfficeConfigDtos {
     public record CatalogRequest(
             @NotNull(message = "Chưa chọn nhóm danh mục.") CatalogCategory category,
             @NotBlank(message = "Tên không được để trống.") @Size(max = 160, message = "Tên tối đa 160 ký tự.") String name,
-            boolean active, Long rowVersion) {
+            boolean active,
+            // parentId/restricted chỉ có ý nghĩa với CONTENT_GROUP (cây thư mục); bị bỏ qua ở danh mục khác.
+            String parentId, boolean restricted,
+            // numberingTemplate/manualOverrideAllowed chỉ có ý nghĩa với DOCUMENT_TYPE; mặc định tắt
+            // (template rỗng) với mọi loại, trừ khi quản trị viên chủ động bật.
+            @Size(max = 255, message = "Mẫu số tối đa 255 ký tự.") String numberingTemplate,
+            boolean manualOverrideAllowed,
+            Long rowVersion) {
     }
 
-    public record CatalogResponse(String id, CatalogCategory category, String name, boolean active, long rowVersion) {
+    public record CatalogResponse(String id, CatalogCategory category, String name, boolean active, String parentId,
+                                  boolean restricted, String numberingTemplate, boolean manualOverrideAllowed,
+                                  long rowVersion) {
         public static CatalogResponse from(OfficeCatalog value) {
             return new CatalogResponse(value.getId(), value.getCategory(), value.getName(), value.isActive(),
-                    value.getRowVersion());
+                    value.getParentId(), value.isRestricted(), value.getNumberingTemplate(),
+                    value.isManualOverrideAllowed(), value.getRowVersion());
         }
+    }
+
+    public record CatalogMemberRequest(@NotBlank(message = "Chưa chọn người dùng.") String userId) {
+    }
+
+    public record CatalogMembersRequest(@NotNull @Size(max = 500, message = "Tối đa 500 thành viên.") List<@Valid CatalogMemberRequest> members) {
+    }
+
+    public record CatalogMemberResponse(Person person) {
     }
 
     /** Null approver removes the default, leaving the clerk to choose. */
@@ -84,7 +105,18 @@ public final class OfficeConfigDtos {
         }
     }
 
+    public record BookRequest(
+            @NotBlank(message = "Chưa chọn kho văn bản.") String storageId,
+            String typeId,
+            @NotBlank(message = "Tên sổ không được để trống.") @Size(max = 160, message = "Tên sổ tối đa 160 ký tự.") String name,
+            boolean active, Long rowVersion) {
+    }
+
+    public record BookResponse(String id, String storageId, String typeId, String name, long counter,
+                               boolean active, long rowVersion) {
+    }
+
     public record ConfigResponse(List<StorageResponse> storages, List<CatalogResponse> catalogs,
-                                 boolean canDraft, boolean canConfigure) {
+                                 List<BookResponse> books, boolean canDraft, boolean canConfigure) {
     }
 }

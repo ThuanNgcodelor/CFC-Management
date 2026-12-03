@@ -9,6 +9,7 @@ import { userApi } from '../../api/userApi';
 import SEOHead from '../../components/SEOHead';
 import { AppFooter } from '../../layouts/app-shell/AppFooter';
 
+import { NotificationMenu } from '../../layouts/app-shell/NotificationMenu';
 import { UserMenu } from '../../layouts/app-shell/UserMenu';
 import { APP_BOOKING, APP_HR, APP_OFFICE, hasApp } from '../../utils/appAccess';
 import { CalendarIcon, DocumentIcon, PeopleIcon, ShieldIcon } from './AppIcons';
@@ -122,8 +123,14 @@ export default function AppHome() {
               <span className="hidden text-2xs uppercase tracking-[0.14em] text-[var(--cfc-muted)] sm:block">Phân bón & Hóa chất Cần Thơ</span>
             </span>
           </span>
-          <span className="hidden sm:block"><UserMenu user={user} navigate={navigate} onLogout={handleLogout} /></span>
-          <span className="sm:hidden"><UserMenu user={user} navigate={navigate} onLogout={handleLogout} mobile /></span>
+          <span className="hidden items-center gap-2 sm:flex">
+            <NotificationMenu navigate={navigate} />
+            <UserMenu user={user} navigate={navigate} onLogout={handleLogout} />
+          </span>
+          <span className="flex items-center gap-1 sm:hidden">
+            <NotificationMenu navigate={navigate} />
+            <UserMenu user={user} navigate={navigate} onLogout={handleLogout} mobile />
+          </span>
         </div>
       </header>
 

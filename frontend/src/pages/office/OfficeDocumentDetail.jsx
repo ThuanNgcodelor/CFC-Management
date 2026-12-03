@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Pencil, Star } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, Pencil, RotateCcw, Star, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { officeApi } from '../../api/officeApi';
 import SEOHead from '../../components/SEOHead';
@@ -54,6 +54,8 @@ function DetailScreen({ id }) {
             {document.urgent && <Flag>KHẨN</Flag>}
             {document.confidential && <Flag tone="bg-violet-50 text-violet-700">BẢO MẬT</Flag>}
             {isExpired(document) && <Flag tone="bg-slate-200 text-slate-700">HẾT HIỆU LỰC</Flag>}
+            {document.archived && <Flag tone="bg-slate-200 text-slate-700">CẤT GIỮ</Flag>}
+            {document.deletedAt && <Flag tone="bg-red-50 text-red-700">ĐÃ TẠM XÓA</Flag>}
           </div>
           <h1 className="mt-2 break-words text-2xl font-bold tracking-tight text-[var(--cfc-ink)]">{document.title}</h1>
         </div>
@@ -62,6 +64,10 @@ function DetailScreen({ id }) {
             <Star className={`h-4 w-4 ${document.favorite ? 'fill-amber-400 text-amber-400' : ''}`} /> Yêu thích
           </Button>
           {document.actions.edit && <Button variant="secondary" size="sm" onClick={() => navigate(`/office/documents/${id}/edit`)}><Pencil className="h-4 w-4" /> Sửa</Button>}
+          {document.actions.archive && <Button variant="secondary" size="sm" disabled={run.isPending} onClick={() => act(() => officeApi.act({ id, action: 'archive', rowVersion: document.rowVersion }), 'Đã cất giữ văn bản')}><Archive className="h-4 w-4" /> Cất giữ</Button>}
+          {document.actions.unarchive && <Button variant="secondary" size="sm" disabled={run.isPending} onClick={() => act(() => officeApi.act({ id, action: 'unarchive', rowVersion: document.rowVersion }), 'Đã bỏ cất giữ')}><ArchiveRestore className="h-4 w-4" /> Bỏ cất giữ</Button>}
+          {document.actions.trash && <Button variant="secondary" size="sm" disabled={run.isPending} onClick={() => window.confirm('Chuyển văn bản này vào thùng rác?') && act(() => officeApi.act({ id, action: 'trash', rowVersion: document.rowVersion }), 'Đã chuyển vào thùng rác', () => navigate('/office'))}><Trash2 className="h-4 w-4" /> Xóa tạm</Button>}
+          {document.actions.restore && <Button variant="secondary" size="sm" disabled={run.isPending} onClick={() => act(() => officeApi.act({ id, action: 'restore', rowVersion: document.rowVersion }), 'Đã khôi phục văn bản')}><RotateCcw className="h-4 w-4" /> Khôi phục</Button>}
         </div>
       </header>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -86,6 +92,7 @@ function DocumentInfo({ document }) {
     ['Kiểu / loại', `${kindLabel(document.kind)} · ${document.typeName}`],
     ['Kho', document.storageName],
     ['Nhóm nội dung', document.groupName],
+    ['Gửi bởi', document.senderGroupName],
     ['Mã số', document.documentNumber],
     ['Người soạn', document.createdBy?.fullName],
     ['Người duyệt', document.approver?.fullName],

@@ -399,17 +399,9 @@ public class HrManagementService {
         employment.setContractTypeLabel(trimToNull(input.contractTypeLabel()));
         employment.setContractNumber(trimToNull(input.contractNumber()));
         // Omitted/null compensation values preserve the stored value on edit.
-        // A non-null value is an explicit replacement.
-        if (!created && input.baseSalary() != null
-                && moneyChanged(employment.getBaseSalary(), input.baseSalary())) {
-            throw HrApiException.conflict("SALARY_DIRECT_EDIT_DISABLED",
-                    "Lương đã có lịch sử hiệu lực; hãy thay đổi qua chức năng Nâng lương.");
-        }
-        if (!created && input.allowance() != null
-                && moneyChanged(employment.getAllowance(), input.allowance())) {
-            throw HrApiException.conflict("SALARY_DIRECT_EDIT_DISABLED",
-                    "Phụ cấp đã có lịch sử hiệu lực; hãy thay đổi qua chức năng Nâng lương.");
-        }
+        // A non-null value is an explicit replacement; direct edits here do not write
+        // an HrEmployeeSalaryChange row, so timeline-based reports (HrSalaryRaiseService.compensationAt)
+        // only reflect this for employees without prior salary-raise history.
         if (created || input.baseSalary() != null) {
             employment.setBaseSalary(input.baseSalary());
         }
@@ -419,10 +411,6 @@ public class HrManagementService {
         employment.setJobDescription(trimToNull(input.jobDescription()));
         employmentRepository.save(employment);
         employee.setEmployment(employment);
-    }
-
-    private static boolean moneyChanged(BigDecimal stored, BigDecimal requested) {
-        return stored == null || stored.compareTo(requested) != 0;
     }
 
     private void upsertIdentity(HrEmployee employee, HrApiDtos.IdentityInput input, HrImportActor actor) {

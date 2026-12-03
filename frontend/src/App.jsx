@@ -17,6 +17,14 @@ import { canAccessHrPath } from './utils/hrPermissions';
 import { APP_BOOKING, APP_HR, APP_OFFICE, OFFICE_ADMIN, hasAnyApp, hasApp, hasPermission, isBookingAdmin } from './utils/appAccess';
 import { ocrLoginPath, ocrLoginTarget } from './utils/hrOcrCapture';
 
+const NotificationShell = lazy(() => import('./layouts/NotificationShell'));
+
+const NotificationShellSuspense = ({ children }) => (
+  <Suspense fallback={<div className="flex h-[100dvh] items-center justify-center text-sm text-gray-500">Đang tải...</div>}>
+    <NotificationShell>{children}</NotificationShell>
+  </Suspense>
+);
+
 const HrOverview = lazy(() => import('./pages/hr/HrOverview'));
 const HrReports = lazy(() => import('./pages/hr/HrReports'));
 const HrEmployees = lazy(() => import('./pages/hr/HrEmployees'));
@@ -61,6 +69,9 @@ const OfficeDocumentForm = lazy(() => import('./pages/office/OfficeDocumentForm'
 const OfficeDocumentDetail = lazy(() => import('./pages/office/OfficeDocumentDetail'));
 const OfficeDelegations = lazy(() => import('./pages/office/OfficeDelegations'));
 const OfficeSettings = lazy(() => import('./pages/office/OfficeSettings'));
+const OfficeImport = lazy(() => import('./pages/office/OfficeImport'));
+const OfficeCalendar = lazy(() => import('./pages/office/OfficeCalendar'));
+const AdminStorage = lazy(() => import('./pages/admin/AdminStorage'));
 
 const SessionCheckScreen = ({ unavailable = false }) => (
   <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', justifyContent: 'center' }}>
@@ -207,10 +218,10 @@ function App() {
       <Route path="/manager/hr/general-labor/ocr-capture/:id" element={<HrRoute><HrGeneralLaborCapturePhone /></HrRoute>} />
       {/* Protected Routes */}
       {/* Trang Home chọn ứng dụng (giống home.base.vn), không dùng khung menu bên trái. */}
-      <Route path="/" element={<ProtectedRoute><PageSuspense><AppHome /></PageSuspense></ProtectedRoute>} />
+      <Route path="/" element={<ProtectedRoute><NotificationShellSuspense><PageSuspense><AppHome /></PageSuspense></NotificationShellSuspense></ProtectedRoute>} />
       <Route element={
         <ProtectedRoute>
-          <DashboardLayout />
+          <NotificationShellSuspense><DashboardLayout /></NotificationShellSuspense>
         </ProtectedRoute>
       }>
         <Route path="profile" element={<Profile />} />
@@ -266,6 +277,7 @@ function App() {
               <AdminUsers />
             </AdminRoute>
           } />
+          <Route path="storage" element={<AdminRoute><PageSuspense><AdminStorage /></PageSuspense></AdminRoute>} />
         </Route>
 
         {/* Booking: giữ đường dẫn cũ để link trong email/push vẫn mở được. */}
@@ -278,13 +290,15 @@ function App() {
         <Route path="admin/approvals" element={<BookingAdminRoute><AdminApprovals /></BookingAdminRoute>} />
         <Route path="admin/approvals/:id" element={<BookingRoute><BookingDetail /></BookingRoute>} />
         {/* Office (công văn). */}
-        {['office', 'office/awaiting', 'office/received', 'office/following', 'office/created', 'office/favorites'].map((path) => (
+        {['office', 'office/awaiting', 'office/received', 'office/following', 'office/created', 'office/favorites', 'office/expired', 'office/archived', 'office/trash'].map((path) => (
           <Route key={path} path={path} element={<OfficeRoute><OfficeDocuments /></OfficeRoute>} />
         ))}
         <Route path="office/documents/new" element={<OfficeRoute><OfficeDocumentForm /></OfficeRoute>} />
         <Route path="office/documents/:id" element={<OfficeRoute><OfficeDocumentDetail /></OfficeRoute>} />
         <Route path="office/documents/:id/edit" element={<OfficeRoute><OfficeDocumentForm /></OfficeRoute>} />
         <Route path="office/delegations" element={<OfficeRoute><OfficeDelegations /></OfficeRoute>} />
+        <Route path="office/import" element={<OfficeRoute><OfficeImport /></OfficeRoute>} />
+        <Route path="office/calendar" element={<OfficeRoute><OfficeCalendar /></OfficeRoute>} />
         <Route path="office/settings" element={<OfficeAdminRoute><OfficeSettings /></OfficeAdminRoute>} />
         <Route path="notifications" element={<PageSuspense><Notifications /></PageSuspense>} />
       </Route>

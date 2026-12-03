@@ -4,7 +4,6 @@ import com.cfc.system.dto.ApiResponse;
 import com.cfc.system.account.entity.User;
 import com.cfc.system.health.api.HrHealthPublicationDtos.*;
 import com.cfc.system.health.service.*;
-import com.cfc.system.health.service.*;
 import com.cfc.system.hr.api.HrActorResolver;
 import com.cfc.system.hr.api.HrApiException;
 import com.cfc.system.hr.api.dto.HrPageResponse;

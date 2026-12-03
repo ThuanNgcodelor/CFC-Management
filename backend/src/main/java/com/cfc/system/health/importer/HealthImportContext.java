@@ -2,7 +2,6 @@ package com.cfc.system.health.importer;
 
 import com.cfc.system.health.entity.*;
 import com.cfc.system.health.repository.*;
-import com.cfc.system.health.entity.*;
 import com.cfc.system.health.repository.*;
 import com.cfc.system.hr.entity.HrEmployee;
 import lombok.RequiredArgsConstructor;

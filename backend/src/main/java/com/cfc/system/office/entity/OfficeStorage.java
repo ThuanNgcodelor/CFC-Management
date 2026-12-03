@@ -20,6 +20,8 @@ public class OfficeStorage {
     private String parentId;
     private String name;
     private boolean active;
+    // Optional "mã đơn vị ban hành" used by the {publisher} numbering variable (OfficeCatalog).
+    private String issuingUnitCode;
     @Version
     private long rowVersion;
 }

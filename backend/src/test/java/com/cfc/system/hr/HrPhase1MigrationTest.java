@@ -3,6 +3,8 @@ package com.cfc.system.hr;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.output.MigrateResult;
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.env.YamlPropertySourceLoader;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 
 import java.io.IOException;
@@ -13,7 +15,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Set;
-import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -76,19 +77,14 @@ class HrPhase1MigrationTest {
 
     @Test
     void trackedFlywayDefaultsRequireExplicitLegacyBaseline() throws IOException {
-        Properties properties = new Properties();
-        try (InputStream input = HrPhase1MigrationTest.class.getClassLoader()
-                .getResourceAsStream("application.properties.example")) {
-            if (input == null) {
-                throw new IOException("Missing application.properties.example");
-            }
-            properties.load(input);
-        }
+        var properties = new YamlPropertySourceLoader()
+                .load("example", new ClassPathResource("application.yml.example"))
+                .getFirst();
 
         assertThat(properties.getProperty("spring.flyway.baseline-on-migrate"))
                 .isEqualTo("${FLYWAY_BASELINE_ON_MIGRATE:false}");
-        assertThat(properties.getProperty("spring.flyway.baseline-version")).isEqualTo("0");
-        assertThat(properties.getProperty("spring.flyway.clean-disabled")).isEqualTo("true");
+        assertThat(properties.getProperty("spring.flyway.baseline-version")).isEqualTo(0);
+        assertThat(properties.getProperty("spring.flyway.clean-disabled")).isEqualTo(true);
         assertThat(properties.getProperty("spring.jpa.properties.hibernate.hbm2ddl.schema_filter_provider"))
                 .isEqualTo("com.cfc.system.config.LegacySchemaFilterProvider");
     }
@@ -112,7 +108,7 @@ class HrPhase1MigrationTest {
             MigrateResult firstRun = flyway.migrate();
             MigrateResult secondRun = flyway.migrate();
 
-            assertThat(firstRun.migrationsExecuted).isEqualTo(45);
+            assertThat(firstRun.migrationsExecuted).isEqualTo(50);
             assertThat(secondRun.migrationsExecuted).isZero();
 
             for (String table : EXPECTED_TABLES) {
@@ -292,7 +288,7 @@ class HrPhase1MigrationTest {
             statement.executeUpdate("INSERT INTO users (id, email) VALUES ('legacy-user', 'legacy@example.test')");
 
             MigrateResult result = flyway(connection, true).migrate();
-            assertThat(result.migrationsExecuted).isEqualTo(45);
+            assertThat(result.migrationsExecuted).isEqualTo(50);
 
             try (var rows = statement.executeQuery("SELECT id, email FROM users")) {
                 assertThat(rows.next()).isTrue();
