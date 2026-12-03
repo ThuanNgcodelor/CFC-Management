@@ -2,6 +2,12 @@ import { baseApi } from './baseApi';
 import { unwrapApiData } from './hrApiUtils';
 
 export const hrEmploymentContractApi = {
+  correctContractNumber: async (employeeId, contractNumber, rowVersion) => {
+    if (!employeeId) throw new Error('Employee id is required');
+    const response = await baseApi.patch(`/hr/employees/${employeeId}/employment-contract`, { contractNumber, rowVersion });
+    return unwrapApiData(response);
+  },
+
   uploadRevision: async (documentId, file, note) => {
     const body = new FormData(); body.append('file', file); body.append('note', note);
     return unwrapApiData(await baseApi.post(`/hr/employment-contract-documents/${documentId}/revisions`, body));

@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -138,6 +139,47 @@ public class HrEmploymentContractService {
                     "Ngày hiệu lực tăng nhân sự phải trùng ngày bắt đầu hợp đồng.");
         }
         return contract;
+    }
+
+    @Transactional
+    public HrApiDtos.EmploymentContractSummary correctContractNumber(
+            String employeeId,
+            HrApiDtos.CorrectContractNumberRequest request,
+            HrImportActor actor
+    ) {
+        requireManager(actor);
+        String normalized = requiredText(request.contractNumber(), "Số hợp đồng lao động là bắt buộc.");
+        HrEmploymentContract contract = currentEntity(employeeId, true)
+                .orElseThrow(() -> HrApiException.notFound("EMPLOYMENT_CONTRACT_NOT_FOUND",
+                        "Không tìm thấy hợp đồng lao động hiện hành."));
+        if (contract.getRowVersion() != request.rowVersion()) {
+            throw HrApiException.conflict("STALE_EMPLOYMENT_CONTRACT_VERSION",
+                    "Hợp đồng đã được cập nhật ở nơi khác. Vui lòng tải lại trước khi sửa.");
+        }
+        if (contract.getStatus() != HrEmploymentContractStatus.READY) {
+            throw HrApiException.conflict("EMPLOYMENT_CONTRACT_NOT_CORRECTABLE",
+                    "Chỉ sửa được số hợp đồng khi hợp đồng chưa có hiệu lực (chưa tăng nhân sự).");
+        }
+        if (!normalized.equals(contract.getContractNumber()) && contractRepository.existsByContractNumber(normalized)) {
+            throw HrApiException.conflict("EMPLOYMENT_CONTRACT_NUMBER_EXISTS", "Số hợp đồng lao động đã tồn tại.");
+        }
+        String oldNumber = contract.getContractNumber();
+        contract.setContractNumber(normalized);
+        touch(contract, actor);
+        contract = contractRepository.save(contract);
+        updateEmploymentProjection(employmentRepository.findById(employeeId).orElse(null), contract, actor);
+        audit(actor, "HR_EMPLOYMENT_CONTRACT_NUMBER_CORRECTED", "HR_EMPLOYMENT_CONTRACT", contract.getId(),
+                List.of("contractNumber"),
+                Map.of("employeeId", employeeId, "oldContractNumber", oldNumber, "newContractNumber", normalized));
+        entityManager.flush();
+        return toSummary(contract);
+    }
+
+    private static void requireManager(HrImportActor actor) {
+        if (actor == null || !Set.of("ADMIN", "MANAGER").contains(actor.role())) {
+            throw HrApiException.forbidden("EMPLOYMENT_CONTRACT_MANAGER_REQUIRED",
+                    "Chỉ ADMIN hoặc MANAGER được sửa số hợp đồng lao động.");
+        }
     }
 
     @Transactional

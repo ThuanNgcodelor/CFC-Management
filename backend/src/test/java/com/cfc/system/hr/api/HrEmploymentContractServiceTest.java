@@ -137,6 +137,105 @@ class HrEmploymentContractServiceTest {
         verify(contractRepository, never()).findCurrentForUpdate(anyString(), any(), any(Pageable.class));
     }
 
+    @Test
+    void correctsContractNumberWhenReadyAndUpdatesEmploymentProjection() {
+        HrEmploymentContract contract = new HrEmploymentContract();
+        contract.setId("contract-1");
+        contract.setEmployee(employee);
+        contract.setStatus(HrEmploymentContractStatus.READY);
+        contract.setContractNumber("079/HDLD/2026");
+        when(contractRepository.findCurrentForUpdate(anyString(), any(), any(Pageable.class)))
+                .thenReturn(List.of(contract));
+        when(contractRepository.existsByContractNumber("080/HDLD/2026")).thenReturn(false);
+        when(contractRepository.save(contract)).thenReturn(contract);
+        when(employmentRepository.findById(employee.getId())).thenReturn(Optional.of(employment));
+
+        HrApiDtos.EmploymentContractSummary summary = service.correctContractNumber(
+                employee.getId(),
+                new HrApiDtos.CorrectContractNumberRequest(contract.getRowVersion(), "080/HDLD/2026"),
+                actor()
+        );
+
+        assertThat(summary.contractNumber()).isEqualTo("080/HDLD/2026");
+        assertThat(employment.getContractNumber()).isEqualTo("080/HDLD/2026");
+        verify(employmentRepository).save(employment);
+    }
+
+    @Test
+    void rejectsCorrectionWhenContractNoLongerReady() {
+        HrEmploymentContract contract = new HrEmploymentContract();
+        contract.setId("contract-1");
+        contract.setEmployee(employee);
+        contract.setStatus(HrEmploymentContractStatus.EFFECTIVE);
+        contract.setContractNumber("079/HDLD/2026");
+        when(contractRepository.findCurrentForUpdate(anyString(), any(), any(Pageable.class)))
+                .thenReturn(List.of(contract));
+
+        assertThatThrownBy(() -> service.correctContractNumber(
+                employee.getId(),
+                new HrApiDtos.CorrectContractNumberRequest(contract.getRowVersion(), "080/HDLD/2026"),
+                actor()
+        )).isInstanceOf(HrApiException.class)
+                .satisfies(error -> assertThat(((HrApiException) error).code())
+                        .isEqualTo("EMPLOYMENT_CONTRACT_NOT_CORRECTABLE"));
+        verify(contractRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsCorrectionOnStaleRowVersion() {
+        HrEmploymentContract contract = new HrEmploymentContract();
+        contract.setId("contract-1");
+        contract.setEmployee(employee);
+        contract.setStatus(HrEmploymentContractStatus.READY);
+        contract.setContractNumber("079/HDLD/2026");
+        when(contractRepository.findCurrentForUpdate(anyString(), any(), any(Pageable.class)))
+                .thenReturn(List.of(contract));
+
+        assertThatThrownBy(() -> service.correctContractNumber(
+                employee.getId(),
+                new HrApiDtos.CorrectContractNumberRequest(contract.getRowVersion() + 1, "080/HDLD/2026"),
+                actor()
+        )).isInstanceOf(HrApiException.class)
+                .satisfies(error -> assertThat(((HrApiException) error).code())
+                        .isEqualTo("STALE_EMPLOYMENT_CONTRACT_VERSION"));
+        verify(contractRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsCorrectionWhenNumberAlreadyExists() {
+        HrEmploymentContract contract = new HrEmploymentContract();
+        contract.setId("contract-1");
+        contract.setEmployee(employee);
+        contract.setStatus(HrEmploymentContractStatus.READY);
+        contract.setContractNumber("079/HDLD/2026");
+        when(contractRepository.findCurrentForUpdate(anyString(), any(), any(Pageable.class)))
+                .thenReturn(List.of(contract));
+        when(contractRepository.existsByContractNumber("080/HDLD/2026")).thenReturn(true);
+
+        assertThatThrownBy(() -> service.correctContractNumber(
+                employee.getId(),
+                new HrApiDtos.CorrectContractNumberRequest(contract.getRowVersion(), "080/HDLD/2026"),
+                actor()
+        )).isInstanceOf(HrApiException.class)
+                .satisfies(error -> assertThat(((HrApiException) error).code())
+                        .isEqualTo("EMPLOYMENT_CONTRACT_NUMBER_EXISTS"));
+        verify(contractRepository, never()).save(any());
+    }
+
+    @Test
+    void rejectsCorrectionForNonManagerActor() {
+        HrImportActor staff = new HrImportActor("USER:staff-1", "HR Staff", "HR_STAFF");
+
+        assertThatThrownBy(() -> service.correctContractNumber(
+                employee.getId(),
+                new HrApiDtos.CorrectContractNumberRequest(0L, "080/HDLD/2026"),
+                staff
+        )).isInstanceOf(HrApiException.class)
+                .satisfies(error -> assertThat(((HrApiException) error).code())
+                        .isEqualTo("EMPLOYMENT_CONTRACT_MANAGER_REQUIRED"));
+        verify(contractRepository, never()).findCurrentForUpdate(anyString(), any(), any(Pageable.class));
+    }
+
     private static HrApiDtos.EmploymentContractInput fixedContract() {
         return new HrApiDtos.EmploymentContractInput(
                 HrEmploymentContractType.FIXED_TERM_12_MONTHS,

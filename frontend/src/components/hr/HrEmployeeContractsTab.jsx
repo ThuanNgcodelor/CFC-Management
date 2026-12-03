@@ -78,8 +78,26 @@ function ContractVersions({ employeeId, contract }) {
 }
 
 export function HrEmployeeContractsTab({ employeeId }) {
+  const canEdit = canEditPersonnel(authApi.getRole());
   const { data, loading, error, setPage, reload } = useEmployeeProfilePage(employeeId, 'contracts');
   const [selected, setSelected] = useState(null);
+  const [editing, setEditing] = useState(null);
+  const [editValue, setEditValue] = useState('');
+  const [savingEdit, setSavingEdit] = useState(false);
+  const startEdit = (contract) => { setEditing(contract); setEditValue(contract.contractNumber); };
+  const saveEdit = async (event) => {
+    event.preventDefault();
+    const value = editValue.trim();
+    if (!value) { toast.error('Nhập số hợp đồng.'); return; }
+    setSavingEdit(true);
+    try {
+      await hrEmploymentContractApi.correctContractNumber(employeeId, value, editing.rowVersion);
+      setEditing(null);
+      reload();
+      toast.success('Đã sửa số hợp đồng.');
+    } catch (err) { toast.error(apiErrorMessage(err, 'Không sửa được số hợp đồng.')); }
+    finally { setSavingEdit(false); }
+  };
   return <>
     <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
       <h2 className="font-semibold">Lịch sử hợp đồng lao động</h2>
@@ -87,11 +105,25 @@ export function HrEmployeeContractsTab({ employeeId }) {
       {loading ? <HrLoading /> : error ? <HrError message={error} onRetry={reload} /> : <>
         {!data.content.length ? <div className="py-6"><HrEmpty title="Chưa có hợp đồng trong kho" description="Hồ sơ nhập từ Excel có thể chỉ lưu số hợp đồng ở phần Công việc. Hợp đồng tạo qua tiếp nhận lao động hoặc chuyển thử việc sẽ xuất hiện ở đây." /></div> :
           <div className="mt-4 space-y-3">{data.content.map((contract) => <article key={contract.id} className={`rounded-lg border p-4 ${selected?.id === contract.id ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200'}`}>
-            <div className="flex flex-wrap items-center justify-between gap-3"><strong>{contract.contractNumber}</strong><HrStatusBadge status={contract.status} label={STATUS[contract.status] || contract.status} /></div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {editing?.id === contract.id ? (
+                <form onSubmit={saveEdit} className="flex flex-wrap items-center gap-2">
+                  <input autoFocus required maxLength={100} value={editValue} onChange={(e) => setEditValue(e.target.value)} className="h-9 rounded-lg border border-gray-300 px-2 text-sm" />
+                  <Button type="submit" disabled={savingEdit}>Lưu</Button>
+                  <Button type="button" variant="secondary" disabled={savingEdit} onClick={() => setEditing(null)}>Hủy</Button>
+                </form>
+              ) : <strong>{contract.contractNumber}</strong>}
+              <HrStatusBadge status={contract.status} label={STATUS[contract.status] || contract.status} />
+            </div>
             <p className="mt-2 text-sm">{contractTypeLabel(contract.contractType)} · Ký: {formatHrDate(contract.signDate)}</p>
             <p className="mt-1 text-sm">{formatHrDate(contract.effectiveFrom)} — {contract.effectiveUntil ? formatHrDate(contract.effectiveUntil) : 'Không thời hạn'}</p>
             <p className="mt-2 text-sm font-medium text-amber-800">{contractTermLabel(contract)}</p>
-            <Button type="button" variant="secondary" className="mt-3" onClick={() => setSelected(contract)}>Xem các bản đã xuất</Button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button type="button" variant="secondary" onClick={() => setSelected(contract)}>Xem các bản đã xuất</Button>
+              {canEdit && contract.status === 'READY' && editing?.id !== contract.id && (
+                <Button type="button" variant="secondary" onClick={() => startEdit(contract)}>Sửa số hợp đồng</Button>
+              )}
+            </div>
           </article>)}</div>}
         <HrPagination page={data.number} totalPages={data.totalPages} totalElements={data.totalElements} onPageChange={(page) => { setSelected(null); setPage(page); }} />
       </>}

@@ -150,7 +150,7 @@ public class HrWorkforceService {
         }
         if (request.decisionDate() != null && request.decisionDate().isAfter(today())) {
             throw HrApiException.badRequest("DECISION_DATE_IN_FUTURE",
-                    "Ngày ký quyết định không được nằm trong tương lai.");
+                    "Ngày ký  không được nằm trong tương lai.");
         }
 
         HrEmployeeMovement movement = new HrEmployeeMovement();
@@ -226,7 +226,7 @@ public class HrWorkforceService {
         requireValidAdjustmentType(target.getMovementType(), request.replacementMovementType());
         if (request.decisionDate() != null && request.decisionDate().isAfter(today())) {
             throw HrApiException.badRequest("DECISION_DATE_IN_FUTURE",
-                    "Ngày ký quyết định không được nằm trong tương lai.");
+                    "Ngày ký hợp đồng không được nằm trong tương lai.");
         }
         String idempotencyKey = requiredText(request.idempotencyKey(), "Khóa chống trùng là bắt buộc.");
         HrEmployeeMovement existing = movementRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
