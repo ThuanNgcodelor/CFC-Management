@@ -5,6 +5,7 @@ import com.cfc.system.office.entity.OfficeTypes.Kind;
 import com.cfc.system.office.entity.OfficeTypes.ParticipantRole;
 import com.cfc.system.office.entity.OfficeTypes.ParticipantSource;
 import com.cfc.system.office.entity.OfficeTypes.Status;
+import com.cfc.system.office.service.OfficeDocumentQueries.Queue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -31,8 +32,12 @@ public final class OfficeDocumentDtos {
             String groupId,
             @NotBlank(message = "Tiêu đề không được để trống.") @Size(max = 500, message = "Tiêu đề tối đa 500 ký tự.") String title,
             @Size(max = 100, message = "Mã số tối đa 100 ký tự.") String documentNumber,
+            // Chỉ cần khi loại văn bản có bật mẫu sinh số tự động (mặc định tắt với mọi loại).
+            String bookId,
             @Size(max = 255, message = "Đơn vị gửi tối đa 255 ký tự.") String senderUnit,
             @Size(max = 255, message = "Phòng ban gửi tối đa 255 ký tự.") String senderDepartment,
+            // Tag quản lý được, tuỳ chọn; senderDepartment ở trên vẫn là text tự do song song.
+            String senderGroupId,
             LocalDate senderDate,
             @Size(max = 32, message = "Điện thoại tối đa 32 ký tự.") String senderPhone,
             @Email(message = "Email nơi gửi không hợp lệ.") @Size(max = 255) String senderEmail,
@@ -49,6 +54,20 @@ public final class OfficeDocumentDtos {
     }
 
     public record VersionRequest(@NotNull(message = "Thiếu phiên bản dữ liệu.") Long rowVersion) {
+    }
+
+    /** Empty documentIds means "export by the current filter" instead of a manual selection. */
+    public record ExportRequest(Queue queue, String storageId, Kind kind, Status status, String typeId,
+                                String groupId, String senderGroupId, String q,
+                                @Size(max = 5000, message = "Tối đa 5000 văn bản mỗi lần xuất.") List<String> documentIds,
+                                com.cfc.system.office.service.OfficeExportService.Mode mode) {
+        public List<String> documentIds() {
+            return documentIds == null ? List.of() : documentIds;
+        }
+
+        public com.cfc.system.office.service.OfficeExportService.Mode mode() {
+            return mode == null ? com.cfc.system.office.service.OfficeExportService.Mode.EXCEL : mode;
+        }
     }
 
     /** Mentions are explicit user ids; the text is never parsed for names. */
@@ -113,16 +132,19 @@ public final class OfficeDocumentDtos {
 
     /** What the current user may do now; every endpoint checks again on its own. */
     public record Actions(boolean edit, boolean submit, boolean withdraw, boolean decide, boolean tag,
-                          boolean revoke) {
+                          boolean revoke, boolean archive, boolean unarchive, boolean trash, boolean restore) {
     }
 
     public record DocumentDetail(String id, Kind kind, String typeId, String typeName, String storageId,
-                                 String storageName, String groupId, String groupName, String title,
-                                 String documentNumber, String senderUnit, String senderDepartment,
+                                 String storageName, String groupId, String groupName, String senderGroupId,
+                                 String senderGroupName, String title,
+                                 String documentNumber, String bookId, String bookName,
+                                 String senderUnit, String senderDepartment,
                                  LocalDate senderDate, String senderPhone, String senderEmail, String senderAddress,
                                  String sourceNumber, String note, String content, LocalDate issueDate,
                                  LocalDate effectiveDate, LocalDate expiryDate, boolean urgent, boolean confidential,
-                                 boolean notifyEmail, Status status, Person approver, Person createdBy,
+                                 boolean notifyEmail, Status status, boolean archived, LocalDateTime deletedAt,
+                                 Person approver, Person createdBy,
                                  LocalDateTime createdAt, boolean favorite, long rowVersion,
                                  List<ParticipantResponse> participants, List<AttachmentResponse> attachments,
                                  List<TaskResponse> tasks, List<EventResponse> events, List<ViewerResponse> viewers,

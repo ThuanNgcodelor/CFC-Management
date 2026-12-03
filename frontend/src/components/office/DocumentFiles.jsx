@@ -37,16 +37,27 @@ export default function DocumentFiles({ document, act, busy }) {
     >
       {attachments.length === 0 && <p className="text-sm text-[var(--cfc-muted)]">Chưa có tệp đính kèm.</p>}
       <ul className="space-y-2">
-        {attachments.map((file) => (
-          <li key={file.id} className="flex items-center gap-2 rounded-lg border border-[var(--cfc-border)] px-3 py-2">
-            <Paperclip className="h-4 w-4 shrink-0 text-[var(--cfc-muted)]" />
-            <span className="min-w-0 flex-1 truncate text-sm" title={file.fileName}>{file.fileName}</span>
-            <span className="text-xs text-[var(--cfc-muted)]">{formatSize(file.sizeBytes)}</span>
-            {canPreview(file) && <Button variant="ghost" size="sm" aria-label={`Xem ${file.fileName}`} onClick={() => setPreview(file)}><Eye className="h-4 w-4" /></Button>}
-            <Button variant="ghost" size="sm" aria-label={`Tải ${file.fileName}`} onClick={() => download(file)}><Download className="h-4 w-4" /></Button>
-            {actions.edit && <Button variant="ghost" size="sm" disabled={busy} aria-label={`Gỡ ${file.fileName}`} onClick={() => window.confirm(`Gỡ tệp "${file.fileName}"?`) && act(() => officeApi.removeFile({ id, fileId: file.id }), 'Đã gỡ tệp')}><Trash2 className="h-4 w-4" /></Button>}
-          </li>
-        ))}
+        {attachments.map((file) => {
+          const previewable = canPreview(file);
+          return (
+            <li key={file.id} className="flex items-center gap-2 rounded-lg border border-[var(--cfc-border)] px-3 py-2">
+              <button
+                type="button"
+                disabled={!previewable}
+                onClick={() => previewable && setPreview(file)}
+                className={`flex min-w-0 flex-1 items-center gap-2 text-left ${previewable ? 'cursor-pointer' : 'cursor-default'}`}
+                title={previewable ? `Xem ${file.fileName}` : file.fileName}
+              >
+                <Paperclip className="h-4 w-4 shrink-0 text-[var(--cfc-muted)]" />
+                <span className="min-w-0 flex-1 truncate text-sm">{file.fileName}</span>
+                <span className="shrink-0 text-xs text-[var(--cfc-muted)]">{formatSize(file.sizeBytes)}</span>
+              </button>
+              {previewable && <Button variant="ghost" size="sm" aria-label={`Xem ${file.fileName}`} onClick={() => setPreview(file)}><Eye className="h-4 w-4" /></Button>}
+              <Button variant="ghost" size="sm" aria-label={`Tải ${file.fileName}`} onClick={() => download(file)}><Download className="h-4 w-4" /></Button>
+              {actions.edit && <Button variant="ghost" size="sm" disabled={busy} aria-label={`Gỡ ${file.fileName}`} onClick={() => window.confirm(`Gỡ tệp "${file.fileName}"?`) && act(() => officeApi.removeFile({ id, fileId: file.id }), 'Đã gỡ tệp')}><Trash2 className="h-4 w-4" /></Button>}
+            </li>
+          );
+        })}
       </ul>
       <HrDrawer isOpen={preview !== null} onClose={() => setPreview(null)} title={preview?.fileName || ''} size="full">
         {preview && <FilePreview documentId={id} file={preview} />}

@@ -7,4 +7,6 @@ import java.util.*;
 
 public interface OfficeParticipantRepository extends JpaRepository<OfficeParticipant, String> {
     List<OfficeParticipant> findByDocumentIdOrderByCreatedAtAsc(String documentId);
+
+    void deleteByDocumentId(String documentId);
 }

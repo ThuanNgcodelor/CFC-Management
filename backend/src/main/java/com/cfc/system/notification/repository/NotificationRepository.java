@@ -12,9 +12,12 @@ import java.util.List;
 import java.util.Optional;
 
 public interface NotificationRepository extends JpaRepository<Notification, String> {
-    Page<Notification> findByRecipientIdOrderByCreatedAtDesc(String recipientId, Pageable pageable);
-
-    Page<Notification> findByRecipientIdAndIsReadFalseOrderByCreatedAtDesc(String recipientId, Pageable pageable);
+    // :types null means every category; kept as one query so sort/unread/category combine without a method per combination.
+    // No OrderBy in the method name: the Sort carried on Pageable (built per `sort` request param) controls ordering.
+    @Query("SELECT n FROM Notification n WHERE n.recipient.id = :recipientId AND (:types IS NULL OR n.type IN :types)"
+            + " AND (:unreadOnly = false OR n.isRead = false)")
+    Page<Notification> search(@Param("recipientId") String recipientId, @Param("types") List<NotificationType> types,
+                               @Param("unreadOnly") boolean unreadOnly, Pageable pageable);
 
     List<Notification> findByRecipientIdOrderByCreatedAtDesc(String recipientId);
 

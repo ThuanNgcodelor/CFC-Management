@@ -1,6 +1,6 @@
 package com.cfc.system.platform.files;
 
-import org.springframework.beans.factory.annotation.Value;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -14,22 +14,18 @@ import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
-import java.util.regex.Pattern;
 
+/** Root is resolved per call from {@link PlatformStorageRootService}, so an admin root change takes
+ * effect immediately without a restart. */
 @Component
+@RequiredArgsConstructor
 public class LocalFileStorage implements FileStorage {
 
-    private static final Pattern SHA256 = Pattern.compile("[0-9a-f]{64}");
-
-    private final Path root;
-
-    // Không đặt trong thư mục release: mỗi lần deploy thư mục đó được thay mới.
-    public LocalFileStorage(@Value("${cfc.files.root:${CFC_FILES_ROOT:${user.home}/cfc-files}}") String root) {
-        this.root = Path.of(root).toAbsolutePath().normalize();
-    }
+    private final PlatformStorageRootService rootService;
 
     @Override
     public StoredContent store(InputStream input) throws IOException {
+        Path root = rootService.currentRoot();
         Path temporaryDirectory = Files.createDirectories(root.resolve("tmp"));
         Path temporary = Files.createTempFile(temporaryDirectory, "upload-", ".part");
         try {
@@ -39,7 +35,7 @@ public class LocalFileStorage implements FileStorage {
                 size = Files.copy(source, temporary, StandardCopyOption.REPLACE_EXISTING);
             }
             String hash = HexFormat.of().formatHex(digest.digest());
-            Path target = path(hash);
+            Path target = FileStorageLayout.path(root, hash);
             Files.createDirectories(target.getParent());
             if (!Files.exists(target)) {
                 moveInto(temporary, target);
@@ -52,7 +48,7 @@ public class LocalFileStorage implements FileStorage {
 
     @Override
     public Path locate(String sha256) throws IOException {
-        Path file = path(sha256);
+        Path file = FileStorageLayout.path(rootService.currentRoot(), sha256);
         if (!Files.isRegularFile(file)) {
             throw new NoSuchFileException("Stored content is missing: " + sha256);
         }
@@ -68,13 +64,6 @@ public class LocalFileStorage implements FileStorage {
                 throw identicalContentStoredConcurrently;
             }
         }
-    }
-
-    private Path path(String hash) {
-        if (hash == null || !SHA256.matcher(hash).matches()) {
-            throw new IllegalArgumentException("Invalid content hash");
-        }
-        return root.resolve(hash.substring(0, 2)).resolve(hash.substring(2, 4)).resolve(hash);
     }
 
     private static MessageDigest sha256() {

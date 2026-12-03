@@ -9,9 +9,9 @@ import { HrError, HrLoading } from '../../components/hr/HrUi';
 import { Field, OfficeScreen, Panel } from '../../components/office/OfficeUi';
 import PeoplePicker from '../../components/office/PeoplePicker';
 import { Button } from '../../components/ui/Button';
-import { ACCEPTED_FILES, KIND_OPTIONS, areaClass, inputClass, officeError, storageOptionLabel, storageTree } from '../../utils/office';
+import { ACCEPTED_FILES, KIND_OPTIONS, areaClass, catalogOptionLabel, catalogTree, inputClass, officeError, storageOptionLabel, storageTree } from '../../utils/office';
 
-const TEXT_FIELDS = ['title', 'documentNumber', 'senderUnit', 'senderDepartment', 'senderDate', 'senderPhone', 'senderEmail', 'senderAddress', 'sourceNumber', 'note', 'content', 'issueDate', 'effectiveDate', 'expiryDate', 'typeId', 'storageId', 'groupId'];
+const TEXT_FIELDS = ['title', 'documentNumber', 'bookId', 'senderUnit', 'senderDepartment', 'senderGroupId', 'senderDate', 'senderPhone', 'senderEmail', 'senderAddress', 'sourceNumber', 'note', 'content', 'issueDate', 'effectiveDate', 'expiryDate', 'typeId', 'storageId', 'groupId'];
 const DATE_FIELDS = new Set(['senderDate', 'issueDate', 'effectiveDate', 'expiryDate']);
 
 export default function OfficeDocumentForm() {
@@ -73,6 +73,11 @@ function DocumentForm({ config, document }) {
 
   const storages = storageTree(config.storages).filter((storage) => storage.manageable && (storage.active || storage.id === form.storageId));
   const catalog = (category, current) => config.catalogs.filter((item) => item.category === category && (item.active || item.id === current));
+  const selectedType = config.catalogs.find((item) => item.id === form.typeId);
+  // Mặc định tắt: chỉ loại có mẫu số mới hiện ô chọn sổ; còn lại giữ ô nhập tay như trước.
+  const hasTemplate = Boolean(selectedType?.numberingTemplate) && !document;
+  const books = (config.books || []).filter((book) => book.active && book.storageId === form.storageId
+    && (!book.typeId || book.typeId === form.typeId));
   const forced = useQuery({
     queryKey: ['office', 'default-approver', form.storageId, form.typeId],
     queryFn: ({ signal }) => officeApi.defaultApprover({ storageId: form.storageId, typeId: form.typeId }, { signal }),
@@ -127,7 +132,8 @@ function DocumentForm({ config, document }) {
           <Field label="Nhóm nội dung">
             <select className={inputClass} value={form.groupId} onChange={onInput('groupId')}>
               <option value="">Không chọn</option>
-              {catalog('CONTENT_GROUP', form.groupId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+              {catalogTree(config.catalogs, 'CONTENT_GROUP').filter((item) => item.active || item.id === form.groupId)
+                .map((item) => <option key={item.id} value={item.id}>{catalogOptionLabel(item)}</option>)}
             </select>
           </Field>
         </div>
@@ -136,7 +142,23 @@ function DocumentForm({ config, document }) {
       <Panel title="2. Nội dung">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Tiêu đề *" className="sm:col-span-2">{text('title', { required: true, maxLength: 500 })}</Field>
-          <Field label="Mã số văn bản">{text('documentNumber', { maxLength: 100, placeholder: 'VD: 12/CV-TCHC' })}</Field>
+          {hasTemplate ? (
+            <>
+              <Field label="Sổ văn bản *" hint="Loại này đã bật đánh số tự động.">
+                <select className={inputClass} required value={form.bookId} onChange={onInput('bookId')}>
+                  <option value="">Chọn sổ</option>
+                  {books.map((book) => <option key={book.id} value={book.id}>{book.name}</option>)}
+                </select>
+              </Field>
+              {selectedType?.manualOverrideAllowed && (
+                <Field label="Mã số tự chọn (tuỳ chọn)" hint="Để trống sẽ dùng số sinh ra từ sổ.">
+                  {text('documentNumber', { maxLength: 100 })}
+                </Field>
+              )}
+            </>
+          ) : (
+            <Field label="Mã số văn bản">{text('documentNumber', { maxLength: 100, placeholder: 'VD: 12/CV-TCHC' })}</Field>
+          )}
           <Field label="Ngày ban hành" hint="Để trống sẽ lấy ngày được duyệt.">{date('issueDate')}</Field>
           <Field label="Ngày hiệu lực">{date('effectiveDate')}</Field>
           <Field label="Ngày hết hiệu lực">{date('expiryDate')}</Field>
@@ -153,6 +175,12 @@ function DocumentForm({ config, document }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Đơn vị gửi">{text('senderUnit', { maxLength: 255 })}</Field>
           <Field label="Phòng ban">{text('senderDepartment', { maxLength: 255 })}</Field>
+          <Field label="Gửi bởi" hint="Tag quản lý được, tuỳ chọn song song với ô Đơn vị gửi.">
+            <select className={inputClass} value={form.senderGroupId} onChange={onInput('senderGroupId')}>
+              <option value="">Không chọn</option>
+              {catalog('SENDER_GROUP', form.senderGroupId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </Field>
           <Field label="Ngày gửi">{date('senderDate')}</Field>
           <Field label="Mã văn bản nguồn">{text('sourceNumber', { maxLength: 100 })}</Field>
           <Field label="Điện thoại">{text('senderPhone', { maxLength: 32, type: 'tel' })}</Field>

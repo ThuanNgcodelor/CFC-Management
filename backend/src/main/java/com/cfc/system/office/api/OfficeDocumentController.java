@@ -9,7 +9,9 @@ import com.cfc.system.office.service.OfficeAttachmentService;
 import com.cfc.system.office.service.OfficeDetailService;
 import com.cfc.system.office.service.OfficeDocumentQueries.Queue;
 import com.cfc.system.office.service.OfficeDocumentService;
+import com.cfc.system.office.service.OfficeExportService;
 import com.cfc.system.office.service.OfficeInteractionService;
+import com.cfc.system.office.service.OfficeLifecycleService;
 import com.cfc.system.office.service.OfficeWorkflowService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -38,21 +40,43 @@ public class OfficeDocumentController {
     private final OfficeWorkflowService workflow;
     private final OfficeInteractionService interactions;
     private final OfficeAttachmentService attachments;
+    private final OfficeExportService export;
+    private final OfficeLifecycleService lifecycle;
 
     @GetMapping
     public ApiResponse<PageResult<DocumentRow>> list(
             @AuthenticationPrincipal User user, @RequestParam(defaultValue = "ALL") Queue queue,
             @RequestParam(required = false) String storageId, @RequestParam(required = false) Kind kind,
             @RequestParam(required = false) Status status, @RequestParam(required = false) String typeId,
-            @RequestParam(required = false) String q, @RequestParam(defaultValue = "0") int page,
+            @RequestParam(required = false) String groupId, @RequestParam(required = false) String senderGroupId,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate from,
+            @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate to,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ok(documents.list(user, queue, storageId, kind, status, typeId, q, OfficePaging.page(page),
-                OfficePaging.size(size)));
+        return ok(documents.list(user, queue, storageId, kind, status, typeId, groupId, senderGroupId, q, from, to,
+                OfficePaging.page(page), OfficePaging.size(size)));
     }
 
     @PostMapping
     public ApiResponse<String> create(@AuthenticationPrincipal User user, @Valid @RequestBody DocumentRequest request) {
         return ok(documents.create(user, request));
+    }
+
+    @PostMapping("/export")
+    public ResponseEntity<Resource> export(@AuthenticationPrincipal User user, @Valid @RequestBody ExportRequest request) {
+        OfficeExportService.ExportFile file = export.export(user, request.mode(), request.queue(), request.storageId(),
+                request.kind(), request.status(), request.typeId(), request.groupId(), request.senderGroupId(),
+                request.q(), request.documentIds());
+        ContentDisposition disposition = ContentDisposition.attachment()
+                .filename(file.fileName(), StandardCharsets.UTF_8).build();
+        String contentType = request.mode() == OfficeExportService.Mode.ZIP ? "application/zip"
+                : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(contentType))
+                .cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .body(new org.springframework.core.io.ByteArrayResource(file.content()));
     }
 
     @GetMapping("/{id}")
@@ -99,6 +123,34 @@ public class OfficeDocumentController {
     public ApiResponse<Void> revoke(@AuthenticationPrincipal User user, @PathVariable String id,
                                     @Valid @RequestBody DecisionRequest request) {
         workflow.revoke(user, id, request);
+        return ok(null);
+    }
+
+    @PostMapping("/{id}/archive")
+    public ApiResponse<Void> archive(@AuthenticationPrincipal User user, @PathVariable String id,
+                                     @Valid @RequestBody VersionRequest request) {
+        lifecycle.archive(user, id, request.rowVersion());
+        return ok(null);
+    }
+
+    @PostMapping("/{id}/unarchive")
+    public ApiResponse<Void> unarchive(@AuthenticationPrincipal User user, @PathVariable String id,
+                                       @Valid @RequestBody VersionRequest request) {
+        lifecycle.unarchive(user, id, request.rowVersion());
+        return ok(null);
+    }
+
+    @PostMapping("/{id}/trash")
+    public ApiResponse<Void> trash(@AuthenticationPrincipal User user, @PathVariable String id,
+                                   @Valid @RequestBody VersionRequest request) {
+        lifecycle.trash(user, id, request.rowVersion());
+        return ok(null);
+    }
+
+    @PostMapping("/{id}/restore")
+    public ApiResponse<Void> restore(@AuthenticationPrincipal User user, @PathVariable String id,
+                                     @Valid @RequestBody VersionRequest request) {
+        lifecycle.restore(user, id, request.rowVersion());
         return ok(null);
     }
 

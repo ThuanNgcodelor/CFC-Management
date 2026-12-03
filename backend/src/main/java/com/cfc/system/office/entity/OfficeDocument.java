@@ -27,7 +27,12 @@ public class OfficeDocument {
     private String typeId;
     private String storageId;
     private String groupId;
+    // Managed "Gửi bởi" tag (OfficeCatalog SENDER_GROUP); senderUnit/senderDepartment stay free text
+    // for senders outside the managed list.
+    private String senderGroupId;
     private String title;
+    // Null unless the type's numbering template consumed a book slot (opt-in per type, default off).
+    private String bookId;
     private String documentNumber;
     private String senderUnit;
     private String senderDepartment;
@@ -50,6 +55,17 @@ public class OfficeDocument {
     private String createdBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    // "Cất giữ": a flag layered on top of status, not a status itself (see OfficeTypes.Status).
+    private boolean archived;
+    private LocalDateTime archivedAt;
+    private String archivedBy;
+    // "Đã tạm xóa": soft delete. An ISSUED/REVOKED document is only ever soft-deleted, never purged.
+    private LocalDateTime deletedAt;
+    private String deletedBy;
+    // Idempotency for OfficeExpiryReminderService: each set once per document/stage so the daily
+    // scheduled job never re-notifies.
+    private LocalDateTime expiryWarnedAt;
+    private LocalDateTime expiryOverdueNotifiedAt;
     @Version
     private long rowVersion;
 }

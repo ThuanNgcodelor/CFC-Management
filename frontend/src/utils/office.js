@@ -88,3 +88,18 @@ export function storageTree(storages = []) {
 export function storageOptionLabel(storage) {
   return `${'— '.repeat(storage.depth)}${storage.name}${storage.active ? '' : ' (ngưng)'}`;
 }
+
+// "Cây thư mục": chỉ CONTENT_GROUP có cây (parentId); SENDER_GROUP/DOCUMENT_TYPE phẳng.
+export function catalogTree(catalogs = [], category) {
+  const items = catalogs.filter((item) => item.category === category);
+  const ids = new Set(items.map((item) => item.id));
+  const walk = (parentId, depth) => items
+    .filter((item) => (ids.has(item.parentId) ? item.parentId : null) === parentId)
+    .flatMap((item) => [{ ...item, depth }, ...walk(item.id, depth + 1)]);
+  return walk(null, 0);
+}
+
+export function catalogOptionLabel(catalog) {
+  const restricted = catalog.restricted ? ' (hạn chế)' : '';
+  return `${'— '.repeat(catalog.depth || 0)}${catalog.name}${catalog.active ? '' : ' (ngưng)'}${restricted}`;
+}

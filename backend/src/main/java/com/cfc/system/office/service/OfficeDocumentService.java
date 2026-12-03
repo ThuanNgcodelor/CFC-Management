@@ -53,14 +53,17 @@ public class OfficeDocumentService {
     private final OfficeParticipantRepository participants;
     private final OfficeStorageRepository storages;
     private final OfficeCatalogRepository catalogs;
+    private final OfficeNumberingService numbering;
 
     @Transactional(readOnly = true)
     public PageResult<DocumentRow> list(User user, Queue queue, String storageId, Kind kind, Status status,
-                                        String typeId, String keyword, int page, int size) {
+                                        String typeId, String groupId, String senderGroupId, String keyword,
+                                        java.time.LocalDate from, java.time.LocalDate to, int page, int size) {
         Viewer viewer = access.viewer(user);
         Set<String> scope = blankToNull(storageId) == null ? null
                 : OfficeAccess.withDescendants(storages.findAll(), List.of(storageId));
-        Result result = queries.search(viewer, new Filter(queue, scope, kind, status, typeId, keyword), page, size);
+        Result result = queries.search(viewer,
+                new Filter(queue, scope, kind, status, typeId, groupId, senderGroupId, keyword, from, to), page, size);
         List<OfficeDocument> rows = result.content();
         List<String> ids = rows.stream().map(OfficeDocument::getId).toList();
         Set<String> personIds = new HashSet<>();
@@ -116,15 +119,17 @@ public class OfficeDocumentService {
     }
 
     private void apply(OfficeDocument document, DocumentRequest request, Viewer viewer) {
+        boolean isNew = document.getId() == null;
         validate(document, request, viewer);
         document.setKind(request.kind());
         document.setTypeId(request.typeId());
         document.setStorageId(request.storageId());
         document.setGroupId(blankToNull(request.groupId()));
         document.setTitle(request.title().trim());
-        document.setDocumentNumber(blankToNull(request.documentNumber()));
+        resolveDocumentNumber(document, request, isNew);
         document.setSenderUnit(blankToNull(request.senderUnit()));
         document.setSenderDepartment(blankToNull(request.senderDepartment()));
+        document.setSenderGroupId(blankToNull(request.senderGroupId()));
         document.setSenderDate(request.senderDate());
         document.setSenderPhone(blankToNull(request.senderPhone()));
         document.setSenderEmail(blankToNull(request.senderEmail()));
@@ -152,6 +157,9 @@ public class OfficeDocumentService {
         if (blankToNull(request.groupId()) != null) {
             requireUsableCatalog(request.groupId(), CatalogCategory.CONTENT_GROUP, document.getGroupId());
         }
+        if (blankToNull(request.senderGroupId()) != null) {
+            requireUsableCatalog(request.senderGroupId(), CatalogCategory.SENDER_GROUP, document.getSenderGroupId());
+        }
         if (request.effectiveDate() != null && request.expiryDate() != null
                 && request.expiryDate().isBefore(request.effectiveDate())) {
             throw OfficeException.badRequest("Ngày hết hiệu lực phải từ ngày hiệu lực trở đi.");
@@ -164,6 +172,27 @@ public class OfficeDocumentService {
                     .forEach(row -> people.remove(row.getUserId()));
         }
         directory.requireOfficeUsers(people);
+    }
+
+    // Numbering is opt-in per DOCUMENT_TYPE and OFF by default: a null/blank template leaves the
+    // plain hand-typed documentNumber completely unchanged for every existing and new type.
+    private void resolveDocumentNumber(OfficeDocument document, DocumentRequest request, boolean isNew) {
+        OfficeCatalog type = config.requireCatalog(request.typeId(), CatalogCategory.DOCUMENT_TYPE);
+        String template = blankToNull(type.getNumberingTemplate());
+        if (template == null) {
+            document.setDocumentNumber(blankToNull(request.documentNumber()));
+            document.setBookId(null);
+            return;
+        }
+        if (!isNew) {
+            // Editing never re-consumes a book slot or renumbers an already-issued/draft number.
+            return;
+        }
+        OfficeStorage storage = config.requireStorage(request.storageId());
+        String generated = numbering.generate(type, storage, blankToNull(request.bookId()), request.issueDate());
+        String requested = blankToNull(request.documentNumber());
+        document.setDocumentNumber(type.isManualOverrideAllowed() && requested != null ? requested : generated);
+        document.setBookId(blankToNull(request.bookId()));
     }
 
     private void requireUsableCatalog(String id, CatalogCategory category, String currentId) {

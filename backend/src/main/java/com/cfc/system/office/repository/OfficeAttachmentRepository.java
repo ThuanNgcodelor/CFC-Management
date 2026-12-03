@@ -9,4 +9,11 @@ public interface OfficeAttachmentRepository extends JpaRepository<OfficeAttachme
     List<OfficeAttachment> findByDocumentIdOrderByCreatedAtAsc(String documentId);
 
     long countByDocumentId(String documentId);
+
+    List<OfficeAttachment> findByDocumentIdInOrderByDocumentIdAscCreatedAtAsc(Collection<String> documentIds);
+
+    @org.springframework.data.jpa.repository.Query("select distinct a.documentId from OfficeAttachment a where a.documentId in :documentIds")
+    List<String> findDocumentIdsWithAttachments(Collection<String> documentIds);
+
+    void deleteByDocumentId(String documentId);
 }

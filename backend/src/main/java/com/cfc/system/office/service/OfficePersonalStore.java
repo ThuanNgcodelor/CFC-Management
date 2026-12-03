@@ -59,6 +59,12 @@ public class OfficePersonalStore {
                 new MapSqlParameterSource("ids", documentIds).addValue("user", userId), String.class));
     }
 
+    /** Used only when a DRAFT document is hard-deleted; published documents are only ever soft-deleted. */
+    public void deleteDocument(String documentId) {
+        jdbc.update("DELETE FROM ofc_document_views WHERE document_id = ?", documentId);
+        jdbc.update("DELETE FROM ofc_favorites WHERE document_id = ?", documentId);
+    }
+
     public void setFavorite(String documentId, String userId, boolean favorite) {
         if (favorite) {
             jdbc.update("INSERT INTO ofc_favorites (document_id, user_id) VALUES (?, ?)"

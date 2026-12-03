@@ -92,7 +92,7 @@ flowchart TB
 
 - Backend: Spring Boot **4.0.0**, Java **21**, Spring MVC, JPA/Hibernate, Security, WebSocket/STOMP, Redis, Mail, Actuator.
 - Database: MySQL 8; các đối tượng HR do Flyway sở hữu. `LegacySchemaFilterProvider` ngăn Hibernate tự tạo/sửa/xóa bảng `hr_*`, `plt_*`, `ofc_*`.
-- Migration trong source hiện có: **V1 đến V43** (V29, V37, V43 là Java). Con số55 bảng `hr_*` là mốc HR trước các module hạ tầng/sức khỏe, không phải tổng schema hiện tại. V27 thêm lịch sử nâng lương, snapshot bậc/ngạch/chu kỳ/ngày hiệu lực và import type `SALARY_RAISE`; V28 thêm trạng thái rà soát, ngày theo dõi lại và index danh sách tới hạn. V29 mở rộng role HR_STAFF trên bảng users legacy. Màn hình Mẫu Word và ONLYOFFICE đã tắt: menu/route không truy cập được, API editor không đăng ký khi flag tắt, script triển khai không khởi động Document Server và dừng container cũ. Việc xuất/xem/tải hợp đồng DOCX và dữ liệu mẫu đã có vẫn hoạt động. [Ghi chú vận hành](HR_WORD_EDITOR_SETUP.md).
+- Migration trong source hiện có: **V1 đến V48** (V29, V37, V43 là Java). Con số55 bảng `hr_*` là mốc HR trước các module hạ tầng/sức khỏe, không phải tổng schema hiện tại. V27 thêm lịch sử nâng lương, snapshot bậc/ngạch/chu kỳ/ngày hiệu lực và import type `SALARY_RAISE`; V28 thêm trạng thái rà soát, ngày theo dõi lại và index danh sách tới hạn. V29 mở rộng role HR_STAFF trên bảng users legacy. Màn hình Mẫu Word và ONLYOFFICE đã tắt: menu/route không truy cập được, API editor không đăng ký khi flag tắt, script triển khai không khởi động Document Server và dừng container cũ. Việc xuất/xem/tải hợp đồng DOCX và dữ liệu mẫu đã có vẫn hoạt động. [Ghi chú vận hành](HR_WORD_EDITOR_SETUP.md).
 - File Excel/DOCX: Apache POI 5.4.1; hợp đồng DOCX dùng mẫu classpath mặc định hoặc phiên bản active trong kho DB. `HrDocxEngine` thay biến xuyên qua các Word run. Hướng dẫn cài đặt Document Server: [ONLYOFFICE Setup](HR_WORD_EDITOR_SETUP.md).
 - Frontend: React **19.2**, React Router **7**, Vite **8**, Tailwind CSS **4**, Axios, `react-datepicker`, `xlsx`, Lucide, PWA Workbox.
 - Token: access JWT ngắn hạn, refresh JWT lưu cookie/Redis; API HR phân quyền theo ADMIN/MANAGER và phạm vi giới hạn của HR_STAFF (mục 6), trừ các route được permit riêng.
@@ -160,7 +160,7 @@ CFCBase/
 │       │           HrEmployeeDocumentService, HrExcelExportService, HrLeave*, HrOcrService,
 │       │           HrPayroll*, HrTelegram*, HrSystem/Telegram client)
 │       ├── main/resources/
-│       │   ├── application.properties
+│       │   ├── application.yml
 │       │   ├── db/migration/V1__...sql đến V42__...sql (V29, V37, V43 là Java ở db/migration)
 │       │   └── hr/templates/ (employment-contract-general-labor-template.docx,
 │       │       employment-contract-office-template.docx, labor-book-template.xlsx,
@@ -315,7 +315,7 @@ V29 là Java Flyway migration mở rộng enum `users.role` trên MySQL, giữ c
 
 Admin có thể phân trang/tìm kiếm user, lọc role/status, tạo/cập nhật user kèm quyền ứng dụng, reset password và thu hồi toàn bộ session; không thể tự hạ quyền hoặc tự khóa tài khoản ADMIN đang đăng nhập.
 
-Frontend `App.jsx`: `/` là trang Home chọn ứng dụng; `ProtectedRoute` yêu cầu ít nhất một ứng dụng; `HrRoute`, `BookingRoute`, `BookingAdminRoute`, `AdminRoute` chặn theo `utils/appAccess.js` (chỉ để hiển thị, backend kiểm tra độc lập). Menu bên trái chỉ hiện nhóm của ứng dụng đang mở (HR / Booking / Quản trị); nút lưới trên thanh trên quay về Home. Booking dùng lại URL cũ `/rooms`, `/cars`, `/admin/approvals/:id`, `/notifications`, thêm `/booking` và `/booking/resources`. Thông báo realtime (WebSocket) chỉ nạp trong khu Booking, tải theo yêu cầu.
+Frontend `App.jsx`: `/` là trang Home chọn ứng dụng; `ProtectedRoute` yêu cầu ít nhất một ứng dụng; `HrRoute`, `BookingRoute`, `BookingAdminRoute`, `AdminRoute` chặn theo `utils/appAccess.js` (chỉ để hiển thị, backend kiểm tra độc lập). Menu bên trái chỉ hiện nhóm của ứng dụng đang mở (HR / Booking / Quản trị); nút lưới trên thanh trên quay về Home. Booking dùng lại URL cũ `/rooms`, `/cars`, `/admin/approvals/:id`, `/notifications`, thêm `/booking` và `/booking/resources`. Thông báo realtime (WebSocket, `NotificationShell` lazy) nạp cho **mọi trang** (bọc cả route Home và nhóm route `DashboardLayout` ở `App.jsx`, 03/12/2026) — không còn giới hạn theo khu Booking/Office; `/login` vẫn không tải `stompjs`/`sockjs` vì nằm ngoài hai route group đó. Trang Thông báo (`/notifications`) hỗ trợ sort (mới nhất/cũ nhất/chưa đọc trước/theo loại) và lọc theo nhóm (Công văn/Đặt chỗ/Tài khoản/Hệ thống) — cả hai resolve **ở backend** từ danh sách cố định (`NotificationController.resolveSort`/`resolveCategory`), không nhận field/direction thô từ client. Sidebar HR/Office gom các mục ít dùng vào nhóm con thu/mở được (`navigation.js` field `group`, `AppSidebar.jsx` `NavigationGroup`) để đỡ dài mà không mất mục nào; chế độ sidebar thu nhỏ bỏ qua nhóm, hiển thị phẳng.
 
 Kiểm tra local 02/11/2026: 45 kiểm thử tập trung vào auth/role/migration/chấm công/thưởng đạt; bộ backend tổng thể còn hai lỗi thiếu fixture `CongXn.xlsx` (đã ghi TECH_DEBT), chưa chạy MySQL live hoặc deploy production. Frontend build đạt, lint 0 lỗi/10 cảnh báo nền; kiểm tra trình duyệt với API giả lập xác nhận menu desktop/mobile, hồ sơ chỉ đọc và chặn URL ngoài quyền. Bundle Thưởng ca đêm vẫn khoảng 914,62 kB (nợ kỹ thuật có sẵn), không thêm thư viện nặng.
 
@@ -352,7 +352,7 @@ Kiểm tra local 02/11/2026: 45 kiểm thử tập trung vào auth/role/migratio
 - Attendance ca sản xuất: `/api/v1/hr/attendance/production` gồm shift-policies, work-credit-rules, employee-policies, exemptions, imports/recalculate/confirm/reopen/punches, shifts/decision/adjustments/bulk-confirm, incidents/analyze/confirm/cancel và summary/export.
 - Leave sync: `GET /api/v1/hr/sync/leave-roster?period=&activeOnly=`.
 
-### Office (công văn, MVP 30/11/2026, dev)
+### Office (công văn, MVP 30/11/2026; Phase 1 lưu trữ/xuất/nhập 02/12/2026; Phase 2 cây thư mục/Gửi bởi/lưu trữ-xóa tạm 03/12/2026; Phase 3 đánh số/xuất zip/quét điện thoại 03/12/2026; Lịch công văn 03/12/2026; nhắc đến hạn/quá hạn 03/12/2026, dev)
 
 Package `office/` (api, entity, repository, service) và `platform/` (kho file, outbox). Frontend `pages/office`, `components/office`, đường dẫn `/office/**`.
 
@@ -361,10 +361,19 @@ Package `office/` (api, entity, repository, service) và `platform/` (kho file, 
 - Ủy quyền theo khoảng ngày (giờ Việt Nam), không chồng, không dây chuyền, kiểm lúc bấm duyệt; lịch sử ghi `on_behalf_of`. Người duyệt gốc vẫn duyệt được.
 - Mọi thay đổi quy trình khóa dòng văn bản và kiểm `rowVersion`; duyệt đồng thời chỉ một người thắng, người kia 409.
 - @ trong ý kiến duyệt thành người nhận. @ trong thảo luận không cấp thêm quyền xem. Chỉ gắn người đã có Office.
-- Xem: người soạn/duyệt từ đầu; người nhận/theo dõi/được giao việc sau ban hành; thành viên kho (kể cả kho cha) xem bản ban hành không bảo mật; văn thư MANAGE xem mọi trạng thái không bảo mật. Không có quyền trả 404. Danh sách và mở chi tiết dùng chung một điều kiện.
+- Xem: người soạn/duyệt từ đầu; người nhận/theo dõi/được giao việc sau ban hành; thành viên kho (kể cả kho cha) xem bản ban hành không bảo mật; văn thư MANAGE xem mọi trạng thái không bảo mật. Không có quyền trả 404. Danh sách và mở chi tiết dùng chung một điều kiện cho phần quyền xem (`OfficeDocumentQueries.visible()`); riêng `canView()` bỏ qua lớp lọc hàng đợi (archived/trashed) để ADMIN/văn thư vẫn mở được văn bản trong Cất giữ/Thùng rác để khôi phục.
 - Tên văn bản bảo mật không đưa vào thông báo/email.
 - Thông báo ghi `plt_notification_outbox` cùng transaction, dispatcher gửi lại khi lỗi (tối đa 8 lần rồi DEAD). Booking/HR vẫn dùng listener sau commit, chung `NotificationDelivery`.
-- File theo SHA-256 trên đĩa `CFC_FILES_ROOT`, không lưu BLOB; kiểm đuôi và magic bytes.
+- File theo SHA-256 trên ổ gốc có thể đổi (`plt_file_storage_config`, V46 + `PlatformStorageRootService`/`PlatformStorageMigrationService`, ADMIN đổi tại `/admin/storage`), không lưu BLOB; kiểm đuôi và magic bytes.
+- Xuất Excel (`OfficeExportService`, tối đa 5000 dòng) và nhập hàng loạt văn bản cũ đã scan (`OfficeImportService.preview`/`confirm`, Excel 8 cột + file PDF/ảnh kèm theo, tạo thẳng ISSUED, theo dõi qua `ofc_import_batches`/`ofc_import_batch_rows` V47).
+- **Cây thư mục `CONTENT_GROUP`**: `OfficeCatalog` có `parentId` tự tham chiếu (giống `OfficeStorage`) và cờ `restricted`; thư mục `restricted` chỉ hiện với thành viên trong `OfficeCatalogMember` (ADMIN luôn thấy). Phạm vi toàn cục, không gắn theo kho.
+- **"Gửi bởi" (`SENDER_GROUP`)**: danh mục `OfficeCatalog` quản lý riêng, không phải phòng ban nền tảng/HR; `OfficeDocument.senderGroupId` là tag tuỳ chọn song song với `senderUnit`/`senderDepartment` (text tự do), lọc được ở danh sách/xuất Excel.
+- **Hết hạn/Cất giữ/Đã tạm xóa**: cờ lớp trên `Status`, không phải trạng thái mới. Hết hạn = `status=ISSUED && expiryDate < hôm nay` (`Queue.EXPIRED`). Cất giữ = `archived`/`archivedAt`/`archivedBy` (V48, `Queue.ARCHIVED`). Đã tạm xóa = `deletedAt`/`deletedBy` (`Queue.TRASH`), khôi phục bằng `OfficeLifecycleService.restore`. Chỉ văn bản **DRAFT** mới xóa cứng (dọn kèm participants/attachments/comments/tasks/views/favorites); ISSUED/REVOKED/PENDING_APPROVAL/REJECTED chỉ soft-delete, không bao giờ purge.
+- **Đánh số tự động (Phase 3, V49)**: `OfficeCatalog.numberingTemplate` chỉ có ý nghĩa với `DOCUMENT_TYPE`, **mặc định tắt cho mọi loại cũ và mới** (cột không có giá trị mặc định, không backfill) — văn thư vẫn nhập `documentNumber` tay như trước trừ khi ADMIN chủ động điền mẫu (`{counter}`/`{bookcounter}`/`{day}`/`{month}`/`{year}`/`{publisher}`) cho một loại cụ thể. Bộ đếm sống trên "sổ văn bản" (`OfficeDocumentBook`, gắn kho + tuỳ chọn loại) qua `OfficeDocumentBookRepository.increment()` (một câu `UPDATE counter=counter+1`, khóa dòng ngầm trong transaction thay cho optimistic-retry). `OfficeNumberingService.generate()` chỉ được gọi khi tạo mới và template không rỗng; sửa văn bản không bao giờ sinh lại số. `manualOverrideAllowed` (mặc định `true`) cho văn thư giữ số tự gõ trong khi sổ vẫn tăng. `OfficeStorage.issuingUnitCode` cấp giá trị `{publisher}`. Cấu hình ở tab "Sổ văn bản" và trường mẫu số trong tab Danh mục (`OfficeSettingsSections.jsx`).
+- **Xuất kèm file (zip, Phase 3)**: `OfficeExportService.export()` nhận thêm `Mode` (`EXCEL`/`ZIP`); chế độ zip gói `danh-sach-van-ban.xlsx` cùng toàn bộ tệp đính kèm của các văn bản được chọn (một thư mục/văn bản). Gom dữ liệu DB và đọc byte từ `FileStorage` tách rời đúng luật I/O-ngoài-transaction.
+- **Quét trực tiếp bằng điện thoại (Phase 3, software-only)**: `OfficeCaptureService`/`OfficeCaptureController` (`/api/v1/office/captures`), bảng `ofc_capture_sessions`/`ofc_capture_images` (V49), mô hình giống `HrOcrCaptureService` nhưng bỏ OCR — ảnh chụp chỉ để số hoá thành tệp đính kèm thật qua `OfficeCaptureService.confirm()` (tái dùng `OfficeAttachmentService.upload()`). Phiên luôn gắn một văn bản đã tồn tại và còn sửa được. **Chưa có frontend** (nút mở mã QR, trang điện thoại, polling/WebSocket) — chỉ có API backend; xem TECH_DEBT.md. Không tích hợp máy quét vật lý (TWAIN/WIA).
+- **Lịch công văn** (`/office/calendar`): xem văn bản theo tháng/tuần/ngày, dùng chung hạ tầng lịch của Booking (`react-big-calendar`, `useResponsiveCalendarView`, `CustomDateHeader`) nhưng CSS/class riêng `officeCalendar.css`/`.office-calendar` (03/12/2026) — Booking ẩn `.rbc-allday-cell` vì sự kiện có giờ, còn Office 100% sự kiện là `allDay` nên dùng chung CSS với Booking làm lưới trống hẳn (ẩn mất `.rbc-allday-cell`); Office ẩn `.rbc-time-content` (luôn trống) và giữ `.rbc-allday-cell`. Mỗi sự kiện hiển thị theo `issueDate`, nếu trống thì `expiryDate`, nếu cũng trống thì ngày tạo; tô màu bình thường/sắp đến hạn (≤7 ngày)/quá hạn theo đúng điều kiện của `Queue.EXPIRED`. `GET /api/v1/office/documents` nhận thêm `from`/`to` (ngày, tuỳ chọn) lọc theo đúng ngày hiển thị đó, qua cùng predicate hiển thị/hàng đợi của `OfficeDocumentQueries` — không có endpoint lịch riêng.
+- **Nhắc đến hạn/quá hạn hiệu lực** (`OfficeExpiryReminderJob`, chạy theo lịch `app.office.expiry-reminder.cron`/`warn-days-before` trong `application.yml`, mặc định 7h sáng/báo trước 3 ngày): quét văn bản ISSUED còn hiệu lực (chưa cất giữ/chưa xóa tạm) có `expiryDate`, gửi `NotificationType.OFFICE_EXPIRING_SOON`/`OFFICE_EXPIRED` tới toàn bộ participant hiện tại qua `OfficeNotifier.document(...)` (email theo đúng `notifyEmail` của văn bản, không có đường gửi email riêng). Chặn lặp bằng hai cột `expiry_warned_at`/`expiry_overdue_notified_at` (V50) — mỗi cột chỉ set một lần nên job chạy lại hàng ngày không xử lý lại văn bản đã báo; `document.getId()` làm `sourceId` cho dedup phụ sẵn có của `NotificationService`. Chưa có endpoint ADMIN xem/kích job thủ công.
 
 ### Booking (mở lại 30/11/2026, dev)
 
@@ -417,6 +426,11 @@ V22–V27 bổ sung tối ưu phân trang, override công ngày, snapshot PDF pa
 | V43 | Java: đổi `notifications.type` từ MySQL ENUM sang VARCHAR(64), giữ nguyên dữ liệu |
 | V44 | `hr_health_portal_batches`, `hr_health_portal_rows` cho luồng gửi tài khoản Sổ sức khỏe; không có cột PIN |
 | V45 | Mở rộng CHECK `email_status` của `hr_health_portal_rows` thêm `SKIPPED` (chọn từng dòng để gửi) |
+| V46 | `plt_file_storage_config` (ổ gốc lưu file hiện tại, đổi được) |
+| V47 | `ofc_import_batches`, `ofc_import_batch_rows` (nhập hàng loạt văn bản cũ, chỉ để audit) |
+| V48 | `ofc_catalogs` thêm `parent_id`/`restricted`; `ofc_catalog_members`; `ofc_documents` thêm `sender_group_id`, `archived`/`archived_at`/`archived_by`, `deleted_at`/`deleted_by` |
+| V49 | `ofc_catalogs` thêm `numbering_template`; `ofc_document_books`; `ofc_capture_sessions`, `ofc_capture_images` (đánh số tự động + quét trực tiếp bằng điện thoại) |
+| V50 | `ofc_documents` thêm `expiry_warned_at`, `expiry_overdue_notified_at` (chặn lặp nhắc đến hạn/quá hạn hiệu lực), hai câu `ALTER TABLE` tách riêng (H2 chế độ MySQL không nhận nhiều cột trong một câu) |
 
 Flyway cấu hình `baseline-on-migrate` mặc định false, `clean-disabled=true`, `out-of-order=false`. Database legacy chỉ được baseline sau backup đã kiểm tra; không chạy `clean` trên dữ liệu thật.
 
@@ -431,7 +445,7 @@ Flyway cấu hình `baseline-on-migrate` mặc định false, `clean-disabled=tr
 
 ## 10. Cấu hình, secrets và triển khai
 
-`backend/src/main/resources/application.properties` hiện chứa các mặc định an toàn cho Flyway, retention payload và multipart (50 MB/file, 100 MB/request). Những cấu hình khác lấy từ environment/profile, gồm nhóm `spring.datasource.*`, `spring.data.redis.*`, `app.cors.allowed-origins`, `jwt.*`, `spring.mail.*`, `app.webpush.*`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `cfc.telegram.bot-token`, `cfc.telegram.webhook-secret` và Google OAuth client id.
+`backend/src/main/resources/application.yml` hiện chứa các mặc định an toàn cho Flyway, retention payload và multipart (50 MB/file, 100 MB/request). Những cấu hình khác lấy từ environment/profile, gồm nhóm `spring.datasource.*`, `spring.data.redis.*`, `app.cors.allowed-origins`, `jwt.*`, `spring.mail.*`, `app.webpush.*`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `cfc.telegram.bot-token`, `cfc.telegram.webhook-secret` và Google OAuth client id.
 
 `docker-compose.yml` chạy MySQL 8 (`booking_db`) và Redis 7 (`booking_redis`) với volume bền vững. File compose hiện có giá trị mặc định dành cho local; **không dùng nguyên xi ở production và phải thay/rotate credentials**. `DataSeeder`/`EmployeeDataSeeder` cũng còn tài khoản/mật khẩu mẫu trong source, là rủi ro P0 cần loại khỏi production hoặc bắt đổi ngay lần đầu.
 
@@ -529,7 +543,7 @@ Không ghi token Cloudflare, Telegram, JWT, SMTP, VAPID hay database password v�
 - [AuthService.java](../backend/src/main/java/com/cfc/system/auth/service/AuthService.java), [UserAdminService.java](../backend/src/main/java/com/cfc/system/account/service/UserAdminService.java) — login, role, quản trị tài khoản.
 - [HrAttendanceController.java](../backend/src/main/java/com/cfc/system/hr/api/HrAttendanceController.java), [HrAttendanceService.java](../backend/src/main/java/com/cfc/system/hr/service/HrAttendanceService.java) — Attendance MVP.
 - [HrOcrService.java](../backend/src/main/java/com/cfc/system/hr/service/HrOcrService.java), [HrTelegramService.java](../backend/src/main/java/com/cfc/system/hr/service/HrTelegramService.java) — tích hợp AI/Telegram.
-- [application.properties](../backend/src/main/resources/application.properties) và [db/migration](../backend/src/main/resources/db/migration/) — runtime defaults và schema.
+- [application.yml](../backend/src/main/resources/application.yml) và [db/migration](../backend/src/main/resources/db/migration/) — runtime defaults và schema.
 
 ### Frontend
 

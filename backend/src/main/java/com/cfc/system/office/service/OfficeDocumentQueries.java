@@ -11,6 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,11 +27,12 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class OfficeDocumentQueries {
 
-    public enum Queue { ALL, AWAITING_ME, RECEIVED, FOLLOWING, CREATED_BY_ME, FAVORITES }
+    public enum Queue { ALL, AWAITING_ME, RECEIVED, FOLLOWING, CREATED_BY_ME, FAVORITES, EXPIRED, ARCHIVED, TRASH }
 
-    public record Filter(Queue queue, Set<String> storageIds, Kind kind, Status status, String typeId, String keyword) {
+    public record Filter(Queue queue, Set<String> storageIds, Kind kind, Status status, String typeId,
+                         String groupId, String senderGroupId, String keyword, LocalDate from, LocalDate to) {
         static Filter none() {
-            return new Filter(Queue.ALL, null, null, null, null, null);
+            return new Filter(Queue.ALL, null, null, null, null, null, null, null, null, null);
         }
     }
 
@@ -55,10 +59,14 @@ public class OfficeDocumentQueries {
         return new Result(content, total);
     }
 
+    /**
+     * Permission only, independent of queue filtering: ADMIN/manager can still open an archived or
+     * trashed document (to restore it) even though those are excluded from every list queue below.
+     */
     @Transactional(readOnly = true)
     public boolean canView(Viewer viewer, String documentId) {
         Map<String, Object> parameters = new HashMap<>();
-        String where = where(viewer, Filter.none(), parameters) + " and d.id = :documentId";
+        String where = " where " + visible(viewer, parameters) + " and d.id = :documentId";
         parameters.put("documentId", documentId);
         return bind(entityManager.createQuery("select count(d) from OfficeDocument d" + where, Long.class), parameters)
                 .getSingleResult() > 0;
@@ -98,10 +106,26 @@ public class OfficeDocumentQueries {
         if (filter.typeId() != null && !filter.typeId().isBlank()) {
             append(where, parameters, " and d.typeId = :typeId", "typeId", filter.typeId());
         }
+        if (filter.groupId() != null && !filter.groupId().isBlank()) {
+            append(where, parameters, " and d.groupId = :groupId", "groupId", filter.groupId());
+        }
+        if (filter.senderGroupId() != null && !filter.senderGroupId().isBlank()) {
+            append(where, parameters, " and d.senderGroupId = :senderGroupId", "senderGroupId", filter.senderGroupId());
+        }
         if (filter.keyword() != null && !filter.keyword().isBlank()) {
             append(where, parameters, " and (lower(d.title) like :q escape '!' or lower(d.documentNumber) like :q escape '!'"
                             + " or lower(d.senderUnit) like :q escape '!')",
                     "q", "%" + OfficeDirectory.escapeLike(filter.keyword().trim().toLowerCase()) + "%");
+        }
+        if (filter.from() != null && filter.to() != null) {
+            // Calendar display date: issueDate, else expiryDate, else the day it was created.
+            where.append(" and ((d.issueDate between :calFrom and :calTo)"
+                    + " or (d.issueDate is null and d.expiryDate between :calFrom and :calTo)"
+                    + " or (d.issueDate is null and d.expiryDate is null and d.createdAt between :calFromDt and :calToDt))");
+            parameters.put("calFrom", filter.from());
+            parameters.put("calTo", filter.to());
+            parameters.put("calFromDt", LocalDateTime.of(filter.from(), LocalTime.MIN));
+            parameters.put("calToDt", LocalDateTime.of(filter.to(), LocalTime.MAX));
         }
         return where.toString();
     }
@@ -125,10 +149,29 @@ public class OfficeDocumentQueries {
             append(rule, parameters, " or (d.confidential = false and d.storageId in :managedIds)",
                     "managedIds", viewer.managedStorageIds());
         }
-        return rule.append(")").toString();
+        String base = rule.append(")").toString();
+        if (viewer.blockedGroupIds().isEmpty()) {
+            return base;
+        }
+        parameters.put("blockedGroupIds", viewer.blockedGroupIds());
+        return base + " and (d.groupId is null or d.groupId not in :blockedGroupIds)";
     }
 
+    /**
+     * ARCHIVED/TRASH are their own dedicated queues; every other queue (including the default ALL
+     * list) excludes archived and soft-deleted documents. canView() above does not go through this
+     * method, so opening/restoring an archived or trashed document directly still works.
+     */
     private static void appendQueue(Queue queue, Viewer viewer, StringBuilder where, Map<String, Object> parameters) {
+        if (queue == Queue.ARCHIVED) {
+            where.append(" and d.archived = true and d.deletedAt is null");
+            return;
+        }
+        if (queue == Queue.TRASH) {
+            where.append(" and d.deletedAt is not null");
+            return;
+        }
+        where.append(" and d.archived = false and d.deletedAt is null");
         if (queue == null || queue == Queue.ALL) {
             return;
         }
@@ -144,6 +187,11 @@ public class OfficeDocumentQueries {
             case CREATED_BY_ME -> where.append(" and d.createdBy = :me");
             case FAVORITES -> where.append(" and exists (select 1 from OfficeFavorite f"
                     + " where f.documentId = d.id and f.userId = :me)");
+            case EXPIRED -> {
+                parameters.put("issued", Status.ISSUED);
+                parameters.put("today", viewer.today());
+                where.append(" and d.status = :issued and d.expiryDate is not null and d.expiryDate < :today");
+            }
             default -> throw new IllegalArgumentException("Unsupported queue");
         }
     }

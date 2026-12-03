@@ -3,7 +3,7 @@ import { createDigitalField } from './digitalFieldScene';
 
 const STILL_FRAME_SECONDS = 2;
 
-export function DigitalField() {
+export function DigitalField({ caption = 'Nông nghiệp × Công nghệ' }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -62,7 +62,7 @@ export function DigitalField() {
     <figure className="relative hidden overflow-hidden rounded-3xl bg-[#03140d] shadow-[0_30px_80px_rgb(11_47_31_/_35%)] ring-1 ring-emerald-300/20 lg:block" aria-hidden="true">
       <canvas ref={canvasRef} className="block aspect-[1/1] w-full" />
       <figcaption className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-[#03140d] px-7 pb-6 pt-16 text-xs font-bold uppercase tracking-[0.16em] text-white/90">
-        <span>Nông nghiệp × Công nghệ</span>
+        <span>{caption}</span>
         <span className="h-2 w-2 rounded-full bg-lime-300 shadow-[0_0_14px_4px_rgb(190_242_100_/_60%)]" />
       </figcaption>
     </figure>

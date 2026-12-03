@@ -22,11 +22,11 @@ export function NotificationProvider({ children }) {
   const clientRef = useRef(null);
   const subscriptionRef = useRef(null);
 
-  const loadNotifications = useCallback(async (page = 0, size = 10, unreadOnly = false) => {
+  const loadNotifications = useCallback(async (page = 0, size = 10, unreadOnly = false, sort = 'DATE_DESC', category = 'ALL') => {
     setLoading(true);
     setError('');
     try {
-      const data = await notificationApi.getNotifications(page, size, unreadOnly);
+      const data = await notificationApi.getNotifications(page, size, unreadOnly, sort, category);
       const normalizedContent = normalizeNotificationList(data?.content || []);
       setNotifications(normalizedContent);
       setUnreadCount(await notificationApi.getUnreadCount());

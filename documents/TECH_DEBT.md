@@ -7,7 +7,6 @@ Source: codebase audit on 2026-10-16. Documentation reconciliation23/11/2026: ol
 | # | Issue | Where | Fix |
 | --- | --- | --- | --- |
 | 1 | Controllers missing from exception advice: errors return Spring default JSON instead of `ApiResponse.error()` | `HrApiExceptionHandler.java` `assignableTypes`; missing `HrNightRewardController`, `HrAttendanceController`, `HrLeaveSyncController`, `HrEmployeeDocumentController`, `HrDocumentTemplateController`, `HrWordEditorController` | Remove `assignableTypes` (apply to the whole `hr.api` package) or add all controllers |
-| 3 | `show-sql: true` | `application.yml` | `${SHOW_SQL:false}` |
 | 4 | Missing index for night-shift scan | `hr_attendance_shifts` | New migration: index `(import_id, counts_toward_night_reward)` |
 | 5 | Missing index for ledger lookup | `hr_night_reward_ledger` | New migration: index `(qualification_id, track_code, entry_type)` |
 | 6 | Missing index for cross-file duplicate check | `hr_attendance_source_days` | New migration: index `(employee_code, work_date)` |
@@ -70,3 +69,16 @@ Source: codebase audit on 2026-10-16. Documentation reconciliation23/11/2026: ol
 - Office tìm kiếm dùng LIKE `%...%`: đo lại với vài nghìn văn bản trước khi thêm FULLTEXT.
 
 - Payroll25/11: đường upload đã tách parse/hash khỏi transaction và ghi saveAll; refresh cũng saveAll. Các save-loop/transaction ở campaign gửi và các service khác chưa được xử lý trong tính năng lãnh đạo. Luồng số/parserSTANDARD vẫn có quy tắc cũ; không suy rằng đã harden toàn bộ payroll.
+
+- Office (02/12/2026, Phase 1 đã triển khai: đổi ổ lưu trữ, xuất Excel, nhập văn bản cũ hàng loạt; 03/12/2026, Phase 2 đã triển khai: cây thư mục `OfficeCatalog` CONTENT_GROUP có `parentId`/`restricted`/thành viên, danh mục "Gửi bởi" `SENDER_GROUP` quản lý riêng, trạng thái Hết hạn/Cất giữ/Đã tạm xóa; 03/12/2026, Phase 3 đã triển khai: bộ đánh số văn bản tự động theo mẫu (opt-in từng loại, **mặc định tắt** — xem DECISIONS.md mục 03/12/2026), xuất hàng loạt kèm file đính kèm (zip) — xem DECISIONS.md mục 03/12/2026). Cố ý **chưa làm** theo kế hoạch đã duyệt, liệt kê để không lặp lại nhầm là thiếu sót:
+  - Quét bằng máy quét vật lý (TWAIN/WIA) — không tích hợp driver máy scan thật, vẫn còn thiếu nếu người dùng cần quét hàng loạt bằng máy scan để trên bàn.
+  - Quét bằng điện thoại qua mã QR: **chỉ xong phần backend** (`OfficeCaptureService`/`OfficeCaptureController`, bảng `ofc_capture_sessions`/`ofc_capture_images` ở V49) — xem DECISIONS.md mục 03/12/2026. Chưa có nút mở mã QR trên máy tính, trang điện thoại `/office/captures/:id`, hay hook polling/WebSocket kiểu `useHrOcrCapture` ở frontend; cần làm trước khi người dùng thật dùng được tính năng này.
+  - Chưa có job dọn `plt_files` mồ côi sau khi đổi ổ lưu trữ nhiều lần (ổ cũ không tự xóa; cần quy trình dọn thủ công có xác nhận trước khi xóa ổ cũ).
+  - `PlatformStorageMigrationService` không tự rollback khi `FAILED`; ADMIN phải tự thử lại (`changeRoot` lại cùng đường dẫn mới) — chưa có nút "hủy, giữ ổ cũ" riêng.
+  - Nhập hàng loạt chưa giới hạn tổng kích thước request (chỉ giới hạn số dòng `MAX_ROWS=300` và 25MB/tệp qua `OfficeFileRules`); cần đo thực tế trước khi đổi `spring.servlet.multipart.max-file-size` nếu lô lớn bị từ chối ở tầng Spring.
+  - Nhắc đến hạn/quá hạn hiệu lực (03/12/2026, `OfficeExpiryReminderJob`) chưa có endpoint ADMIN xem lịch sử gửi hay kích job thủ công ngoài giờ đã lập — chỉ xem được qua log/DB; bổ sung nếu cần kiểm tra/khắc phục nhanh khi job lỗi hoặc cần chạy lại ngay.
+  - **Chưa làm, đã được người dùng yêu cầu 03/12/2026**: báo cáo định kỳ (theo mẫu Google Sheet "THEO DÕI BÁO CÁO CÔNG VĂN"/"BÁO CÁO NHẮC NHỞ HỒ SƠ ĐẾN HẠN" người dùng gửi) tổng hợp văn bản quá hạn/sắp đến hạn, gửi email cho chính ADMIN (toàn bộ công văn) và cho từng trưởng phòng (phạm vi riêng, danh sách người nhận cấu hình được) theo lịch. Khác với `OfficeExpiryReminderJob` hiện có (gửi từng thông báo riêng theo participant của mỗi văn bản) — đây là một email tổng hợp nhiều văn bản/kỳ, cần: danh mục người nhận + phạm vi xem (map tới kho/loại nào), mẫu nội dung tổng hợp, và cấu hình lịch gửi riêng. Cần chốt phạm vi với người dùng trước khi code (trưởng phòng map theo kho Office nào, tần suất, mẫu email) — chưa đủ thông tin để tự quyết.
+
+- 2026-12-03 | MySQL 8.4 từ chối V47 do tên cột `row_number` trùng từ khóa dành riêng. Cần đồng bộ tên cột trong migration và mapping Office, đồng thời kiểm tra bảng đã tạo dở và lịch sử Flyway trước khi chạy lại trên schema bị lỗi.
+
+- 2026-12-03 | Thông báo: sort/lọc theo loại đã chuyển xuống backend (`NotificationRepository.search`, xem DECISIONS.md), nhưng trang Thông báo (`Notifications.jsx`) lọc theo từ khoá tìm kiếm (`searchQuery`) vẫn làm ở frontend trên đúng một trang hiện tại (không phải trên toàn bộ dữ liệu phía server) — tìm kiếm chỉ đúng trong 10 thông báo đang hiển thị, không tìm xuyên trang. Cần chuyển `searchQuery` thành tham số backend nếu người dùng cần tìm toàn bộ lịch sử thông báo.

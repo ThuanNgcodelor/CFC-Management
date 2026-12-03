@@ -4,31 +4,31 @@ Update this file in the same change whenever a cache, config key, or environment
 
 ## Caches
 
-Current state: **no application cache exists** (`@EnableCaching`, `@Cacheable`, `@CacheEvict` are all absent). Redis holds refresh-token sessions and OTP codes only (not an application cache).
+Current state: **no `@EnableCaching`/`@Cacheable`/`@CacheEvict` framework cache exists.** Redis holds refresh-token sessions and OTP codes only (not an application cache). One plain in-process holder (not a framework cache — see row below) was added for the storage-root single-row lookup; adding Caffeine/Spring Cache for one PK read would contradict the "no cache until measured" policy below.
 
 When you add a cache, add one row:
 
 | Cache name | Data | Provider | TTL | Max size | Evicted by (every write path) | Added in |
 | --- | --- | --- | --- | --- | --- | --- |
-| (none yet) | | | | | | |
+| `PlatformStorageRootService.cachedRoot` | Current file-storage root path (single row, `plt_file_storage_config`) | Plain in-process `AtomicReference<String>` field, not Caffeine/Spring Cache | None (process lifetime) | 1 entry | `activate()`, called only by `PlatformStorageMigrationService` once a root-change migration finishes | 2026-12-02, Office storage-root feature |
 
 Allowed candidates (see AGENTS.md section 6): department/position/working-condition catalogs (`HrManagementService.getCatalogs()`, evict on catalog create/update/delete), shift policies and work credit rules (`HrProductionAttendanceService.shiftPolicies()`, evict in `upsertShiftPolicy` and `upsertWorkCreditRule`), night reward program (`HrNightRewardProgramRepository.findEffective()`).
 
 Never cache: DRAFT imports/shifts, unconfirmed qualifications, notifications, booking data. Service worker: do not cache dynamic booking API responses.
 
-## Backend configuration (application.yml / application.properties)
+## Backend configuration (application.yml)
 
 | Key / area | Current value | Note |
 | --- | --- | --- |
 | JDBC `serverTimezone` | `UTC` (`application.yml:16`) | Business runs at +07:00. Do not change without a decision (see DECISIONS.md, Open) |
-| `show-sql` | `true` (`application.yml:24`) | Should be `${SHOW_SQL:false}` (TECH_DEBT) |
+| `show-sql` | `${SHOW_SQL:false}` | Bật qua biến môi trường khi cần xem SQL |
 | `spring.jpa.open-in-view` | not set (Spring default `true`) | |
 | `hibernate.jdbc.batch_size`, `order_inserts`, `order_updates` | not set | Needed if batch inserts are introduced |
 | Connection pool (HikariCP) | defaults (10 connections) | |
 | `spring.servlet.multipart.max-file-size` | 50MB | Upload limit for Excel imports |
 | Hibernate dialect | `MySQLDialect` | Tests use H2 |
-| Migrations | Flyway V1 to V43; SQL resources except V29, V37 and V43 (Java) | Schema changes only via new migration; V31–V32 cover infrastructure inventory, IP observations, topology links, assets, and assignment history; V33 stores the singleton encrypted RouterOS connection |
-| Secrets and credentials (JWT, DB, SMTP, VAPID) | set through config/env; names only in `application.properties.example` | Defaults currently committed (P0 in TECH_DEBT). Never write values here |
+| Migrations | Flyway V1 to V47; SQL resources except V29, V37 and V43 (Java) | Schema changes only via new migration; V31–V32 cover infrastructure inventory, IP observations, topology links, assets, and assignment history; V33 stores the singleton encrypted RouterOS connection; V46 adds `plt_file_storage_config`/`plt_file_storage_migration_jobs` (changeable storage root); V47 adds `ofc_import_batches`/`ofc_import_batch_rows` (bulk legacy-document import audit trail) |
+| Secrets and credentials (JWT, DB, SMTP, VAPID) | set through config/env; names only in `application.yml.example` | Defaults currently committed (P0 in TECH_DEBT). Never write values here |
 | `cfc.word-editor.enabled` / `WORD_EDITOR_ENABLED` | `false` mặc định; `run.sh` ép `false` sau khi đọc `.env` và trong backend launcher | Không đăng ký API editor/kho mẫu, không chạy ONLYOFFICE; `run.sh` dừng container cũ và không tạo ingress docs. Muốn bật lại cần quyết định và sửa code triển khai. |
 | `CFC_INFRA_MONITORING_ENABLED` | `false` | Bật polling read-only RouterOS từ backend sau khi kiểm tra route/ACL và tài khoản API riêng; không tự đổi cấu hình router |
 | `CFC_INFRA_ROUTER_BASE_URL` | `https://192.168.1.1` | URL HTTPS RouterOS REST; JVM kiểm tra chứng thư mặc định, không tắt xác thực TLS |
@@ -38,7 +38,9 @@ Never cache: DRAFT imports/shifts, unconfirmed qualifications, notifications, bo
 | RouterOS HTTP timeout | connect 3s, read 8s / request | Chỉ GET resource/interface/DHCP/ARP, không retry nền; kiểm tra explicit có thể đọc hai request liên tiếp. Lỗi auth/TLS/timeout dùng thông báo an toàn, không phản chiếu body RouterOS |
 | `CFC_INFRA_POLL_INTERVAL_MS` | `60000` (giới hạn 15–300 giây) | Chu kỳ lấy system resource/interfaces; chỉ truy vấn một router được cấu hình trong catalog |
 | `CFC_INFRA_LOKI_BASE_URL` | trống | URL nội bộ tới Loki; endpoint tra log giới hạn tối đa 7 ngày và 200 dòng/lần |
-| `CFC_FILES_ROOT` / `cfc.files.root` | `${user.home}/cfc-files` | Kho tệp Office. Đặt ngoài thư mục release và phải được backup cùng DB |
+| `CFC_FILES_ROOT` / `cfc.files.root` | `${user.home}/cfc-files` | Chỉ còn là **giá trị khởi tạo lần đầu** cho `plt_file_storage_config` (bảng, không phải property, là nguồn sự thật từ 2026-12-02). ADMIN đổi ổ qua `/api/v1/admin/storage/change-root`; `PlatformStorageMigrationService` sao chép toàn bộ tệp theo hash sang ổ mới trong nền (`@Async`, idempotent/resumable — bỏ qua tệp đích đã đúng size+hash), chỉ chuyển `plt_file_storage_config` sang ổ mới khi sao chép xong toàn bộ, không xóa ổ cũ |
+| Bảng `plt_file_storage_config` / `plt_file_storage_migration_jobs` | V46 | Dòng đơn `plt_file_storage_config` lưu ổ hiện tại; mỗi lần đổi ổ ghi một `plt_file_storage_migration_jobs` (RUNNING/DONE/FAILED, đếm tệp đã/chưa sao chép) để theo dõi tiến trình và audit |
+| Bảng `ofc_import_batches` / `ofc_import_batch_rows` | V47 | Theo dõi mỗi lần nhập văn bản cũ hàng loạt (file nguồn, số dòng, người nhập) và từng văn bản được tạo ra từ đó; chỉ để audit, văn bản tạo ra là ISSUED và bất biến như mọi văn bản khác, không có undo cho cả batch |
 | `cfc.outbox.poll-interval-ms` | `3000` | Chu kỳ gửi `plt_notification_outbox`; lô 20, lease 2 phút, tối đa 8 lần, xóa dòng DONE sau 30 ngày |
 | Giới hạn tệp Office | 25 MB/tệp, 20 tệp/văn bản | Hằng số `OfficeFileRules`; tổng request theo multipart 100 MB |
 | `NETWORK_SYSLOG_BIND_IP` / `NETWORK_SYSLOG_PORT` | `127.0.0.1` / `5514` | Bind UDP syslog Alloy; phải đổi sang IP LAN khi sẵn sàng nhận log và giới hạn bằng firewall |

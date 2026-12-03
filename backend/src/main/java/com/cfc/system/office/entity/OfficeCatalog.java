@@ -23,6 +23,16 @@ public class OfficeCatalog {
     private OfficeTypes.CatalogCategory category;
     private String name;
     private boolean active;
+    // Only meaningful for CONTENT_GROUP: nested folder tree, same pattern as OfficeStorage.parentId.
+    private String parentId;
+    // When true, only ofc_catalog_members (or ADMIN) may see documents filed under this folder.
+    private boolean restricted;
+    // Only meaningful for DOCUMENT_TYPE: a numbering template such as "SO-{counter}/{year}-{publisher}".
+    // Null/blank means this type keeps the plain manually-typed documentNumber (unchanged behavior).
+    private String numberingTemplate;
+    // Only meaningful for DOCUMENT_TYPE with a template: true lets the clerk's own documentNumber
+    // override the generated text (the sequence still advances); false forces the generated value.
+    private boolean manualOverrideAllowed = true;
     @Version
     private long rowVersion;
 }

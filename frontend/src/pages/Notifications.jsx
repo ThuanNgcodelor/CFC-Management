@@ -8,6 +8,21 @@ import { formatViDateTime } from '../utils/dateTime';
 import { resolveNotificationTarget } from '../utils/notificationNavigation';
 import { PageHeader } from '../components/ui/PageHeader';
 
+const SORT_OPTIONS = [
+  { value: 'DATE_DESC', label: 'Mới nhất trước' },
+  { value: 'DATE_ASC', label: 'Cũ nhất trước' },
+  { value: 'UNREAD_FIRST', label: 'Chưa đọc trước' },
+  { value: 'TYPE', label: 'Theo loại thông báo' },
+];
+
+const CATEGORY_OPTIONS = [
+  { value: 'ALL', label: 'Tất cả' },
+  { value: 'OFFICE', label: 'Công văn' },
+  { value: 'BOOKING', label: 'Đặt chỗ' },
+  { value: 'ACCOUNT', label: 'Tài khoản' },
+  { value: 'SYSTEM', label: 'Hệ thống' },
+];
+
 export default function Notifications() {
   const [notifications, setNotifications] = useState([]);
   const [totalElements, setTotalElements] = useState(0);
@@ -16,8 +31,10 @@ export default function Notifications() {
   const { notifications: realtimeNotifications, loading, error, loadNotifications, markAsRead, markAllAsRead } = useNotificationCenter();
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
+  const [sort, setSort] = useState('DATE_DESC');
+  const [category, setCategory] = useState('ALL');
   const itemsPerPage = 10;
-  
+
   // Xóa badge số đỏ khi vào trang thông báo (Không còn useAppBadge)
   // useEffect(() => {
   //   clearBadge();
@@ -25,11 +42,11 @@ export default function Notifications() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery]);
+  }, [searchQuery, sort, category]);
 
   useEffect(() => {
     if (user?.id) {
-      loadNotifications(currentPage - 1, itemsPerPage)
+      loadNotifications(currentPage - 1, itemsPerPage, false, sort, category)
         .then(data => {
             if (data && data.content) {
                 setNotifications(data.content);
@@ -41,12 +58,12 @@ export default function Notifications() {
         })
         .catch(err => console.error(err));
     }
-  }, [user?.id, currentPage, loadNotifications]);
+  }, [user?.id, currentPage, sort, category, loadNotifications]);
 
   useEffect(() => {
-    if (currentPage !== 1 || realtimeNotifications.length === 0) return;
+    if (currentPage !== 1 || sort !== 'DATE_DESC' || category !== 'ALL' || realtimeNotifications.length === 0) return;
     setNotifications(realtimeNotifications.slice(0, itemsPerPage));
-  }, [currentPage, realtimeNotifications]);
+  }, [currentPage, sort, category, realtimeNotifications]);
 
   const getSystemIcon = (title) => {
     if (title.toLowerCase().includes('được duyệt')) return <CheckCircle2 className="w-5 h-5 text-green-500" />;
@@ -105,14 +122,24 @@ export default function Notifications() {
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <div className="relative flex-1 sm:w-64">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-              <input 
-                type="text" 
-                placeholder="Tìm kiếm thông báo..." 
+              <input
+                type="text"
+                placeholder="Tìm kiếm thông báo..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
               />
             </div>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="shrink-0 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500"
+              aria-label="Sắp xếp thông báo"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
             <button
               onClick={handleMarkAllAsRead}
               disabled={!displayNotifications.some((notif) => !notif.isRead)}
@@ -125,6 +152,25 @@ export default function Notifications() {
       />
 
       <PushNotificationSettings className="mb-6" />
+
+      <div className="mb-4 flex flex-wrap gap-2" role="tablist" aria-label="Phân loại thông báo">
+        {CATEGORY_OPTIONS.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={category === option.value}
+            onClick={() => setCategory(option.value)}
+            className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
+              category === option.value
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border-gray-200 text-gray-600 hover:bg-gray-50'
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
 
       <div className="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden flex-1 overflow-y-auto">
         {displayNotifications.map(notif => {

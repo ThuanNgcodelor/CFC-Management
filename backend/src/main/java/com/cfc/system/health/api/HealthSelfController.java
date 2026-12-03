@@ -5,7 +5,6 @@ import com.cfc.system.health.api.HealthPersonalAccessDtos.*;
 import com.cfc.system.health.api.HealthSelfDtos.Profile;
 import com.cfc.system.health.api.HealthSelfDtos.Detail;
 import com.cfc.system.health.api.HrHealthRecordDtos.*;
-import com.cfc.system.health.service.*;
 import com.cfc.system.health.service.HealthPersonalAccessService;
 import com.cfc.system.health.service.HealthSelfRecordService;
 import jakarta.servlet.http.HttpServletRequest;
