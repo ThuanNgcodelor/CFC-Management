@@ -55,8 +55,12 @@ public class OfficeConfigService {
                 .map(storage -> response(storage, viewer)).toList();
         List<OfficeDocumentBook> visibleBooks = books.findAllByOrderByNameAsc().stream()
                 .filter(book -> viewer.admin() || viewer.visibleStorageIds().contains(book.getStorageId())).toList();
+        List<OfficeCatalog> allCatalogs = catalogs.findAllByOrderByCategoryAscNameAsc();
+        Map<String, Person> heads = directory.byIds(allCatalogs.stream()
+                .filter(row -> row.getCategory() == CatalogCategory.DEPARTMENT_IN_CHARGE)
+                .map(OfficeCatalog::getHeadUserId).filter(Objects::nonNull).toList());
         return new ConfigResponse(visible,
-                catalogs.findAllByOrderByCategoryAscNameAsc().stream().map(CatalogResponse::from).toList(),
+                allCatalogs.stream().map(row -> CatalogResponse.from(row, heads.get(row.getHeadUserId()))).toList(),
                 visibleBooks.stream().map(OfficeConfigService::bookResponse).toList(),
                 visible.stream().anyMatch(storage -> storage.active() && storage.manageable()), viewer.admin());
     }
@@ -169,10 +173,21 @@ public class OfficeConfigService {
         boolean isDocType = catalog.getCategory() == CatalogCategory.DOCUMENT_TYPE;
         catalog.setNumberingTemplate(isDocType ? blankToNull(request.numberingTemplate()) : null);
         catalog.setManualOverrideAllowed(!isDocType || request.manualOverrideAllowed());
+        boolean isDept = catalog.getCategory() == CatalogCategory.DEPARTMENT_IN_CHARGE;
+        String headUserId = blankToNull(request.headUserId());
+        if (isDept) {
+            if (headUserId == null) {
+                throw OfficeException.badRequest("Phòng ban phải có đúng một trưởng phòng.");
+            }
+            directory.requireOfficeUsers(List.of(headUserId));
+        }
+        catalog.setHeadUserId(isDept ? headUserId : null);
         catalog = catalogs.saveAndFlush(catalog);
         history.record(EntityType.CATALOG, catalog.getId(), id == null ? "CREATED" : "UPDATED", viewer.userId(), null,
                 catalog.getName());
-        return CatalogResponse.from(catalog);
+        Person head = catalog.getHeadUserId() == null ? null
+                : directory.byIds(List.of(catalog.getHeadUserId())).get(catalog.getHeadUserId());
+        return CatalogResponse.from(catalog, head);
     }
 
     @Transactional(readOnly = true)

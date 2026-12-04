@@ -9,13 +9,16 @@ import com.cfc.system.notification.service.EmailService;
 import com.cfc.system.notification.service.NotificationService;
 import com.cfc.system.notification.service.PushService;
 import com.cfc.system.notification.service.PushSubscriptionService;
+import com.cfc.system.platform.officeview.OfficeViewLinkTokens;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Delivery steps shared by the after-commit listener and the outbox dispatcher. */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class NotificationDelivery {
@@ -25,6 +28,7 @@ public class NotificationDelivery {
     private final UserRepository userRepository;
     private final PushService pushService;
     private final PushSubscriptionService pushSubscriptionService;
+    private final OfficeViewLinkTokens officeViewLinkTokens;
 
     /** Returns null when the same notification already exists. */
     public NotificationResponse persist(NotificationEvent event) {
@@ -49,7 +53,8 @@ public class NotificationDelivery {
 
         NotificationEvent.EmailInstruction email = event.emailInstruction();
         if (email.type() == NotificationEvent.EmailType.OFFICE_DOCUMENT) {
-            emailService.sendOfficeEmail(recipient.getEmail(), event.title(), event.message(), event.targetUrl());
+            emailService.sendOfficeEmail(recipient.getEmail(), event.title(), event.message(),
+                    officeViewPath(email, event));
         } else if (email.type() == NotificationEvent.EmailType.BOOKING_CREATED_TO_ADMIN) {
             emailService.sendBookingCreatedEmailToAdmin(
                     recipient.getEmail(),
@@ -88,6 +93,19 @@ public class NotificationDelivery {
         } else if (email.type() == NotificationEvent.EmailType.ACCOUNT_REGISTRATION_REJECTED) {
             emailService.sendAccountRegistrationRejectedEmail(
                     recipient.getEmail(), email.requesterName(), email.reason());
+        }
+    }
+
+    /** Mints a no-login "Mở văn bản" link for non-confidential documents; never breaks email sending on failure. */
+    private String officeViewPath(NotificationEvent.EmailInstruction email, NotificationEvent event) {
+        if (email.officeDocumentId() == null || email.officeConfidential()) {
+            return event.targetUrl();
+        }
+        try {
+            return "/o/view/" + officeViewLinkTokens.sign(email.officeDocumentId(), event.recipientId());
+        } catch (Exception e) {
+            log.warn("Could not mint Office view link, falling back to authenticated URL: {}", e.getMessage());
+            return event.targetUrl();
         }
     }
 

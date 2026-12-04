@@ -23,7 +23,7 @@ Read this file before changing code in this repository. Rules are written in Eng
 ## 2. Source Of Truth
 
 1. Current code and config.
-2. Current schema: entities + Flyway migrations (`db/migration/`, V1 to V43 as of 2026-11-30; V29, V37 and V43 are Java migrations). `clean_database_master.sql` does not exist.
+2. Current schema: entities + Flyway migrations (`db/migration/`, V1 to V50 as of 2026-12-04; V29, V37 and V43 are Java migrations). `clean_database_master.sql` does not exist.
 3. Master architecture and business flow: `documents/PROJECT_MASTER_CONTEXT.md`.
 
 ## 3. Stack And Commands
@@ -212,7 +212,7 @@ Before changing booking, approval, cancel, dashboard, or admin code:
 ## 14. Current Known Baseline
 
 - Development checks on 2026-11-30 (uncommitted tree): backend 528 tests, 0 failures/errors, 59 skipped; frontend lint 0 errors / 10 existing warnings; build passed. Not deployed.
-- Latest recorded development checks (2026-11-20): frontend build passed, lint 0 errors / 10 existing warnings; backend 460 tests, 0 failures/errors, 55 skipped, including 50 opt-in MySQL tests that passed separately. Deployment Python 52 and frontend Node 30 tests passed. These checks were not rerun during the 2026-11-23 documentation reconciliation.
+- Latest recorded development checks (2026-12-04): backend 566 tests, 0 failures/errors, 59 skipped; frontend lint 0 errors / 10 existing warnings; Node utility tests 26 passed. Earlier record (2026-11-20, production release): frontend build passed; backend 460 tests, 0 failures/errors, 55 skipped, including 50 opt-in MySQL tests that passed separately. Deployment Python 52 and frontend Node 30 tests passed. These checks were not rerun during the 2026-11-23 documentation reconciliation.
 - Production evidence supplied by the user on 2026-11-23: release `04a663be4bd8e4a670a2a3da0fb7653c9fb5e52a`, deploy status success, backend/tunnel active, MySQL/Redis running; health history UI shows 83 imported rows / 936 pending source rows. This is point-in-time evidence, not proof every module or the personal portal is accepted.
 - Production build log measured `HrNightRewards` about 32.42 kB and the styled Excel chunk about 862.98 kB; the old 914 kB page figure is historical. Keep heavy Excel imports on demand.
 - Tests and documentation entry points: `frontend/tests/README.md`, `scripts/verification/README.md`, and `documents/README.md`. Do not claim old audit blockers are current without reproducing them.

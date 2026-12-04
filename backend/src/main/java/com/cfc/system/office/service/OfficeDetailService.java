@@ -2,9 +2,11 @@ package com.cfc.system.office.service;
 
 import com.cfc.system.account.entity.User;
 import com.cfc.system.office.api.OfficeConfigDtos.Person;
+import com.cfc.system.office.api.OfficeDocumentDtos;
 import com.cfc.system.office.api.OfficeDocumentDtos.*;
 import com.cfc.system.office.entity.OfficeAttachment;
 import com.cfc.system.office.entity.OfficeAuditEvent;
+import com.cfc.system.office.entity.OfficeCatalog;
 import com.cfc.system.office.entity.OfficeDocument;
 import com.cfc.system.office.entity.OfficeParticipant;
 import com.cfc.system.office.entity.OfficeTask;
@@ -69,7 +71,10 @@ public class OfficeDetailService {
         List<OfficeTask> taskRows = tasks.findByDocumentIdOrderByCreatedAtAsc(id);
         List<OfficeAuditEvent> events = history.recent(EntityType.DOCUMENT, id);
         List<OfficePersonalStore.View> views = personal.views(id);
-        Map<String, Person> names = directory.byIds(personIds(document, people, taskRows, events, views));
+        Map<String, OfficeCatalog> departments = catalogs.findAllById(taskRows.stream()
+                .map(OfficeTask::getDepartmentId).filter(java.util.Objects::nonNull).distinct().toList())
+                .stream().collect(Collectors.toMap(OfficeCatalog::getId, Function.identity()));
+        Map<String, Person> names = directory.byIds(personIds(document, people, taskRows, events, views, departments));
         boolean manages = guard.manages(document, viewer);
         return new DocumentDetail(id, document.getKind(), document.getTypeId(), catalogName(document.getTypeId()),
                 document.getStorageId(), storages.findById(document.getStorageId()).map(s -> s.getName()).orElse(null),
@@ -87,9 +92,16 @@ public class OfficeDetailService {
                 people.stream().map(row -> new ParticipantResponse(names.get(row.getUserId()), row.getRole(),
                         row.getSource())).toList(),
                 attachmentResponses(id),
-                taskRows.stream().map(row -> new TaskResponse(row.getId(), row.getTitle(),
-                        names.get(row.getAssigneeUserId()), row.getDueDate(), row.isDone(),
-                        OfficeInteractionService.canToggle(row, viewer, manages))).toList(),
+                taskRows.stream().map(row -> {
+                    OfficeCatalog department = departments.get(row.getDepartmentId());
+                    return new TaskResponse(row.getId(), row.getTitle(),
+                            names.get(row.getAssigneeUserId()), row.getDueDate(), row.isDone(),
+                            OfficeInteractionService.canToggle(row, viewer, manages), row.getPriority(),
+                            row.getDepartmentId(), department == null ? null : department.getName(),
+                            department == null ? null : names.get(department.getHeadUserId()), row.getStartDate(),
+                            row.getProgressPercent(), OfficeDocumentDtos.deriveTaskStatus(row.getProgressPercent()),
+                            row.getNote(), row.getRowVersion());
+                }).toList(),
                 events.stream().map(row -> new EventResponse(row.getAction(), names.get(row.getActorUserId()),
                         names.get(row.getOnBehalfOf()), row.getDetail(), row.getCreatedAt())).toList(),
                 views.stream().map(row -> new ViewerResponse(names.get(row.userId()), row.firstViewedAt(),
@@ -128,12 +140,13 @@ public class OfficeDetailService {
 
     private static Set<String> personIds(OfficeDocument document, List<OfficeParticipant> people,
                                          List<OfficeTask> tasks, List<OfficeAuditEvent> events,
-                                         List<OfficePersonalStore.View> views) {
+                                         List<OfficePersonalStore.View> views, Map<String, OfficeCatalog> departments) {
         Set<String> ids = new HashSet<>();
         ids.add(document.getApproverUserId());
         ids.add(document.getCreatedBy());
         people.forEach(row -> ids.add(row.getUserId()));
         tasks.forEach(row -> ids.add(row.getAssigneeUserId()));
+        departments.values().forEach(row -> ids.add(row.getHeadUserId()));
         views.forEach(row -> ids.add(row.userId()));
         events.forEach(row -> {
             ids.add(row.getActorUserId());

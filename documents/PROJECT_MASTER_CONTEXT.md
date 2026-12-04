@@ -92,7 +92,7 @@ flowchart TB
 
 - Backend: Spring Boot **4.0.0**, Java **21**, Spring MVC, JPA/Hibernate, Security, WebSocket/STOMP, Redis, Mail, Actuator.
 - Database: MySQL 8; các đối tượng HR do Flyway sở hữu. `LegacySchemaFilterProvider` ngăn Hibernate tự tạo/sửa/xóa bảng `hr_*`, `plt_*`, `ofc_*`.
-- Migration trong source hiện có: **V1 đến V48** (V29, V37, V43 là Java). Con số55 bảng `hr_*` là mốc HR trước các module hạ tầng/sức khỏe, không phải tổng schema hiện tại. V27 thêm lịch sử nâng lương, snapshot bậc/ngạch/chu kỳ/ngày hiệu lực và import type `SALARY_RAISE`; V28 thêm trạng thái rà soát, ngày theo dõi lại và index danh sách tới hạn. V29 mở rộng role HR_STAFF trên bảng users legacy. Màn hình Mẫu Word và ONLYOFFICE đã tắt: menu/route không truy cập được, API editor không đăng ký khi flag tắt, script triển khai không khởi động Document Server và dừng container cũ. Việc xuất/xem/tải hợp đồng DOCX và dữ liệu mẫu đã có vẫn hoạt động. [Ghi chú vận hành](HR_WORD_EDITOR_SETUP.md).
+- Migration trong source hiện có: **V1 đến V50** (V29, V37, V43 là Java). Con số55 bảng `hr_*` là mốc HR trước các module hạ tầng/sức khỏe, không phải tổng schema hiện tại. V27 thêm lịch sử nâng lương, snapshot bậc/ngạch/chu kỳ/ngày hiệu lực và import type `SALARY_RAISE`; V28 thêm trạng thái rà soát, ngày theo dõi lại và index danh sách tới hạn. V29 mở rộng role HR_STAFF trên bảng users legacy. Màn hình Mẫu Word và ONLYOFFICE đã tắt: menu/route không truy cập được, API editor không đăng ký khi flag tắt, script triển khai không khởi động Document Server và dừng container cũ. Việc xuất/xem/tải hợp đồng DOCX và dữ liệu mẫu đã có vẫn hoạt động. [Ghi chú vận hành](HR_WORD_EDITOR_SETUP.md).
 - File Excel/DOCX: Apache POI 5.4.1; hợp đồng DOCX dùng mẫu classpath mặc định hoặc phiên bản active trong kho DB. `HrDocxEngine` thay biến xuyên qua các Word run. Hướng dẫn cài đặt Document Server: [ONLYOFFICE Setup](HR_WORD_EDITOR_SETUP.md).
 - Frontend: React **19.2**, React Router **7**, Vite **8**, Tailwind CSS **4**, Axios, `react-datepicker`, `xlsx`, Lucide, PWA Workbox.
 - Token: access JWT ngắn hạn, refresh JWT lưu cookie/Redis; API HR phân quyền theo ADMIN/MANAGER và phạm vi giới hạn của HR_STAFF (mục 6), trừ các route được permit riêng.
@@ -161,7 +161,7 @@ CFCBase/
 │       │           HrPayroll*, HrTelegram*, HrSystem/Telegram client)
 │       ├── main/resources/
 │       │   ├── application.yml
-│       │   ├── db/migration/V1__...sql đến V42__...sql (V29, V37, V43 là Java ở db/migration)
+│       │   ├── db/migration/V1__...sql đến V50__...sql (V29, V37, V43 là Java ở db/migration)
 │       │   └── hr/templates/ (employment-contract-general-labor-template.docx,
 │       │       employment-contract-office-template.docx, labor-book-template.xlsx,
 │       │       probation-contract-template.docx, workforce-export-template.xlsx)
@@ -340,6 +340,7 @@ Kiểm tra local 02/11/2026: 45 kiểm thử tập trung vào auth/role/migratio
 - `/api/v1/hr/salary-raises/reviews`: dashboard phân nhóm hạn rà soát; `PATCH /reviews/{employeeId}` cập nhật trạng thái/hoãn và yêu cầu ADMIN hoặc MANAGER.
 - `/api/v1/hr/employees/{id}/documents` GET/POST/batch; `/employee-documents/{id}` GET/PATCH/DELETE, `/view`, `/download`.
 - `/api/v1/hr/employment-contracts/{id}/documents` POST; `/employment-contract-documents/{id}/download` GET.
+- `PATCH /api/v1/hr/employees/{employeeId}/employment-contract`: sửa số hợp đồng lao động chỉ khi hợp đồng còn `READY` (chưa qua Tăng nhân sự); ADMIN/MANAGER, khóa `rowVersion`, chặn trùng số, đồng bộ `HrEmployeeEmployment.contractNumber` (DECISIONS 03/12/2026). Luồng đạt thử việc → Tăng nhân sự truyền sẵn `decisionNumber`/`decisionDate` qua query param.
 - `/api/v1/hr/employees/{id}/movements|profile-audit|contracts` GET có phân trang; `/employees/{id}/contracts/{contractId}/documents` GET metadata các bản Word.
 - `/api/v1/hr/ocr/settings` GET/POST; `/ocr/extract-profile` multipart POST.
 - `/api/v1/hr/probation/...` candidates, contracts/download, state transitions, job templates; `/onboarding/general-labor` POST.

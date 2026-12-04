@@ -33,6 +33,9 @@ public class OfficeCatalog {
     // Only meaningful for DOCUMENT_TYPE with a template: true lets the clerk's own documentNumber
     // override the generated text (the sequence still advances); false forces the generated value.
     private boolean manualOverrideAllowed = true;
+    // Only meaningful for DEPARTMENT_IN_CHARGE: the department's single "trưởng phòng" — auto-added
+    // as a FOLLOWER participant whenever a task is assigned to this department (OfficeInteractionService).
+    private String headUserId;
     @Version
     private long rowVersion;
 }

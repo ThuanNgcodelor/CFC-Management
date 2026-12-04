@@ -25,7 +25,9 @@ public final class OfficeTypes {
 
     public enum AccessLevel { VIEW, MANAGE }
 
-    public enum CatalogCategory { DOCUMENT_TYPE, CONTENT_GROUP, SENDER_GROUP }
+    public enum CatalogCategory { DOCUMENT_TYPE, CONTENT_GROUP, SENDER_GROUP, DEPARTMENT_IN_CHARGE }
 
     public enum EntityType { DOCUMENT, STORAGE, CATALOG, POLICY, DELEGATION }
+
+    public enum TaskPriority { LOW, MEDIUM, HIGH }
 }

@@ -13,6 +13,7 @@ const CATEGORIES = [
   ['DOCUMENT_TYPE', 'Loại văn bản'],
   ['CONTENT_GROUP', 'Nhóm nội dung (cây thư mục)'],
   ['SENDER_GROUP', 'Gửi bởi'],
+  ['DEPARTMENT_IN_CHARGE', 'Phòng ban phụ trách'],
 ];
 
 function useSave(mutationFn, key, onDone) {
@@ -119,23 +120,26 @@ export function CatalogSettings({ catalogs }) {
 function CatalogList({ category, title, catalogs }) {
   const isGroup = category === 'CONTENT_GROUP';
   const isType = category === 'DOCUMENT_TYPE';
+  const isDept = category === 'DEPARTMENT_IN_CHARGE';
   const items = isGroup ? catalogTree(catalogs, category) : catalogs.filter((item) => item.category === category);
   const [name, setName] = useState('');
   const [parentId, setParentId] = useState('');
   const [restricted, setRestricted] = useState(false);
+  const [headUser, setHeadUser] = useState([]);
   const save = useSave(officeApi.saveCatalog, 'config');
   const add = (event) => {
     event.preventDefault();
     save.mutate({ category, name: name.trim(), active: true, parentId: parentId || null, restricted,
-      numberingTemplate: null, manualOverrideAllowed: true },
-      { onSuccess: () => { setName(''); setParentId(''); setRestricted(false); } });
+      numberingTemplate: null, manualOverrideAllowed: true, headUserId: headUser[0]?.id || null },
+      { onSuccess: () => { setName(''); setParentId(''); setRestricted(false); setHeadUser([]); } });
   };
-  // { item, name, parentId, restricted, numberingTemplate, manualOverrideAllowed } của dòng đang đổi tên.
+  // { item, name, parentId, restricted, numberingTemplate, manualOverrideAllowed, headUser } của dòng đang đổi tên.
   const [editing, setEditing] = useState(null);
   const rename = (event) => {
     event.preventDefault();
     save.mutate({ ...editing.item, name: editing.name.trim(), parentId: editing.parentId || null, restricted: editing.restricted,
-      numberingTemplate: editing.numberingTemplate?.trim() || null, manualOverrideAllowed: editing.manualOverrideAllowed },
+      numberingTemplate: editing.numberingTemplate?.trim() || null, manualOverrideAllowed: editing.manualOverrideAllowed,
+      headUserId: editing.headUser[0]?.id || null },
       { onSuccess: () => setEditing(null) });
   };
   const [membersOf, setMembersOf] = useState(null);
@@ -152,7 +156,10 @@ function CatalogList({ category, title, catalogs }) {
         {isGroup && (
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4" checked={restricted} onChange={(event) => setRestricted(event.target.checked)} /> Hạn chế</label>
         )}
-        <Button type="submit" disabled={save.isPending || !name.trim()}>Thêm</Button>
+        {isDept && (
+          <div className="w-full max-w-xs"><PeoplePicker single label="Trưởng phòng" placeholder="Chọn trưởng phòng" value={headUser} onChange={setHeadUser} /></div>
+        )}
+        <Button type="submit" disabled={save.isPending || !name.trim() || (isDept && headUser.length === 0)}>Thêm</Button>
       </form>
       <ul className="divide-y divide-[var(--cfc-border)]">
         {items.map((item) => (
@@ -179,7 +186,13 @@ function CatalogList({ category, title, catalogs }) {
                     </label>
                   </>
                 )}
-                <Button type="submit" size="sm" disabled={save.isPending || !editing.name.trim()}>Lưu</Button>
+                {isDept && (
+                  <div className="w-full max-w-xs">
+                    <PeoplePicker single label="Trưởng phòng" placeholder="Chọn trưởng phòng" value={editing.headUser}
+                      onChange={(headUser) => setEditing({ ...editing, headUser })} />
+                  </div>
+                )}
+                <Button type="submit" size="sm" disabled={save.isPending || !editing.name.trim() || (isDept && editing.headUser.length === 0)}>Lưu</Button>
                 <Button size="sm" type="button" variant="ghost" onClick={() => setEditing(null)}>Hủy</Button>
               </form>
             ) : (
@@ -187,11 +200,12 @@ function CatalogList({ category, title, catalogs }) {
                 <span className={item.active ? '' : 'text-[var(--cfc-muted)] line-through'}>
                   {catalogOptionLabel(item)}
                   {isType && item.numberingTemplate && <span className="ml-2 rounded bg-emerald-50 px-1.5 py-0.5 text-xs text-emerald-700">Đánh số tự động</span>}
+                  {isDept && item.head && <span className="ml-2 text-xs text-[var(--cfc-muted)]">Trưởng phòng: {item.head.fullName}</span>}
                 </span>
                 <span className="flex items-center gap-2">
                   {isGroup && item.restricted && <Button size="sm" variant="ghost" onClick={() => setMembersOf(item)}>Thành viên</Button>}
-                  <Button size="sm" variant="ghost" onClick={() => setEditing({ item, name: item.name, parentId: item.parentId || '', restricted: item.restricted, numberingTemplate: item.numberingTemplate || '', manualOverrideAllowed: item.manualOverrideAllowed ?? true })}>Đổi tên</Button>
-                  <ActiveBox checked={item.active} onChange={(active) => save.mutate({ ...item, active })} />
+                  <Button size="sm" variant="ghost" onClick={() => setEditing({ item, name: item.name, parentId: item.parentId || '', restricted: item.restricted, numberingTemplate: item.numberingTemplate || '', manualOverrideAllowed: item.manualOverrideAllowed ?? true, headUser: item.head ? [item.head] : [] })}>Đổi tên</Button>
+                  <ActiveBox checked={item.active} onChange={(active) => save.mutate({ ...item, active, headUserId: item.head?.id || null })} />
                 </span>
               </>
             )}

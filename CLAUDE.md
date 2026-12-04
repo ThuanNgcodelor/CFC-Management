@@ -50,7 +50,7 @@ Backend package boundaries (`backend/src/main/java/com/cfc/system`), each owning
 
 Two independent **access models** coexist by design — don't try to unify them: HR authorization is driven by `users.role` (`ADMIN`/`MANAGER`/`HR_STAFF`); every other app (`booking`, `office`, platform admin) is driven by per-app grants in `plt_user_app_permissions`, checked by `AppAccessService` on every request (never trust client-sent role/permission fields). `ADMIN` is the only role that can grant app permissions.
 
-**Schema**: legacy tables are Hibernate-managed; everything new is Flyway (`db/migration/`, `hr_*`, `plt_*`, `ofc_*` prefixes plus platform infra — V1 through V43 as of 2026-11-30, with V29/V37/V43 as Java migrations because of legacy MySQL `ENUM` columns). Current schema = entities + migrations, not any standalone SQL dump file.
+**Schema**: legacy tables are Hibernate-managed; everything new is Flyway (`db/migration/`, `hr_*`, `plt_*`, `ofc_*` prefixes plus platform infra — V1 through V50 as of 2026-12-04, with V29/V37/V43 as Java migrations because of legacy MySQL `ENUM` columns). Current schema = entities + migrations, not any standalone SQL dump file.
 
 **Frontend** (`frontend/src/`) is one React 19 + Vite codebase serving all apps from one build: `pages/{admin,booking,health,home,hr,office}` per app-area, `components/{admin,booking,calendar,hr,office,ui}` for shared widgets, `contexts/` + hooks for state (no Redux/Zustand). Shared chrome (`PageHeader`, loading/empty/error states, pagination, drawers) lives in `HrUi.jsx` and `components/ui` — reuse it instead of hand-rolling per-page states.
 

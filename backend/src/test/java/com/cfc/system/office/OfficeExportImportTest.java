@@ -101,7 +101,7 @@ class OfficeExportImportTest {
         outsider = user("outsider", RoleEnum.EMPLOYEE, AppPermission.OFFICE_USER);
         storageA = config.saveStorage(admin, null, new StorageRequest("Kho A", null, true, null, null)).id();
         storageB = config.saveStorage(admin, null, new StorageRequest("Kho B", null, true, null, null)).id();
-        type = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE, "Công văn", true, null, false, null, true, null)).id();
+        type = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE, "Công văn", true, null, false, null, true, null, null)).id();
         config.replaceMembers(admin, storageA, new MembersRequest(List.of(new MemberRequest(clerk.getId(), AccessLevel.MANAGE))));
     }
 

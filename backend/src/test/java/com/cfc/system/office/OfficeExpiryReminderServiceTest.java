@@ -85,7 +85,7 @@ class OfficeExpiryReminderServiceTest {
         admin = user("admin", RoleEnum.ADMIN);
         clerk = user("clerk", RoleEnum.EMPLOYEE, AppPermission.OFFICE_USER, AppPermission.OFFICE_CLERK);
         storage = config.saveStorage(admin, null, new StorageRequest("VP CFC", null, true, null, null)).id();
-        type = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE, "Công văn", true, null, false, null, true, null)).id();
+        type = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE, "Công văn", true, null, false, null, true, null, null)).id();
         config.replaceMembers(admin, storage, new MembersRequest(List.of(new MemberRequest(clerk.getId(), AccessLevel.MANAGE))));
     }
 

@@ -202,6 +202,13 @@ public class OfficeDocumentController {
         return ok(null);
     }
 
+    @PutMapping("/{id}/tasks/{taskId}")
+    public ApiResponse<Void> updateTask(@AuthenticationPrincipal User user, @PathVariable String id,
+                                        @PathVariable String taskId, @Valid @RequestBody TaskUpdateRequest request) {
+        interactions.updateTask(user, id, taskId, request);
+        return ok(null);
+    }
+
     @PostMapping(value = "/{id}/attachments", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<Void> upload(@AuthenticationPrincipal User user, @PathVariable String id,
                                     @RequestPart("files") List<MultipartFile> files) throws IOException {

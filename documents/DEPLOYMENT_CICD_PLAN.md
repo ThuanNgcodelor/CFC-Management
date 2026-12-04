@@ -1,7 +1,7 @@
 # Kế hoạch CI/CD cho server Fedora
 
 
-> **Bản 30/11/2026:** V41–V43 chưa khai báo trong `auto-migrations.json` nên lần đầu phải deploy thủ công kèm backup. Đặt `CFC_FILES_ROOT` ngoài thư mục release. Danh sách đầy đủ: mục 6 của [Tổng hợp dự án](PROJECT_SUMMARY.md).
+> **Bản 30/11/2026:** V41–V50 chưa khai báo trong `auto-migrations.json` nên lần đầu phải deploy thủ công kèm backup. Đặt `CFC_FILES_ROOT` ngoài thư mục release. Danh sách đầy đủ: mục 6 của [Tổng hợp dự án](PROJECT_SUMMARY.md).
 
 ## Vận hành đã xác nhận23/11/2026
 

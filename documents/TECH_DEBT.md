@@ -1,6 +1,6 @@
 # Technical Debt (BookingBase / HR)
 
-Source: codebase audit on 2026-10-16. Documentation reconciliation23/11/2026: old unverified test statements below are historical; latest recorded20/11 suite460/0errors/55skip and50 MySQL tests passed separately, not rerun23/11. Documentation-link item17d resolved (9 broken links corrected). Other source debts are not re-audited or implicitly closed by this docs task. Read this file only when a task touches an item below. Do not fix unrelated items while working on another task. Line numbers may have moved; search by file and symbol.
+Source: codebase audit on 2026-10-16; cập nhật 2026-12-04 (migration V41–V50, V47 `row_index`, cấu hình server ngoài git; suite mới nhất backend 566/0/59). Documentation reconciliation23/11/2026: old unverified test statements below are historical; latest recorded20/11 suite460/0errors/55skip and50 MySQL tests passed separately, not rerun23/11. Documentation-link item17d resolved (9 broken links corrected). Other source debts are not re-audited or implicitly closed by this docs task. Read this file only when a task touches an item below. Do not fix unrelated items while working on another task. Line numbers may have moved; search by file and symbol.
 
 ## Group 1: Do first (small, low risk)
 
@@ -62,7 +62,7 @@ Source: codebase audit on 2026-10-16. Documentation reconciliation23/11/2026: ol
 - 30/11/2026: đã sửa cho mọi `/api/**` (`ApiSecurityResponse`, regression HTTP thật). Trang không phải API vẫn dùng `sendError` như cũ.
 - Booking legacy (mở lại 30/11/2026): `BookingDetail` tải toàn bộ lịch phòng và xe rồi tìm theo id; `/api/v1/bookings/rooms|cars` trả cả danh sách khi không truyền khoảng ngày (vi phạm quy tắc phân trang). Cần endpoint chi tiết theo id và bắt buộc khoảng ngày trước khi dữ liệu lớn.
 - `/api/v1/users/approvers` còn trả ADMIN/MANAGER theo mô hình cũ, không trang nào dùng; gỡ hoặc chuyển sang người giữ quyền quản trị phòng/xe khi cần.
-- Migration V41–V43 chưa khai báo trong `deployserver/linux/auto-migrations.json`: timer tự deploy sẽ dừng; deploy lần đầu thủ công kèm backup. V41/V42 chỉ thêm bảng; V43 đổi kiểu cột `notifications.type` (khóa bảng ngắn).
+- Migration V41–V50 chưa khai báo trong `deployserver/linux/auto-migrations.json`: timer tự deploy sẽ dừng; deploy lần đầu thủ công kèm backup. V41/V42 và V44–V50 chỉ thêm bảng/cột/chỉ mục; V43 đổi kiểu cột `notifications.type` (khóa bảng ngắn).
 - Backup hiện chỉ có DB: phải thêm `CFC_FILES_ROOT` vào backup/restore trước khi dùng Office thật.
 - Tệp Office mồ côi (upload rồi transaction lỗi, hoặc gỡ tệp) chưa có job dọn.
 - Outbox DEAD chưa có màn hình theo dõi; xem bằng log/DB.
@@ -79,6 +79,8 @@ Source: codebase audit on 2026-10-16. Documentation reconciliation23/11/2026: ol
   - Nhắc đến hạn/quá hạn hiệu lực (03/12/2026, `OfficeExpiryReminderJob`) chưa có endpoint ADMIN xem lịch sử gửi hay kích job thủ công ngoài giờ đã lập — chỉ xem được qua log/DB; bổ sung nếu cần kiểm tra/khắc phục nhanh khi job lỗi hoặc cần chạy lại ngay.
   - **Chưa làm, đã được người dùng yêu cầu 03/12/2026**: báo cáo định kỳ (theo mẫu Google Sheet "THEO DÕI BÁO CÁO CÔNG VĂN"/"BÁO CÁO NHẮC NHỞ HỒ SƠ ĐẾN HẠN" người dùng gửi) tổng hợp văn bản quá hạn/sắp đến hạn, gửi email cho chính ADMIN (toàn bộ công văn) và cho từng trưởng phòng (phạm vi riêng, danh sách người nhận cấu hình được) theo lịch. Khác với `OfficeExpiryReminderJob` hiện có (gửi từng thông báo riêng theo participant của mỗi văn bản) — đây là một email tổng hợp nhiều văn bản/kỳ, cần: danh mục người nhận + phạm vi xem (map tới kho/loại nào), mẫu nội dung tổng hợp, và cấu hình lịch gửi riêng. Cần chốt phạm vi với người dùng trước khi code (trưởng phòng map theo kho Office nào, tần suất, mẫu email) — chưa đủ thông tin để tự quyết.
 
-- 2026-12-03 | MySQL 8.4 từ chối V47 do tên cột `row_number` trùng từ khóa dành riêng. Cần đồng bộ tên cột trong migration và mapping Office, đồng thời kiểm tra bảng đã tạo dở và lịch sử Flyway trước khi chạy lại trên schema bị lỗi.
+- 2026-12-03 | V47 từng bị MySQL 8.4 từ chối vì tên cột `row_number` là từ khóa dành riêng. Source hiện đã đổi thành `row_index` (migration `ofc_import_batch_rows` + `OfficeImportBatchRow.rowNumber` ánh xạ `row_index`) và chạy được trên H2; **chưa kiểm chứng trên MySQL 8.4 thật**. Với schema đã chạy V47 bản cũ (lỗi hoặc tạo dở), phải kiểm tra bảng tạo dở và lịch sử Flyway (`flyway_schema_history`) trước khi chạy lại.
+
+- 2026-12-04 | `application.yml` thật trên server production không nằm trong git và có thể còn tên gói cũ `com.booking.*` (ví dụ `schema_filter_provider`) sau đợt đổi gói sang `com.cfc.*`. Hậu quả: `ClassNotFoundException: com.booking.system.config.LegacySchemaFilterProvider` khi khởi động. Cần rà toàn bộ file cấu hình ngoài git trước mỗi lần deploy sau refactor gói; chưa có bước kiểm tra tự động trong quy trình deploy.
 
 - 2026-12-03 | Thông báo: sort/lọc theo loại đã chuyển xuống backend (`NotificationRepository.search`, xem DECISIONS.md), nhưng trang Thông báo (`Notifications.jsx`) lọc theo từ khoá tìm kiếm (`searchQuery`) vẫn làm ở frontend trên đúng một trang hiện tại (không phải trên toàn bộ dữ liệu phía server) — tìm kiếm chỉ đúng trong 10 thông báo đang hiển thị, không tìm xuyên trang. Cần chuyển `searchQuery` thành tham số backend nếu người dùng cần tìm toàn bộ lịch sử thông báo.

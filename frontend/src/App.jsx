@@ -68,6 +68,7 @@ const OfficeDocuments = lazy(() => import('./pages/office/OfficeDocuments'));
 const OfficeDocumentForm = lazy(() => import('./pages/office/OfficeDocumentForm'));
 const OfficeDocumentDetail = lazy(() => import('./pages/office/OfficeDocumentDetail'));
 const OfficeDelegations = lazy(() => import('./pages/office/OfficeDelegations'));
+const OfficeTaskReport = lazy(() => import('./pages/office/OfficeTaskReport'));
 const OfficeSettings = lazy(() => import('./pages/office/OfficeSettings'));
 const OfficeImport = lazy(() => import('./pages/office/OfficeImport'));
 const OfficeCalendar = lazy(() => import('./pages/office/OfficeCalendar'));
@@ -194,6 +195,7 @@ const HrRoute = ({ children }) => (
 
 const HrHealth = lazy(() => import('./pages/health/HrHealth'));
 const HealthSelfPortal = lazy(() => import('./pages/health/HealthSelfPortal'));
+const OfficePublicView = lazy(() => import('./pages/office/OfficePublicView'));
 
 function App() {
 
@@ -202,7 +204,13 @@ function App() {
       <ServiceWorkerNavigateListener />
       <Toaster position="top-right" />
       <Routes>
-      <Route path="/health-lookup" element={<HealthSelfPortal />} />
+      <Route path="/health-lookup" element={healthFeatureEnabled ? <HealthSelfPortal /> : <Navigate to="/" replace />} />
+      {/* No-login "Mở văn bản" email link (OfficeViewLinkTokens) — must stay outside ProtectedRoute/DashboardLayout. */}
+      <Route path="/o/view/:token" element={
+        <Suspense fallback={<div className="flex h-[100dvh] items-center justify-center text-sm text-gray-500">Đang tải...</div>}>
+          <OfficePublicView />
+        </Suspense>
+      } />
       <Route path="/login" element={
         <LoginRoute>
           <Login />
@@ -297,6 +305,7 @@ function App() {
         <Route path="office/documents/:id" element={<OfficeRoute><OfficeDocumentDetail /></OfficeRoute>} />
         <Route path="office/documents/:id/edit" element={<OfficeRoute><OfficeDocumentForm /></OfficeRoute>} />
         <Route path="office/delegations" element={<OfficeRoute><OfficeDelegations /></OfficeRoute>} />
+        <Route path="office/reports/tasks" element={<OfficeRoute><OfficeTaskReport /></OfficeRoute>} />
         <Route path="office/import" element={<OfficeRoute><OfficeImport /></OfficeRoute>} />
         <Route path="office/calendar" element={<OfficeRoute><OfficeCalendar /></OfficeRoute>} />
         <Route path="office/settings" element={<OfficeAdminRoute><OfficeSettings /></OfficeAdminRoute>} />

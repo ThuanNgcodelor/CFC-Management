@@ -28,6 +28,15 @@ public class OfficeTask {
     private LocalDateTime doneAt;
     private String createdBy;
     private LocalDateTime createdAt;
+    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    private OfficeTypes.TaskPriority priority = OfficeTypes.TaskPriority.MEDIUM;
+    // "Phòng ban phụ trách" (OfficeCatalog, category DEPARTMENT_IN_CHARGE); null when not assigned to one.
+    private String departmentId;
+    private LocalDate startDate;
+    // "Tình trạng" is derived from this (0 = chưa bắt đầu, 1-99 = đang thực hiện, 100 = hoàn thành);
+    // never stored as a separate column — see OfficeDocumentDtos.deriveTaskStatus.
+    private int progressPercent;
+    private String note;
     @Version
     private long rowVersion;
 }

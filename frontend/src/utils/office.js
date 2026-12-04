@@ -38,6 +38,23 @@ export const ROLE_LABELS = {
   ASSIGNEE: 'Người được giao việc',
 };
 
+export const TASK_PRIORITY_OPTIONS = [
+  { value: 'LOW', label: 'Thấp' },
+  { value: 'MEDIUM', label: 'Trung bình' },
+  { value: 'HIGH', label: 'Cao' },
+];
+
+export function taskPriorityLabel(value) {
+  return TASK_PRIORITY_OPTIONS.find((option) => option.value === value)?.label || value;
+}
+
+export const TASK_STATUS_LABELS = {
+  UNASSIGNED: 'Chưa giao việc',
+  NOT_STARTED: 'Chưa bắt đầu',
+  IN_PROGRESS: 'Đang thực hiện',
+  DONE: 'Hoàn thành',
+};
+
 export const ACCEPTED_FILES = '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg';
 
 export const inputClass = 'h-11 w-full rounded-lg border border-[var(--cfc-border)] bg-white px-3 text-sm text-[var(--cfc-ink)] outline-none focus:border-[var(--cfc-emerald)] focus:ring-2 focus:ring-emerald-100 disabled:bg-slate-50';

@@ -76,6 +76,14 @@ public class OfficeAttachmentService {
                 file.getSizeBytes());
     }
 
+    /** No-login "Mở văn bản" link: caller (OfficeViewLinkService) has already re-checked the document is viewable. */
+    public Download openPublic(String documentId, String attachmentId) throws IOException {
+        PlatformFile file = files.findById(require(documentId, attachmentId).getFileId())
+                .orElseThrow(() -> OfficeException.notFound("Không tìm thấy tệp."));
+        return new Download(storage.locate(file.getSha256()), file.getFileName(), file.getContentType(),
+                file.getSizeBytes());
+    }
+
     private PlatformFile store(MultipartFile upload, String userId) throws IOException {
         String name = OfficeFileRules.safeName(upload.getOriginalFilename());
         String contentType;

@@ -29,7 +29,12 @@ public class NotificationOutbox {
     private final JdbcTemplate jdbc;
 
     public record Message(String recipientId, String senderId, NotificationType type, String title, String message,
-                          String targetUrl, String sourceType, String sourceId, boolean sendEmail) {
+                          String targetUrl, String sourceType, String sourceId, boolean sendEmail,
+                          String officeDocumentId, boolean officeConfidential) {
+        public Message(String recipientId, String senderId, NotificationType type, String title, String message,
+                      String targetUrl, String sourceType, String sourceId, boolean sendEmail) {
+            this(recipientId, senderId, type, title, message, targetUrl, sourceType, sourceId, sendEmail, null, false);
+        }
     }
 
     record Claimed(String id, int attempts, NotificationEvent event) {
@@ -40,12 +45,14 @@ public class NotificationOutbox {
         LocalDateTime now = LocalDateTime.now();
         jdbc.batchUpdate("""
                 INSERT INTO plt_notification_outbox (id, recipient_id, sender_id, notification_type, title, message,
-                    target_url, source_type, source_id, send_email, status, attempts, next_attempt_at, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 0, ?, ?)
+                    target_url, source_type, source_id, send_email, office_document_id, office_confidential,
+                    status, attempts, next_attempt_at, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', 0, ?, ?)
                 """, messages.stream().map(message -> new Object[]{
                 UUID.randomUUID().toString(), message.recipientId(), message.senderId(), message.type().name(),
                 limit(message.title(), TITLE_LIMIT), limit(message.message(), MESSAGE_LIMIT), message.targetUrl(),
-                message.sourceType(), message.sourceId(), message.sendEmail(), now, now}).toList());
+                message.sourceType(), message.sourceId(), message.sendEmail(), message.officeDocumentId(),
+                message.officeConfidential(), now, now}).toList());
     }
 
     /** Claims due rows; the lease makes a row retryable if this process dies while delivering. */
@@ -61,7 +68,8 @@ public class NotificationOutbox {
                         row.getString("message"), row.getString("target_url"), row.getString("source_type"),
                         row.getString("source_id"), NotificationPriority.NORMAL,
                         row.getBoolean("send_email") ? new NotificationEvent.EmailInstruction(
-                                NotificationEvent.EmailType.OFFICE_DOCUMENT, null, null, null, null) : null)),
+                                NotificationEvent.EmailType.OFFICE_DOCUMENT, null, null, null, null,
+                                row.getString("office_document_id"), row.getBoolean("office_confidential")) : null)),
                 now, limit);
         jdbc.batchUpdate("UPDATE plt_notification_outbox SET attempts = ?, next_attempt_at = ? WHERE id = ?",
                 claimed.stream().map(row -> new Object[]{

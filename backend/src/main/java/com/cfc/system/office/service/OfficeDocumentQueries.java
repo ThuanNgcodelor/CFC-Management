@@ -1,6 +1,7 @@
 package com.cfc.system.office.service;
 
 import com.cfc.system.office.entity.OfficeDocument;
+import com.cfc.system.office.entity.OfficeTask;
 import com.cfc.system.office.entity.OfficeTypes.Kind;
 import com.cfc.system.office.entity.OfficeTypes.ParticipantRole;
 import com.cfc.system.office.entity.OfficeTypes.Status;
@@ -14,6 +15,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.YearMonth;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +72,65 @@ public class OfficeDocumentQueries {
         parameters.put("documentId", documentId);
         return bind(entityManager.createQuery("select count(d) from OfficeDocument d" + where, Long.class), parameters)
                 .getSingleResult() > 0;
+    }
+
+    public record TaskFilter(Integer year, Integer month, String departmentId, String assigneeUserId) {
+    }
+
+    /** task is null when the document has not been assigned a "Công việc" yet. */
+    public record DocumentTaskRow(OfficeDocument document, OfficeTask task) {
+    }
+
+    public record TaskResult(List<DocumentTaskRow> content, long total) {
+    }
+
+    /**
+     * Cross-document task report (OfficeTaskReportService): reuses {@link #visible} so the report can
+     * never surface a document the viewer could not already open from the regular queues. One row per
+     * visible document (left join), so a document with no task yet still appears with blank columns
+     * instead of being hidden until someone "Giao việc" on it.
+     */
+    @Transactional(readOnly = true)
+    public TaskResult searchTasks(Viewer viewer, TaskFilter filter, int page, int size) {
+        Map<String, Object> parameters = new HashMap<>();
+        String where = taskWhere(viewer, filter, parameters);
+        long total = bind(entityManager.createQuery(
+                "select count(d) from OfficeDocument d left join OfficeTask t on t.documentId = d.id where " + where,
+                Long.class), parameters).getSingleResult();
+        List<Object[]> rows = total == 0 ? List.of() : bind(entityManager.createQuery(
+                "select d, t from OfficeDocument d left join OfficeTask t on t.documentId = d.id where " + where
+                        + " order by d.createdAt desc, d.id, t.dueDate asc", Object[].class),
+                parameters).setFirstResult(page * size).setMaxResults(size).getResultList();
+        List<DocumentTaskRow> content = rows.stream()
+                .map(row -> new DocumentTaskRow((OfficeDocument) row[0], (OfficeTask) row[1]))
+                .toList();
+        return new TaskResult(content, total);
+    }
+
+    private String taskWhere(Viewer viewer, TaskFilter filter, Map<String, Object> parameters) {
+        StringBuilder where = new StringBuilder(visible(viewer, parameters)).append(" and d.deletedAt is null");
+        if (filter.departmentId() != null && !filter.departmentId().isBlank()) {
+            append(where, parameters, " and t.departmentId = :taskDepartmentId", "taskDepartmentId", filter.departmentId());
+        }
+        if (filter.assigneeUserId() != null && !filter.assigneeUserId().isBlank()) {
+            append(where, parameters, " and t.assigneeUserId = :taskAssigneeUserId", "taskAssigneeUserId",
+                    filter.assigneeUserId());
+        }
+        if (filter.year() != null && filter.month() != null) {
+            YearMonth month = YearMonth.of(filter.year(), filter.month());
+            parameters.put("taskMonthStart", month.atDay(1));
+            parameters.put("taskMonthEnd", month.atEndOfMonth());
+            parameters.put("taskMonthStartDt", LocalDateTime.of(month.atDay(1), LocalTime.MIN));
+            parameters.put("taskMonthEndDt", LocalDateTime.of(month.atEndOfMonth(), LocalTime.MAX));
+            // A task without dates is always-active; a document with no task yet falls back to the
+            // same issueDate/expiryDate/createdAt precedence the calendar view uses in where() above.
+            where.append(" and ((t.id is not null and (t.startDate is null or t.startDate <= :taskMonthEnd)")
+                    .append(" and (t.dueDate is null or t.dueDate >= :taskMonthStart))")
+                    .append(" or (t.id is null and ((d.issueDate between :taskMonthStart and :taskMonthEnd)")
+                    .append(" or (d.issueDate is null and d.expiryDate between :taskMonthStart and :taskMonthEnd)")
+                    .append(" or (d.issueDate is null and d.expiryDate is null and d.createdAt between :taskMonthStartDt and :taskMonthEndDt))))");
+        }
+        return where.toString();
     }
 
     /** The assigned approver, or a delegate whose delegation is active today. */
