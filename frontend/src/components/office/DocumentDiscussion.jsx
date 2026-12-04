@@ -52,7 +52,8 @@ export function DocumentComments({ documentId }) {
   );
 }
 
-const EMPTY_TASK = { title: '', assignee: [], dueDate: '', priority: 'MEDIUM', departmentId: '', startDate: '', progressPercent: '0', note: '' };
+// title = null nghĩa là chưa tự nhập: dùng tiêu đề (hoặc mã số) của văn bản làm tên công việc mặc định.
+const EMPTY_TASK = { title: null, assignee: [], dueDate: '', priority: 'MEDIUM', departmentId: '', startDate: '', progressPercent: '0', note: '' };
 
 function TaskRow({ id, row, act, busy, departments }) {
   const [editing, setEditing] = useState(null);
@@ -113,7 +114,7 @@ export function DocumentTasks({ document, act, busy }) {
   if (!actions.tag && tasks.length === 0) return null;
   const set = (field, value) => setTask((current) => ({ ...current, [field]: value }));
   const add = () => act(
-    () => officeApi.addTask({ id, title: task.title.trim(), assigneeUserId: task.assignee[0].id, dueDate: task.dueDate || null,
+    () => officeApi.addTask({ id, title: title.trim(), assigneeUserId: task.assignee[0].id, dueDate: task.dueDate || null,
       priority: task.priority, departmentId: task.departmentId || null, startDate: task.startDate || null,
       progressPercent: Number(task.progressPercent) || 0, note: task.note.trim() || null }),
     'Đã giao việc',
@@ -121,6 +122,12 @@ export function DocumentTasks({ document, act, busy }) {
   );
   const allDepartments = (departments.data?.catalogs || []).filter((item) => item.category === 'DEPARTMENT_IN_CHARGE');
   const departmentOptions = allDepartments.filter((item) => item.active);
+  const title = task.title ?? (document.title || document.documentNumber || '').slice(0, 500);
+  // Chọn người là trưởng của một phòng ban phụ trách thì tự gắn phòng ban đó (nếu chưa chọn phòng khác).
+  const pickAssignee = (value) => setTask((current) => {
+    const own = !current.departmentId && value[0] ? departmentOptions.find((item) => item.head?.id === value[0].id) : null;
+    return { ...current, assignee: value, departmentId: own ? own.id : current.departmentId };
+  });
   return (
     <Panel title={`Công việc (${tasks.filter((row) => row.done).length}/${tasks.length})`}>
       <ul className="space-y-2">
@@ -128,8 +135,8 @@ export function DocumentTasks({ document, act, busy }) {
       </ul>
       {actions.tag && (
         <div className="mt-4 space-y-2 border-t border-[var(--cfc-border)] pt-4">
-          <input className={inputClass} aria-label="Tên công việc" placeholder="Giao việc mới" maxLength={500} value={task.title} onChange={(event) => set('title', event.target.value)} />
-          <PeoplePicker single label="Người thực hiện" placeholder="Người thực hiện" value={task.assignee} onChange={(value) => set('assignee', value)} />
+          <input className={inputClass} aria-label="Tên công việc" placeholder="Giao việc mới" maxLength={500} value={title} onChange={(event) => set('title', event.target.value)} />
+          <PeoplePicker single label="Người thực hiện" placeholder="Người thực hiện" value={task.assignee} onChange={pickAssignee} />
           <div className="grid grid-cols-2 gap-2">
             <select className={inputClass} aria-label="Mức ưu tiên" value={task.priority} onChange={(event) => set('priority', event.target.value)}>
               {TASK_PRIORITY_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -141,7 +148,8 @@ export function DocumentTasks({ document, act, busy }) {
             <input type="date" className={inputClass} aria-label="Ngày bắt đầu" value={task.startDate} onChange={(event) => set('startDate', event.target.value)} />
             <input type="date" className={inputClass} aria-label="Hạn hoàn thành" value={task.dueDate} onChange={(event) => set('dueDate', event.target.value)} />
           </div>
-          <Button size="sm" disabled={busy || !task.title.trim() || task.assignee.length === 0} onClick={add}>Giao việc</Button>
+          <Button size="sm" disabled={busy || !title.trim() || task.assignee.length === 0} onClick={add}>Giao việc</Button>
+          {task.assignee.length === 0 && <p className="text-xs text-[var(--cfc-muted)]">Chọn người thực hiện để giao việc.</p>}
         </div>
       )}
     </Panel>
