@@ -209,6 +209,12 @@ public final class HrApiDtos {
     ) {
     }
 
+    public record CorrectContractNumberRequest(
+            @NotNull @PositiveOrZero Long rowVersion,
+            @NotBlank @Size(max = 100) String contractNumber
+    ) {
+    }
+
     public record CatalogRef(String id, String code, String name) {
     }
 

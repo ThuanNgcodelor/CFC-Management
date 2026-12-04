@@ -86,6 +86,8 @@ export default function HrMovements() {
     ? searchParams.get('employeeId')
     : '';
   const prefillEffectiveDate = searchParams.get('effectiveDate') || '';
+  const prefillDecisionNumber = searchParams.get('decisionNumber') || '';
+  const prefillDecisionDate = searchParams.get('decisionDate') || '';
 
   useEffect(() => {
     if (!prefillEmployeeId) return undefined;
@@ -95,6 +97,8 @@ export default function HrMovements() {
       ...current,
       movementType: 'INCREASE',
       effectiveDate: prefillEffectiveDate || current.effectiveDate,
+      decisionNumber: prefillDecisionNumber || current.decisionNumber,
+      decisionDate: prefillDecisionDate || current.decisionDate,
       idempotencyKey: newIdempotencyKey(),
     }));
     setSearching(true);
@@ -117,6 +121,8 @@ export default function HrMovements() {
           next.delete('create');
           next.delete('employeeId');
           next.delete('effectiveDate');
+          next.delete('decisionNumber');
+          next.delete('decisionDate');
           return next;
         }, { replace: true });
       })
@@ -129,7 +135,7 @@ export default function HrMovements() {
         if (!controller.signal.aborted) setSearching(false);
       });
     return () => controller.abort();
-  }, [prefillEffectiveDate, prefillEmployeeId, searchParams, setSearchParams]);
+  }, [prefillDecisionDate, prefillDecisionNumber, prefillEffectiveDate, prefillEmployeeId, searchParams, setSearchParams]);
 
   const [selectedIds, setSelectedIds] = useState(new Set());
   useEffect(() => setSelectedIds(new Set()), [filters, reloadKey]);
@@ -518,7 +524,9 @@ export default function HrMovements() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <HrMovementDocumentNumber key={`${form.idempotencyKey}-${form.movementType}`} type={form.movementType} value={form.decisionNumber} onChange={(value) => setForm((current) => ({ ...current, decisionNumber: value }))} />
-              <label className="text-sm font-semibold text-[var(--cfc-ink)]">Ngày ký quyết định<input type="date" value={form.decisionDate} onChange={(event) => setForm((current) => ({ ...current, decisionDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" /></label>
+              <label className="text-sm font-semibold text-[var(--cfc-ink)]">Ngày ký hợp đồng
+                <input type="date" value={form.decisionDate} onChange={(event) => setForm((current) => ({ ...current, decisionDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" />
+              </label>
             </div>
           </div>
           <div className="sticky bottom-0 flex shrink-0 gap-3 border-t border-[var(--cfc-border)] bg-white px-5 py-4 sm:justify-end sm:px-7">
@@ -563,7 +571,7 @@ export default function HrMovements() {
               </fieldset>
               <label className="block text-sm font-semibold text-[var(--cfc-ink)]">Ngày hiệu lực mới <span className="text-red-500">*</span><input type="date" required value={adjustmentForm.effectiveDate} onChange={(event) => setAdjustmentForm((current) => ({ ...current, effectiveDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" /></label>
               <label className="block text-sm font-semibold text-[var(--cfc-ink)]">Lý do điều chỉnh <span className="text-red-500">*</span><textarea rows="4" required value={adjustmentForm.reason} onChange={(event) => setAdjustmentForm((current) => ({ ...current, reason: event.target.value }))} className="mt-2 w-full resize-y rounded-lg border border-gray-300 px-3 py-2.5 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" maxLength="1000" placeholder="Ví dụ: Đơn vị báo muộn, điều chỉnh lại ngày nghỉ việc theo quyết định." /></label>
-              <div className="grid gap-4 sm:grid-cols-2"><HrMovementDocumentNumber key={adjustmentForm.idempotencyKey} type={adjustmentForm.replacementMovementType} value={adjustmentForm.decisionNumber} onChange={(value) => setAdjustmentForm((current) => ({ ...current, decisionNumber: value }))} /><label className="text-sm font-semibold text-[var(--cfc-ink)]">Ngày ký quyết định<input type="date" value={adjustmentForm.decisionDate} onChange={(event) => setAdjustmentForm((current) => ({ ...current, decisionDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" /></label></div>
+              <div className="grid gap-4 sm:grid-cols-2"><HrMovementDocumentNumber key={adjustmentForm.idempotencyKey} type={adjustmentForm.replacementMovementType} value={adjustmentForm.decisionNumber} onChange={(value) => setAdjustmentForm((current) => ({ ...current, decisionNumber: value }))} /><label className="text-sm font-semibold text-[var(--cfc-ink)]">Ngày ký hợp đồng<input type="date" value={adjustmentForm.decisionDate} onChange={(event) => setAdjustmentForm((current) => ({ ...current, decisionDate: event.target.value }))} className="mt-2 min-h-11 w-full rounded-lg border border-gray-300 px-3 font-normal outline-none transition focus:border-[var(--cfc-cobalt)] focus:ring-2 focus:ring-emerald-100" /></label></div>
             </div>
             <div className="sticky bottom-0 flex shrink-0 gap-3 border-t border-[var(--cfc-border)] bg-white px-5 py-4 sm:justify-end sm:px-7"><Button type="button" variant="secondary" className="flex-1 sm:flex-none" onClick={closeAdjustment}>Hủy</Button><Button type="submit" className="flex-1 sm:flex-none" disabled={Boolean(busy)}>Tạo bản điều chỉnh chờ xác nhận</Button></div>
           </form>

@@ -241,6 +241,8 @@ export default function HrProbationCandidates() {
         create: 'increase',
         employeeId: response?.employee?.id || '',
         effectiveDate: onboardingForm.contract.effectiveFrom,
+        decisionNumber: onboardingForm.contract.contractNumber || '',
+        decisionDate: onboardingForm.contract.signDate || '',
       });
       setOnboardingCandidate(null);
       setOnboardingForm(null);
