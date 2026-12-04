@@ -19,6 +19,8 @@ backend/src/main/resources/application-*.properties
 backend/src/main/resources/application.yml
 backend/src/main/resources/application-*.yml
 !backend/src/main/resources/application.yml.example
+backend/.env
+backend/.env.*
 /deployserver/linux/.env
 /deployserver/linux/.env.*
 !/deployserver/linux/.env.example

@@ -1,6 +1,6 @@
 # Mục lục và trạng thái tài liệu CFCBase
 
-Cập nhật 30/11/2026 (mục lục); trạng thái production bên dưới là bằng chứng ngày 23/11. Đây là điểm bắt đầu tra cứu; kiến trúc và quy tắc vẫn thuộc Master Context/AGENTS, cấu hình thuộc registry và quyết định thuộc decision log. Không gộp mọi phase thành một file khiến mất lịch sử hoặc biến test dev thành xác nhận production.
+Cập nhật 04/12/2026 (mục lục); trạng thái production bên dưới là bằng chứng ngày 23/11. Đây là điểm bắt đầu tra cứu; kiến trúc và quy tắc vẫn thuộc Master Context/AGENTS, cấu hình thuộc registry và quyết định thuộc decision log. Không gộp mọi phase thành một file khiến mất lịch sử hoặc biến test dev thành xác nhận production.
 
 ## Đọc theo nhu cầu
 
@@ -17,9 +17,9 @@ Cập nhật 30/11/2026 (mục lục); trạng thái production bên dưới là
 | Tìm lỗi search/filter bị giật | [Audit tìm kiếm chấm công](ATTENDANCE_SEARCH_AUDIT.md) |
 | Xem việc còn thiếu và quyết định chưa chốt | [Nợ kỹ thuật](TECH_DEBT.md), [Quyết định](DECISIONS.md) |
 
-## Bản dev 30/11/2026 (chưa commit, chưa deploy)
+## Bản dev 30/11 – 04/12/2026 (chưa deploy)
 
-Trang chủ, quyền theo ứng dụng, Booking mở lại, Office MVP, bảng màu và một khuôn giao diện. Kiểm thử dev: backend 528 test, 0 lỗi, 59 bỏ qua. Điều kiện deploy: mục 6 của [Tổng hợp dự án](PROJECT_SUMMARY.md).
+Trang chủ, quyền theo ứng dụng, Booking mở lại, Office (MVP + đổi ổ lưu tệp, nhập/xuất hàng loạt, cây thư mục, đánh số, nhắc hạn; chụp QR mới có backend), gửi tài khoản Sổ sức khỏe, sửa số hợp đồng READY, đổi gói `com.booking` → `com.cfc`. Kiểm thử dev 04/12: backend 566 test, 0 lỗi, 59 bỏ qua; frontend lint 0 lỗi / 10 cảnh báo cũ; `node --test` 26 đạt. Lưu ý: `application.yml` thật trên server phải đổi tên gói trước khi deploy. Điều kiện deploy: mục 6 của [Tổng hợp dự án](PROJECT_SUMMARY.md).
 
 ## Trạng thái production mới nhất có bằng chứng (23/11)
 

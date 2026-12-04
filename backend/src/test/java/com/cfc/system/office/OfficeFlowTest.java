@@ -14,6 +14,7 @@ import com.cfc.system.notification.event.NotificationEvent;
 import com.cfc.system.office.api.OfficeConfigDtos.*;
 import com.cfc.system.office.api.OfficeDocumentDtos.*;
 import com.cfc.system.office.api.OfficeException;
+import com.cfc.system.office.api.OfficeTaskReportDtos.TaskReportRow;
 import com.cfc.system.office.entity.OfficeTypes.*;
 import com.cfc.system.office.service.*;
 import com.cfc.system.office.service.OfficeDocumentQueries.Queue;
@@ -79,6 +80,7 @@ class OfficeFlowTest {
     OfficeDelegationService delegations;
     @Autowired OfficeInteractionService interactions;
     @Autowired OfficeLifecycleService lifecycle;
+    @Autowired OfficeTaskReportService taskReport;
     @Autowired OfficeAttachmentService attachments;
     @Autowired OfficeCaptureService captures;
     @Autowired NotificationOutboxDispatcher dispatcher;
@@ -113,7 +115,7 @@ class OfficeFlowTest {
         stranger = user("stranger", RoleEnum.MANAGER);
         root = config.saveStorage(admin, null, new StorageRequest("VP CFC", null, true, null, null)).id();
         child = config.saveStorage(admin, null, new StorageRequest("Phòng Tổ chức", root, true, null, null)).id();
-        type = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE, "Công văn", true, null, false, null, true, null)).id();
+        type = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE, "Công văn", true, null, false, null, true, null, null)).id();
         config.replaceMembers(admin, root, new MembersRequest(List.of(
                 new MemberRequest(clerk.getId(), AccessLevel.MANAGE), new MemberRequest(member.getId(), AccessLevel.VIEW))));
     }
@@ -359,11 +361,11 @@ class OfficeFlowTest {
     @Test
     void contentGroupTreeRejectsCyclesAndRestrictedFolderHidesDocumentsFromNonMembers() {
         String parent = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.CONTENT_GROUP,
-                "Nhóm cha", true, null, false, null, true, null)).id();
+                "Nhóm cha", true, null, false, null, true, null, null)).id();
         CatalogResponse childGroup = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.CONTENT_GROUP,
-                "Nhóm con", true, parent, true, null, true, null));
+                "Nhóm con", true, parent, true, null, true, null, null));
         assertThatThrownBy(() -> config.saveCatalog(admin, parent, new CatalogRequest(CatalogCategory.CONTENT_GROUP,
-                "Nhóm cha", true, childGroup.id(), false, null, true, 0L))).isInstanceOf(OfficeException.class);
+                "Nhóm cha", true, childGroup.id(), false, null, true, null, 0L))).isInstanceOf(OfficeException.class);
 
         config.replaceCatalogMembers(admin, childGroup.id(), new CatalogMembersRequest(List.of(
                 new CatalogMemberRequest(member.getId()))));
@@ -381,7 +383,7 @@ class OfficeFlowTest {
     @Test
     void senderGroupCatalogIsSeparateFromContentGroupAndFiltersTheList() {
         String senderGroup = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.SENDER_GROUP,
-                "Chi nhánh A", true, null, false, null, true, null)).id();
+                "Chi nhánh A", true, null, false, null, true, null, null)).id();
         String id = documents.create(clerk, new DocumentRequest(Kind.INCOMING, type, root, null, "Văn bản chi nhánh A",
                 "04/CV", null, "Sở A", null, senderGroup, null, null, null, null, null, null, "Nội dung", null, null, null,
                 false, false, false, null, List.of(), List.of(), null));
@@ -425,7 +427,7 @@ class OfficeFlowTest {
     @Test
     void numberingTemplateGeneratesAndIncrementsPerBookWhenEnabled() {
         CatalogResponse numberedType = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE,
-                "Quyết định", true, null, false, "QD-{counter}/{year}-{publisher}", false, null));
+                "Quyết định", true, null, false, "QD-{counter}/{year}-{publisher}", false, null, null));
         config.saveStorage(admin, root, new StorageRequest("VP CFC", null, true, "CFC", 0L));
         BookResponse book = config.saveBook(admin, null, new BookRequest(root, numberedType.id(), "Sổ quyết định 2026", true, null));
 
@@ -444,7 +446,7 @@ class OfficeFlowTest {
     @Test
     void manualOverrideAllowedLetsClerkKeepTheirOwnNumberWhileStillAdvancingTheCounter() {
         CatalogResponse numberedType = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DOCUMENT_TYPE,
-                "Thông báo", true, null, false, "TB-{counter}/{year}", true, null));
+                "Thông báo", true, null, false, "TB-{counter}/{year}", true, null, null));
         BookResponse book = config.saveBook(admin, null, new BookRequest(root, numberedType.id(), "Sổ thông báo", true, null));
 
         String overridden = documents.create(clerk, new DocumentRequest(Kind.INCOMING, numberedType.id(), root, null,
@@ -518,12 +520,101 @@ class OfficeFlowTest {
         policy(director);
         String id = submitted();
         approve(director, id);
-        interactions.createTask(director, id, new TaskRequest("Soạn trả lời", outsider.getId(), null));
+        interactions.createTask(director, id,
+                new TaskRequest("Soạn trả lời", outsider.getId(), null, null, null, null, null, null));
         String task = details.detail(outsider, id).tasks().getFirst().id();
         assertThatThrownBy(() -> interactions.setTaskDone(member, id, task, true)).isInstanceOf(OfficeException.class);
         interactions.setTaskDone(outsider, id, task, true);
         assertThat(details.detail(clerk, id).tasks().getFirst().done()).isTrue();
         assertThat(outbox("OFFICE_TASK_ASSIGNED")).containsExactly(outsider.getId());
+    }
+
+    @Test
+    void departmentHeadBecomesFollowerWhenTaskAssignedToDepartment() {
+        policy(director);
+        String departmentId = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DEPARTMENT_IN_CHARGE,
+                "P.Kỹ thuật", true, null, false, null, true, deputy.getId(), null)).id();
+        String id = submitted();
+        approve(director, id);
+        assertThat(canView(deputy, id)).isFalse();
+
+        interactions.createTask(clerk, id, new TaskRequest("Soạn trả lời", outsider.getId(), null,
+                TaskPriority.HIGH, departmentId, null, 20, "Ghi chú"));
+
+        assertThat(canView(deputy, id)).isTrue();
+        DocumentDetail detail = details.detail(clerk, id);
+        assertThat(detail.participants()).anyMatch(row -> row.person().id().equals(deputy.getId())
+                && row.role() == ParticipantRole.FOLLOWER && row.source() == ParticipantSource.TASK);
+        TaskResponse task = detail.tasks().getFirst();
+        assertThat(task.departmentName()).isEqualTo("P.Kỹ thuật");
+        assertThat(task.departmentHead().id()).isEqualTo(deputy.getId());
+        assertThat(task.priority()).isEqualTo(TaskPriority.HIGH);
+        assertThat(task.status()).isEqualTo("IN_PROGRESS");
+    }
+
+    @Test
+    void catalogWithoutHeadUserIdForDepartmentInChargeIsRejected() {
+        assertThatThrownBy(() -> config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DEPARTMENT_IN_CHARGE,
+                "P.TCHC", true, null, false, null, true, null, null))).hasMessageContaining("trưởng phòng");
+
+        CatalogResponse saved = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DEPARTMENT_IN_CHARGE,
+                "P.TCHC", true, null, false, null, true, member.getId(), null));
+        assertThat(saved.head().id()).isEqualTo(member.getId());
+    }
+
+    @Test
+    void updateTaskUpdatesProgressAndAutoCompletesAt100AndRejectsStaleRowVersion() {
+        policy(director);
+        String id = submitted();
+        approve(director, id);
+        interactions.createTask(director, id,
+                new TaskRequest("Soạn trả lời", outsider.getId(), null, null, null, null, null, null));
+        TaskResponse task = details.detail(clerk, id).tasks().getFirst();
+
+        interactions.updateTask(outsider, id, task.id(),
+                new TaskUpdateRequest(task.rowVersion(), TaskPriority.LOW, null, null, 40, "Đang làm"));
+        TaskResponse afterUpdate = details.detail(clerk, id).tasks().getFirst();
+        assertThat(afterUpdate.progressPercent()).isEqualTo(40);
+        assertThat(afterUpdate.status()).isEqualTo("IN_PROGRESS");
+        assertThat(afterUpdate.done()).isFalse();
+
+        assertThatThrownBy(() -> interactions.updateTask(outsider, id, task.id(),
+                new TaskUpdateRequest(task.rowVersion(), TaskPriority.LOW, null, null, 50, null)))
+                .hasMessageContaining("tải lại");
+
+        interactions.updateTask(outsider, id, task.id(),
+                new TaskUpdateRequest(afterUpdate.rowVersion(), TaskPriority.LOW, null, null, 100, null));
+        TaskResponse done = details.detail(clerk, id).tasks().getFirst();
+        assertThat(done.progressPercent()).isEqualTo(100);
+        assertThat(done.status()).isEqualTo("DONE");
+        assertThat(done.done()).isTrue();
+
+        assertThatThrownBy(() -> interactions.updateTask(member, id, task.id(),
+                new TaskUpdateRequest(done.rowVersion(), TaskPriority.LOW, null, null, 10, null)))
+                .isInstanceOf(OfficeException.class);
+    }
+
+    @Test
+    void taskReportRespectsTheViewersVisibilityScope() {
+        policy(director);
+        String departmentId = config.saveCatalog(admin, null, new CatalogRequest(CatalogCategory.DEPARTMENT_IN_CHARGE,
+                "P.Kỹ thuật", true, null, false, null, true, director.getId(), null)).id();
+        String id = submitted();
+        approve(director, id);
+        LocalDate today = OfficeAccess.today();
+        interactions.createTask(clerk, id, new TaskRequest("Soạn trả lời", outsider.getId(), null, null,
+                departmentId, today, 10, null));
+
+        // Thành viên kho thấy được văn bản đã ban hành nên thấy luôn công việc của nó trong báo cáo.
+        assertThat(taskReport.report(member, today.getYear(), today.getMonthValue(), null, null, 0, 20).content())
+                .extracting(TaskReportRow::documentId).containsExactly(id);
+        // Người ngoài không có quyền xem văn bản này thì báo cáo cũng không được lộ ra.
+        assertThat(taskReport.report(stranger, today.getYear(), today.getMonthValue(), null, null, 0, 20).content())
+                .isEmpty();
+        assertThat(taskReport.report(clerk, today.getYear(), today.getMonthValue(), departmentId, outsider.getId(), 0, 20)
+                .content()).hasSize(1);
+        assertThat(taskReport.report(clerk, today.getYear() - 1, today.getMonthValue(), null, null, 0, 20).content())
+                .isEmpty();
     }
 
     @Test

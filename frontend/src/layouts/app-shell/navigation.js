@@ -108,6 +108,7 @@ export function buildNavigation({ user = {}, area = null, pendingRegistrationCou
     { name: 'Cất giữ', path: '/office/archived', icon: Archive, group: 'Lưu trữ' },
     { name: 'Thùng rác', path: '/office/trash', icon: Trash2, group: 'Lưu trữ' },
     { name: 'Ủy quyền duyệt', path: '/office/delegations', icon: Users, group: 'Quản lý' },
+    { name: 'Báo cáo công việc', path: '/office/reports/tasks', icon: ChartNoAxesCombined, group: 'Quản lý' },
     { name: 'Nhập văn bản cũ', path: '/office/import', icon: Upload, show: hasPermission(user, OFFICE_ADMIN) || hasPermission(user, OFFICE_CLERK), group: 'Quản lý' },
     { name: 'Cấu hình Office', path: '/office/settings', icon: Settings2, show: hasPermission(user, OFFICE_ADMIN), group: 'Quản lý' },
   ].filter((item) => item.show !== false) : [];

@@ -29,10 +29,24 @@ public record NotificationEvent(
             String requesterName,
             String title,
             String reason,
-            BookingEmailDetails bookingDetails
+            BookingEmailDetails bookingDetails,
+            // Office-only: lets NotificationDelivery mint a no-login "Mở văn bản" view link instead of
+            // the authenticated SPA URL, without touching any other EmailType's fields.
+            String officeDocumentId,
+            boolean officeConfidential
     ) {
         public EmailInstruction(EmailType type, String resourceType, String requesterName, String title, String reason) {
-            this(type, resourceType, requesterName, title, reason, null);
+            this(type, resourceType, requesterName, title, reason, null, null, false);
+        }
+
+        public EmailInstruction(EmailType type, String resourceType, String requesterName, String title, String reason,
+                                BookingEmailDetails bookingDetails) {
+            this(type, resourceType, requesterName, title, reason, bookingDetails, null, false);
+        }
+
+        public EmailInstruction(EmailType type, String resourceType, String requesterName, String title, String reason,
+                                String officeDocumentId, boolean officeConfidential) {
+            this(type, resourceType, requesterName, title, reason, null, officeDocumentId, officeConfidential);
         }
     }
 

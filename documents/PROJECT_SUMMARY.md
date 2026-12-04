@@ -1,6 +1,6 @@
 # Tổng hợp dự án CFC Base
 
-Cập nhật 30/11/2026. Trang này mô tả **hệ thống đang có trong source** để người mới nắm nhanh. Chi tiết nghiệp vụ ở [Master Context](PROJECT_MASTER_CONTEXT.md); khi khác nhau, code và schema là nguồn đúng.
+Cập nhật 04/12/2026. Trang này mô tả **hệ thống đang có trong source** để người mới nắm nhanh. Chi tiết nghiệp vụ ở [Master Context](PROJECT_MASTER_CONTEXT.md); khi khác nhau, code và schema là nguồn đúng.
 
 ## 1. Hệ thống gồm những gì
 
@@ -14,7 +14,7 @@ Một ứng dụng web nội bộ, đăng nhập một lần rồi chọn ứng 
 | Office | `/office` | Công văn: soạn, duyệt, ủy quyền, ban hành, gắn người, thảo luận, giao việc, lịch công văn, nhắc hạn email, xuất/nhập hàng loạt | MVP, dev |
 | Quản trị hệ thống | `/admin/users` | Tài khoản, phân quyền, nhật ký phân quyền, duyệt hồ sơ, hạ tầng mạng | Dev (phân quyền mới) |
 
-**Chưa commit, chưa push, chưa deploy:** Trang chủ, phân quyền theo ứng dụng, Booking mở lại, Office và giao diện mới. Trạng thái production đã xác nhận gần nhất (23/11) ghi ở [mục lục](README.md).
+**Chưa deploy (dev, 04/12/2026):** Trang chủ, phân quyền theo ứng dụng, Booking mở lại, Office (gồm đổi ổ lưu tệp, nhập/xuất hàng loạt, đánh số, nhắc hạn), gửi tài khoản Sổ sức khỏe, sửa số hợp đồng ở trạng thái READY, đổi gói `com.booking` → `com.cfc`. Trạng thái production đã xác nhận gần nhất (23/11) ghi ở [mục lục](README.md).
 
 ## 2. Ai được làm gì
 
@@ -56,7 +56,7 @@ Modular monolith: một bản deploy, chia module theo package.
 | `hr`, `health` | Nhân sự và sổ sức khỏe |
 | `infrastructure` | Hạ tầng mạng |
 
-Schema: Hibernate giữ bảng legacy; Flyway giữ `hr_*`, `plt_*`, `ofc_*` và hạ tầng (V1–V43).
+Schema: Hibernate giữ bảng legacy; Flyway giữ `hr_*`, `plt_*`, `ofc_*` và hạ tầng (V1–V50).
 
 ## 4. Luồng chính
 
@@ -72,19 +72,20 @@ Schema: Hibernate giữ bảng legacy; Flyway giữ `hr_*`, `plt_*`, `ofc_*` và
 | Kiểm tra frontend | `cd frontend && npm run lint && npm run build` |
 | Test tiện ích frontend | `node --test frontend/src/utils/*.test.js frontend/src/api/*.test.js` |
 
-Lần chạy gần nhất (dev, 30/11/2026): backend 528 test, 0 lỗi, 59 bỏ qua; lint 0 lỗi, 10 cảnh báo cũ; 36 trang cùng một font và một khuôn tiêu đề.
+Lần chạy gần nhất (dev, 04/12/2026): backend 566 test, 0 lỗi, 59 bỏ qua; test tiện ích frontend (`node --test`) 26 đạt; lint 0 lỗi, 10 cảnh báo cũ.
 
-## 6. Trước khi deploy bản 30/11
+## 6. Trước khi deploy bản mới (30/11 – 03/12)
 
-1. Backup DB, deploy **thủ công** lần đầu: V41–V43 chưa có trong `auto-migrations.json`. V43 đổi kiểu cột `notifications.type`.
+1. Backup DB, deploy **thủ công** lần đầu: V41–V50 chưa có trong `auto-migrations.json`. V43 đổi kiểu cột `notifications.type`; V44–V45 thêm luồng gửi tài khoản Sổ sức khỏe; V46–V50 thêm ổ lưu tệp đổi được, nhập hàng loạt, cây thư mục, đánh số, chụp QR và nhắc hạn của Office.
 2. Đặt `CFC_FILES_ROOT` ngoài thư mục release và **đưa vào backup** trước khi dùng Office thật.
 3. Cấp quyền Booking/Office cho từng người: hệ thống không tự cấp cho MANAGER.
 4. Cấu hình Office: kho, loại văn bản, văn thư, người duyệt mặc định.
 5. Gửi email và Web Push chưa kiểm chứng trên dev.
+6. **`application.yml` thật trên server không nằm trong git**: sau khi đổi gói `com.booking` → `com.cfc` phải sửa `schema_filter_provider` thành `com.cfc.system.config.LegacySchemaFilterProvider`, nếu không app dừng với `ClassNotFoundException` (đã gặp trên Fedora).
 
 ## 7. Việc còn lại
 
 - Chuyển sang `home|hr|booking|office.cfc.io.vn` (cần domain nằm trên Cloudflare), rồi bỏ `cfcbooking.io.vn`.
-- Office giai đoạn sau: tích hợp máy quét vật lý (TWAIN/WIA — chụp qua điện thoại đã có), chữ ký số, giao diện máy tính cho phiên chụp QR.
+- Office giai đoạn sau: tích hợp máy quét vật lý (TWAIN/WIA — chụp qua điện thoại mới có backend: **chưa có giao diện frontend** — xem TECH_DEBT), chữ ký số, giao diện máy tính cho phiên chụp QR.
 - Báo cáo nhắc nhở công văn quá hạn/sắp đến hạn gửi qua **email** cho nhiều người nhận có cấu hình (ADMIN nhận toàn bộ, từng trưởng phòng nhận theo phạm vi riêng) — chưa làm; hạ tầng `OfficeExpiryReminderJob`/`OfficeNotifier` hiện tại gửi email theo participant của từng văn bản, chưa có báo cáo tổng hợp định kỳ kiểu sheet theo nhóm người nhận cấu hình được.
 - Nợ kỹ thuật và bảo mật: [TECH_DEBT](TECH_DEBT.md). Quyết định đã chốt: [DECISIONS](DECISIONS.md).

@@ -110,6 +110,8 @@ public class SecurityConfig {
                                                                 "/api/v1/approvals/**", "/api/v1/dashboard/client",
                                                                 "/api/v1/dashboard/client/**")
                                                 .hasAuthority("APP_BOOKING")
+                                                // No-login "Mở văn bản" email link; must stay before the APP_OFFICE rule below.
+                                                .requestMatchers(HttpMethod.GET, "/api/v1/office-view/**").permitAll()
                                                 .requestMatchers("/api/v1/office/**").hasAuthority("APP_OFFICE")
                                                 // Department names feed the profile page of every account.
                                                 .requestMatchers(HttpMethod.GET, "/api/v1/departments").authenticated()

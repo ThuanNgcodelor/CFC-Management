@@ -9,14 +9,14 @@ test('health routes belong only to ADMIN and MANAGER, including deep links', () 
     for (const role of ['HR_STAFF', 'EMPLOYEE', null]) assert.equal(canAccessHrPath(role, path), false);
   }
 });
-test('internal health is enabled without env; existing HR staff access is unchanged', () => {
-  assert.equal(healthFeatureEnabled, true);
+test('internal health is hidden without env; existing HR staff access is unchanged', () => {
+  assert.equal(healthFeatureEnabled, false);
   assert.equal(canAccessHrPath('HR_STAFF', '/manager/hr/employees/example'), true);
   assert.equal(canAccessHrPath('HR_STAFF', '/manager/hr/attendance/production'), true);
 });
 
-test('an explicit frontend feature flag can still disable internal health', () => {
-  assert.equal(resolveHealthFeatureEnabled(undefined), true);
+test('an explicit frontend feature flag can re-enable internal health', () => {
+  assert.equal(resolveHealthFeatureEnabled(undefined), false);
   assert.equal(resolveHealthFeatureEnabled('true'), true);
   for (const value of ['false', '', 'invalid']) assert.equal(resolveHealthFeatureEnabled(value), false);
 });

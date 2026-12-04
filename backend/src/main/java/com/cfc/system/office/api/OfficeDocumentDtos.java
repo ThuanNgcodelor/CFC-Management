@@ -5,8 +5,11 @@ import com.cfc.system.office.entity.OfficeTypes.Kind;
 import com.cfc.system.office.entity.OfficeTypes.ParticipantRole;
 import com.cfc.system.office.entity.OfficeTypes.ParticipantSource;
 import com.cfc.system.office.entity.OfficeTypes.Status;
+import com.cfc.system.office.entity.OfficeTypes.TaskPriority;
 import com.cfc.system.office.service.OfficeDocumentQueries.Queue;
 import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -95,10 +98,32 @@ public final class OfficeDocumentDtos {
 
     public record TaskRequest(
             @NotBlank(message = "Tên công việc không được để trống.") @Size(max = 500, message = "Tên công việc tối đa 500 ký tự.") String title,
-            @NotBlank(message = "Chưa chọn người thực hiện.") String assigneeUserId, LocalDate dueDate) {
+            @NotBlank(message = "Chưa chọn người thực hiện.") String assigneeUserId, LocalDate dueDate,
+            TaskPriority priority, String departmentId, LocalDate startDate,
+            @Min(0) @Max(100) Integer progressPercent, @Size(max = 2000, message = "Ghi chú tối đa 2000 ký tự.") String note) {
+        public TaskPriority priority() {
+            return priority == null ? TaskPriority.MEDIUM : priority;
+        }
+
+        public int effectiveProgressPercent() {
+            return progressPercent == null ? 0 : progressPercent;
+        }
+    }
+
+    public record TaskUpdateRequest(
+            @NotNull(message = "Thiếu phiên bản dữ liệu.") Long rowVersion,
+            @NotNull(message = "Chưa chọn mức ưu tiên.") TaskPriority priority,
+            LocalDate startDate, LocalDate dueDate,
+            @NotNull(message = "Chưa nhập tiến độ.") @Min(0) @Max(100) Integer progressPercent,
+            @Size(max = 2000, message = "Ghi chú tối đa 2000 ký tự.") String note) {
     }
 
     public record TaskStateRequest(boolean done) {
+    }
+
+    /** "Tình trạng" is never stored — always derived from progress so the two can't drift apart. */
+    public static String deriveTaskStatus(int progressPercent) {
+        return progressPercent <= 0 ? "NOT_STARTED" : progressPercent >= 100 ? "DONE" : "IN_PROGRESS";
     }
 
     public record FavoriteRequest(boolean favorite) {
@@ -120,7 +145,9 @@ public final class OfficeDocumentDtos {
     }
 
     public record TaskResponse(String id, String title, Person assignee, LocalDate dueDate, boolean done,
-                               boolean canToggle) {
+                               boolean canToggle, TaskPriority priority, String departmentId, String departmentName,
+                               Person departmentHead, LocalDate startDate, int progressPercent, String status,
+                               String note, long rowVersion) {
     }
 
     public record EventResponse(String action, Person actor, Person onBehalfOf, String detail,

@@ -26,4 +26,4 @@ Bản đồ chỉ mô tả các tệp đã được phân tích, không đọc t
 
 Đã kiểm tra bắt tay stdio, danh sách tool, `graph_stats` và `query_graph` bằng MCP client thực tế. Kiểm tra trong sandbox bị timeout; cùng kiểm tra chạy thành công bên ngoài sandbox. Không chạy build/test ứng dụng vì chỉ thay đổi cấu hình công cụ và tài liệu.
 
-Tổng hợp tài liệu23/11/2026 có điểm vào mới ở [mục lục](README.md). Đồ thị là snapshot trước đợt tổng hợp này; chưa tái trích xuất semantic các tài liệu/ảnh mới. Không chạy AST refresh để giả định đã cập nhật semantic hoặc trạng thái production; khi cần số liệu vận hành, dùng bảng bằng chứng có ngày trong Master Context.
+Tổng hợp tài liệu23/11/2026 có điểm vào mới ở [mục lục](README.md). AST đã được làm mới ngày 04/12/2026 bằng `scripts/update-knowledge-graph.sh` (279 tệp; báo cáo không đổi topology mã). Lớp semantic cho tài liệu/ảnh mới (gồm 13 tài liệu sức khỏe khôi phục ngày 04/12) chưa được trích xuất lại; AST refresh không đồng nghĩa đã cập nhật semantic hay trạng thái production; khi cần số liệu vận hành, dùng bảng bằng chứng có ngày trong Master Context.

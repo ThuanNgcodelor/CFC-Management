@@ -6,9 +6,9 @@ Tài liệu này dùng làm ngữ cảnh mở đầu cho một phiên Claude m�
 
 ### 1.1 Giai đoạn công việc
 
-- Dự án đang ở giai đoạn **LẬP KẾ HOẠCH kiến trúc** để mở rộng CFCBase thành nền tảng đa ứng dụng kiểu Base, gồm **Home · HR · Booking · Office**.
-- **CHƯA bắt đầu sửa code** cho kế hoạch mở rộng này.
-- Đã có một plan kiến trúc chi tiết, nhưng **CHƯA được duyệt để triển khai bất kỳ Phase nào**. Mỗi Phase chỉ được bắt đầu khi người dùng yêu cầu rõ ràng.
+> **Cập nhật 04/12/2026:** phần lập kế hoạch dưới đây là lịch sử. Nền tảng (SSO nội bộ theo quyền ứng dụng, Home), Booking mở lại và Office (MVP + Phase 1–3) **đã được triển khai trên nhánh dev** (chưa deploy). Chưa làm: chuyển sang nhiều subdomain/SSO cookie liên miền (Phase 1 gốc), Office giai đoạn sau (máy quét vật lý, chữ ký số, UI chụp QR trên máy tính, báo cáo email tổng hợp), tách máy (Phase 5). Trạng thái hiện hành: [PROJECT_SUMMARY](PROJECT_SUMMARY.md), quyết định: [DECISIONS](DECISIONS.md), việc tồn: [TECH_DEBT](TECH_DEBT.md).
+
+- Giai đoạn lập kế hoạch ban đầu: mở rộng CFCBase thành nền tảng đa ứng dụng kiểu Base, gồm **Home · HR · Booking · Office**. Plan được viết khi chưa có code; mỗi Phase chỉ bắt đầu khi người dùng yêu cầu rõ ràng.
 - File plan nguồn:
   `/home/kali/.claude/plans/h-y-bi-n-th-nh-techlead-sunny-rossum-of-281fa211-cb4b-43d2-8ea9-9d3ef85ec2eb.md`
 
@@ -93,8 +93,8 @@ Nhánh việc tại subproject `suc-khoe-cfc` đã hoàn tất: đã sửa giao 
 
 Đây chỉ là gợi ý bàn giao, không thay cho quyết định của người dùng:
 
-1. Chờ người dùng duyệt plan kiến trúc ở mục 1.
-2. Yêu cầu người dùng chỉ định rõ bắt đầu từ Phase nào trước khi sửa bất kỳ code nào của kế hoạch.
+1. Đọc [PROJECT_SUMMARY](PROJECT_SUMMARY.md) để biết hiện trạng (mục này mô tả kế hoạch ban đầu, nhiều phần đã triển khai).
+2. Chỉ bắt đầu phần chưa làm (xem ghi chú cập nhật đầu mục 1) khi người dùng yêu cầu rõ ràng.
 3. Trước khi sửa code, đọc lại `AGENTS.md` ở gốc repo và các tài liệu được file đó chỉ dẫn.
 4. Không refactor ngoài phạm vi được giao và không tự mở rộng business flow.
 5. HR là domain đang chạy chính; mọi thay đổi liên quan phải giữ nguyên 100% hành vi, route và kiểm thử bảo mật hiện có.

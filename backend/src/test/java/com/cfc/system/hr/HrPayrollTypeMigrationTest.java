@@ -12,7 +12,7 @@ class HrPayrollTypeMigrationTest {
             var source=new SingleConnectionDataSource(connection,true);
             Flyway.configure().dataSource(source).locations("classpath:db/migration").target("39").load().migrate();
             statement.execute("INSERT INTO hr_payroll_imports(id,source_file_name,file_sha256,file_size,source_sheet_name,payroll_month,status,created_by_actor,updated_by_actor) VALUES('old-payroll','fixture.xlsx','"+"a".repeat(64)+"',1,'Sheet','10/2026','PREVIEWED','QA','QA')");
-            var latest=Flyway.configure().dataSource(source).locations("classpath:db/migration").load();assertThat(latest.migrate().migrationsExecuted).isEqualTo(11); // V40..V50
+            var latest=Flyway.configure().dataSource(source).locations("classpath:db/migration").load();assertThat(latest.migrate().migrationsExecuted).isEqualTo(13); // V40..V52
             try(var result=statement.executeQuery("SELECT payroll_type,source_file_name FROM hr_payroll_imports WHERE id='old-payroll'")){assertThat(result.next()).isTrue();assertThat(result.getString(1)).isEqualTo("STANDARD");assertThat(result.getString(2)).isEqualTo("fixture.xlsx");}
             statement.execute("UPDATE hr_payroll_imports SET payroll_type='LEADERSHIP' WHERE id='old-payroll'");
             assertThat(latest.migrate().migrationsExecuted).isZero();

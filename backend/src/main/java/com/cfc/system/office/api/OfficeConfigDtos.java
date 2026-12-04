@@ -53,16 +53,23 @@ public final class OfficeConfigDtos {
             // (template rỗng) với mọi loại, trừ khi quản trị viên chủ động bật.
             @Size(max = 255, message = "Mẫu số tối đa 255 ký tự.") String numberingTemplate,
             boolean manualOverrideAllowed,
+            // headUserId chỉ có ý nghĩa với DEPARTMENT_IN_CHARGE ("Phòng ban phụ trách"): bắt buộc
+            // đúng một trưởng phòng cho category này, bị bỏ qua ở danh mục khác.
+            String headUserId,
             Long rowVersion) {
     }
 
     public record CatalogResponse(String id, CatalogCategory category, String name, boolean active, String parentId,
                                   boolean restricted, String numberingTemplate, boolean manualOverrideAllowed,
-                                  long rowVersion) {
+                                  Person head, long rowVersion) {
         public static CatalogResponse from(OfficeCatalog value) {
+            return from(value, null);
+        }
+
+        public static CatalogResponse from(OfficeCatalog value, Person head) {
             return new CatalogResponse(value.getId(), value.getCategory(), value.getName(), value.isActive(),
                     value.getParentId(), value.isRestricted(), value.getNumberingTemplate(),
-                    value.isManualOverrideAllowed(), value.getRowVersion());
+                    value.isManualOverrideAllowed(), head, value.getRowVersion());
         }
     }
 

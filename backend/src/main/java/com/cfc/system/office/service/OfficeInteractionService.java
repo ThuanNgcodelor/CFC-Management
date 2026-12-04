@@ -7,10 +7,13 @@ import com.cfc.system.office.api.OfficeDocumentDtos.CommentRequest;
 import com.cfc.system.office.api.OfficeDocumentDtos.CommentResponse;
 import com.cfc.system.office.api.OfficeDocumentDtos.PageResult;
 import com.cfc.system.office.api.OfficeDocumentDtos.TaskRequest;
+import com.cfc.system.office.api.OfficeDocumentDtos.TaskUpdateRequest;
 import com.cfc.system.office.api.OfficeException;
+import com.cfc.system.office.entity.OfficeCatalog;
 import com.cfc.system.office.entity.OfficeComment;
 import com.cfc.system.office.entity.OfficeDocument;
 import com.cfc.system.office.entity.OfficeTask;
+import com.cfc.system.office.entity.OfficeTypes.CatalogCategory;
 import com.cfc.system.office.entity.OfficeTypes.EntityType;
 import com.cfc.system.office.entity.OfficeTypes.ParticipantRole;
 import com.cfc.system.office.entity.OfficeTypes.ParticipantSource;
@@ -44,6 +47,7 @@ public class OfficeInteractionService {
     private final OfficeCommentRepository comments;
     private final OfficeTaskRepository tasks;
     private final UserRepository users;
+    private final OfficeConfigService config;
 
     @Transactional(readOnly = true)
     public PageResult<CommentResponse> comments(User user, String documentId, int page, int size) {
@@ -79,19 +83,62 @@ public class OfficeInteractionService {
             throw OfficeException.badRequest("Mỗi văn bản tối đa " + MAX_TASKS + " công việc.");
         }
         directory.requireOfficeUsers(List.of(request.assigneeUserId()));
+        OfficeCatalog department = null;
+        if (request.departmentId() != null) {
+            department = config.requireCatalog(request.departmentId(), CatalogCategory.DEPARTMENT_IN_CHARGE);
+            if (!department.isActive()) {
+                throw OfficeException.badRequest("Phòng ban phụ trách đã ngưng sử dụng.");
+            }
+        }
         OfficeTask task = new OfficeTask();
         task.setDocumentId(documentId);
         task.setTitle(request.title().trim());
         task.setAssigneeUserId(request.assigneeUserId());
         task.setDueDate(request.dueDate());
+        task.setPriority(request.priority());
+        task.setDepartmentId(department == null ? null : department.getId());
+        task.setStartDate(request.startDate());
+        task.setProgressPercent(request.effectiveProgressPercent());
+        task.setNote(blankToNull(request.note()));
+        task.setDone(request.effectiveProgressPercent() >= 100);
+        task.setDoneAt(task.isDone() ? LocalDateTime.now() : null);
         task.setCreatedBy(viewer.userId());
         task.setCreatedAt(LocalDateTime.now());
         task = tasks.save(task);
         guard.addParticipants(documentId, List.of(request.assigneeUserId()), ParticipantRole.ASSIGNEE,
                 ParticipantSource.TASK, viewer.userId());
+        if (department != null && department.getHeadUserId() != null) {
+            // Trưởng phòng theo dõi mọi công văn giao cho phòng mình — không cần thêm code thông báo
+            // riêng, vì FOLLOWER đã nằm trong mọi broadcast (ban hành/thu hồi/nhắc hạn) sẵn có.
+            guard.addParticipants(documentId, List.of(department.getHeadUserId()), ParticipantRole.FOLLOWER,
+                    ParticipantSource.TASK, viewer.userId());
+        }
         history.record(EntityType.DOCUMENT, documentId, "TASK_CREATED", viewer.userId(), null, task.getTitle());
         notifier.document(List.of(request.assigneeUserId()), viewer.userId(), NotificationType.OFFICE_TASK_ASSIGNED,
                 "Bạn được giao công việc", document, task.getTitle(), task.getId(), document.isNotifyEmail());
+    }
+
+    @Transactional
+    public void updateTask(User user, String documentId, String taskId, TaskUpdateRequest request) {
+        Loaded loaded = guard.view(user, documentId);
+        OfficeTask task = tasks.findById(taskId).filter(row -> row.getDocumentId().equals(documentId))
+                .orElseThrow(() -> OfficeException.notFound("Không tìm thấy công việc."));
+        OfficeDocumentGuard.require(canToggle(task, loaded.viewer(), guard.manages(loaded.document(), loaded.viewer())));
+        OfficeConfigService.requireVersion(task.getRowVersion(), request.rowVersion());
+        task.setPriority(request.priority());
+        task.setStartDate(request.startDate());
+        task.setDueDate(request.dueDate());
+        task.setProgressPercent(request.progressPercent());
+        task.setNote(blankToNull(request.note()));
+        if (request.progressPercent() >= 100 && !task.isDone()) {
+            task.setDone(true);
+            task.setDoneAt(LocalDateTime.now());
+        }
+        history.record(EntityType.DOCUMENT, documentId, "TASK_UPDATED", loaded.viewer().userId(), null, task.getTitle());
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     @Transactional
