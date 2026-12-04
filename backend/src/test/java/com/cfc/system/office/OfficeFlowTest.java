@@ -121,7 +121,7 @@ class OfficeFlowTest {
     }
 
     @Test
-    void defaultApproverIsForcedAndMentionsBecomeRecipients() {
+    void defaultApproverIsForcedAndApprovalOpinionIsOnlyAComment() {
         policy(director);
         String id = draft(deputy, List.of(), false);
         workflow.submit(clerk, id, version(clerk, id));
@@ -130,14 +130,16 @@ class OfficeFlowTest {
         assertThat(awaiting(director)).containsExactly(id);
         assertThat(canView(outsider, id)).isFalse();
 
-        workflow.approve(director, id, new DecisionRequest(version(director, id), "Giao @outsider xử lý", List.of(outsider.getId())));
+        // mentionUserIds bị bỏ qua: ý kiến duyệt không gắn người, chỉ thành bình luận.
+        workflow.approve(director, id, new DecisionRequest(version(director, id), "Nhờ xem giúp", List.of(outsider.getId())));
 
-        DocumentDetail detail = details.detail(outsider, id);
+        DocumentDetail detail = details.detail(clerk, id);
         assertThat(detail.status()).isEqualTo(Status.ISSUED);
         assertThat(detail.issueDate()).isNotNull();
-        assertThat(detail.participants()).anyMatch(row -> row.person().id().equals(outsider.getId())
-                && row.role() == ParticipantRole.RECIPIENT && row.source() == ParticipantSource.APPROVAL_MENTION);
-        assertThat(outbox("OFFICE_MENTIONED")).containsExactly(outsider.getId());
+        assertThat(detail.participants()).noneMatch(row -> row.source() == ParticipantSource.APPROVAL_MENTION);
+        assertThat(canView(outsider, id)).isFalse();
+        assertThat(interactions.comments(clerk, id, 0, 20).content()).hasSize(1);
+        assertThat(outbox("OFFICE_MENTIONED")).isEmpty();
         assertThat(outbox("OFFICE_APPROVED")).containsExactly(clerk.getId());
     }
 

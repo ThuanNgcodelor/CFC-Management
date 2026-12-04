@@ -5,6 +5,7 @@ import com.cfc.system.notification.enums.NotificationType;
 import com.cfc.system.office.api.OfficeDocumentDtos.DecisionRequest;
 import com.cfc.system.office.api.OfficeDocumentDtos.ParticipantsRequest;
 import com.cfc.system.office.api.OfficeException;
+import com.cfc.system.office.entity.OfficeComment;
 import com.cfc.system.office.entity.OfficeDelegation;
 import com.cfc.system.office.entity.OfficeDocument;
 import com.cfc.system.office.entity.OfficeParticipant;
@@ -12,6 +13,7 @@ import com.cfc.system.office.entity.OfficeTypes.EntityType;
 import com.cfc.system.office.entity.OfficeTypes.ParticipantRole;
 import com.cfc.system.office.entity.OfficeTypes.ParticipantSource;
 import com.cfc.system.office.entity.OfficeTypes.Status;
+import com.cfc.system.office.repository.OfficeCommentRepository;
 import com.cfc.system.office.repository.OfficeDelegationRepository;
 import com.cfc.system.office.repository.OfficeDocumentRepository;
 import com.cfc.system.office.repository.OfficeParticipantRepository;
@@ -42,6 +44,7 @@ public class OfficeWorkflowService {
     private final OfficeNotifier notifier;
     private final OfficeDocumentRepository documents;
     private final OfficeParticipantRepository participants;
+    private final OfficeCommentRepository comments;
     private final OfficeDelegationRepository delegations;
 
     @Transactional
@@ -77,26 +80,29 @@ public class OfficeWorkflowService {
         Loaded loaded = decidable(user, id, request);
         OfficeDocument document = loaded.document();
         Viewer viewer = loaded.viewer();
-        directory.requireOfficeUsers(request.mentions());
         changeStatus(document, Status.ISSUED);
         if (document.getIssueDate() == null) {
             document.setIssueDate(viewer.today());
         }
-        guard.addParticipants(id, request.mentions(), ParticipantRole.RECIPIENT, ParticipantSource.APPROVAL_MENTION,
-                viewer.userId());
+        // Ý kiến duyệt chỉ là bình luận hiển thị trong thảo luận; việc gắn người nhận/theo dõi do
+        // người soạn chọn khi tạo văn bản hoặc văn thư gắn thêm sau khi ban hành (mentionUserIds bị bỏ qua).
         String comment = blankToNull(request.comment());
         String eventId = record(document, "APPROVED", viewer, behalfOf(document, viewer), comment);
+        if (comment != null) {
+            OfficeComment opinion = new OfficeComment();
+            opinion.setDocumentId(id);
+            opinion.setAuthorUserId(viewer.userId());
+            opinion.setBody(comment);
+            opinion.setCreatedAt(LocalDateTime.now());
+            comments.save(opinion);
+        }
 
-        Set<String> mentioned = new HashSet<>(request.mentions());
-        notifier.document(mentioned, viewer.userId(), NotificationType.OFFICE_MENTIONED,
-                "Bạn được giao trong ý kiến duyệt", document, comment, eventId, document.isNotifyEmail());
         notifier.document(List.of(document.getCreatedBy()), viewer.userId(), NotificationType.OFFICE_APPROVED,
                 "Văn bản đã được duyệt", document, comment, eventId, document.isNotifyEmail());
         Set<String> audience = audience(id);
-        audience.removeAll(mentioned);
         audience.remove(document.getCreatedBy());
         notifier.document(audience, viewer.userId(), NotificationType.OFFICE_ISSUED, "Văn bản mới được ban hành",
-                document, null, eventId, document.isNotifyEmail());
+                document, comment, eventId, document.isNotifyEmail());
     }
 
     @Transactional

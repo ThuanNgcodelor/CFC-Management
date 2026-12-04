@@ -45,8 +45,8 @@ function PublicDocument({ token }) {
         )}
         {doc.senderDate && <div><dt className="text-slate-500">Ngày gửi</dt><dd className="font-medium">{formatDate(doc.senderDate)}</dd></div>}
         {doc.issueDate && <div><dt className="text-slate-500">Ngày ban hành</dt><dd className="font-medium">{formatDate(doc.issueDate)}</dd></div>}
-        {doc.effectiveDate && <div><dt className="text-slate-500">Ngày hiệu lực</dt><dd className="font-medium">{formatDate(doc.effectiveDate)}</dd></div>}
-        {doc.expiryDate && <div><dt className="text-slate-500">Ngày hết hiệu lực</dt><dd className="font-medium">{formatDate(doc.expiryDate)}</dd></div>}
+        {doc.effectiveDate && <div><dt className="text-slate-500">Ngày tổ chức / tham gia hội nghị</dt><dd className="font-medium">{formatDate(doc.effectiveDate)}</dd></div>}
+        {doc.expiryDate && <div><dt className="text-slate-500">Ngày hết hiệu lực – hết hạn đăng ký</dt><dd className="font-medium">{formatDate(doc.expiryDate)}</dd></div>}
       </dl>
 
       {doc.content && (

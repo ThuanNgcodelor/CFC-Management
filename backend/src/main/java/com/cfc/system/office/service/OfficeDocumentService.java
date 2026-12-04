@@ -160,10 +160,8 @@ public class OfficeDocumentService {
         if (blankToNull(request.senderGroupId()) != null) {
             requireUsableCatalog(request.senderGroupId(), CatalogCategory.SENDER_GROUP, document.getSenderGroupId());
         }
-        if (request.effectiveDate() != null && request.expiryDate() != null
-                && request.expiryDate().isBefore(request.effectiveDate())) {
-            throw OfficeException.badRequest("Ngày hết hiệu lực phải từ ngày hiệu lực trở đi.");
-        }
+        // Ngày hiệu lực nay là ngày tổ chức/tham gia (tuỳ chọn) còn ngày hết hiệu lực là hạn đăng ký,
+        // nên hạn đăng ký hợp lệ khi trước ngày tổ chức: không ràng buộc thứ tự hai ngày.
         Set<String> people = new HashSet<>(request.recipientIds());
         people.addAll(request.followerIds());
         if (document.getId() != null) {
