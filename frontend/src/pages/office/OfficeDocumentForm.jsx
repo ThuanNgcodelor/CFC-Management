@@ -160,8 +160,8 @@ function DocumentForm({ config, document }) {
             <Field label="Mã số văn bản">{text('documentNumber', { maxLength: 100, placeholder: 'VD: 12/CV-TCHC' })}</Field>
           )}
           <Field label="Ngày ban hành" hint="Để trống sẽ lấy ngày được duyệt.">{date('issueDate')}</Field>
-          <Field label="Ngày hiệu lực">{date('effectiveDate')}</Field>
-          <Field label="Ngày hết hiệu lực">{date('expiryDate')}</Field>
+          <Field label="Ngày tổ chức / tham gia hội nghị" hint="Không bắt buộc, chỉ điền khi có.">{date('effectiveDate')}</Field>
+          <Field label="Ngày hết hiệu lực – ngày hết hạn đăng ký" hint="Không bắt buộc, chỉ điền khi có.">{date('expiryDate')}</Field>
           <Field label="Nội dung" className="sm:col-span-2"><textarea className={areaClass} rows={6} maxLength={15000} value={form.content} onChange={onInput('content')} /></Field>
           <Field label="Ghi chú" className="sm:col-span-2"><textarea className={areaClass} rows={2} maxLength={2000} value={form.note} onChange={onInput('note')} /></Field>
           <Field label="Tệp đính kèm" className="sm:col-span-2" hint="PDF, Word, Excel, PowerPoint, PNG, JPG. Tối đa 20 tệp, mỗi tệp 25 MB, tổng mỗi lần tải 100 MB.">
@@ -171,25 +171,7 @@ function DocumentForm({ config, document }) {
         </div>
       </Panel>
 
-      <Panel title="3. Được gửi từ">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Đơn vị gửi">{text('senderUnit', { maxLength: 255 })}</Field>
-          <Field label="Phòng ban">{text('senderDepartment', { maxLength: 255 })}</Field>
-          <Field label="Gửi bởi" hint="Tag quản lý được, tuỳ chọn song song với ô Đơn vị gửi.">
-            <select className={inputClass} value={form.senderGroupId} onChange={onInput('senderGroupId')}>
-              <option value="">Không chọn</option>
-              {catalog('SENDER_GROUP', form.senderGroupId).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-            </select>
-          </Field>
-          <Field label="Ngày gửi">{date('senderDate')}</Field>
-          <Field label="Mã văn bản nguồn">{text('sourceNumber', { maxLength: 100 })}</Field>
-          <Field label="Điện thoại">{text('senderPhone', { maxLength: 32, type: 'tel' })}</Field>
-          <Field label="Email">{text('senderEmail', { maxLength: 255, type: 'email' })}</Field>
-          <Field label="Địa chỉ" className="sm:col-span-2">{text('senderAddress', { maxLength: 500 })}</Field>
-        </div>
-      </Panel>
-
-      <Panel title="4. Duyệt và người liên quan">
+      <Panel title="3. Duyệt và người liên quan">
         <div className="space-y-4">
           <div className="space-y-1.5">
             <p className="text-sm font-medium">Người duyệt *</p>

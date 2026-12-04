@@ -115,7 +115,7 @@ public class OfficeInteractionService {
         }
         history.record(EntityType.DOCUMENT, documentId, "TASK_CREATED", viewer.userId(), null, task.getTitle());
         notifier.document(List.of(request.assigneeUserId()), viewer.userId(), NotificationType.OFFICE_TASK_ASSIGNED,
-                "Bạn được giao công việc", document, task.getTitle(), task.getId(), document.isNotifyEmail());
+                "Bạn được giao công việc", document, task.getTitle(), task.getId(), true);
     }
 
     @Transactional
